@@ -1636,15 +1636,18 @@ addEventListener('pointerup',()=>{if(!hdrag)return;const b=hdrag.box;hdrag=null;
 /* sapinho */
 const FLV=[['Largado','O Bobito está sujo, emburrado e com uma mosca na cabeça. Marque um check hoje para começar a cuidar dele.'],['Desanimado','Está cochilando de tédio e babando. Uns checks seguidos acordam ele.'],['Tranquilo','Está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','Feliz, de linguinha de fora e com uma folhinha na cabeça. A sequência está fazendo bem para ele.'],['Radiante','Em festa! De chapeuzinho e braços para cima. Não deixe a sequência cair.']];
 function frogStats(){
- const who=me??selP,t=new Date(),td=ds(t);let pts=0,L=0,best=0,dT=0,lT=0,n=0;
+ const who=me??selP,t=new Date(),td=ds(t);let pts=0,L=0,best=0,dT=0,lT=0,n=0,first=null;const day={};
  for(const p of visProj())ctxRun(p.id,()=>{
   if(!inP(who))return;n++;
-  for(let k=1;k<=7;k++){const r=dayPts(who,ds(addD(t,-k)));pts+=r.pts;L+=r.L}
-  const r0=dayPts(who,td);dT+=r0.pts;lT+=r0.L;
+  for(const c of Object.values(S.checks))if(c.p===who&&c.date&&active(c)&&(!first||c.date<first))first=c.date;
+  for(let k=0;k<=30;k++){const d=ds(addD(t,-k)),r=dayPts(who,d);const o=day[d]||(day[d]={p:0,l:0});o.p+=r.pts;o.l+=r.L;if(k>=1&&k<=7){pts+=r.pts;L+=r.L}if(k===0){dT+=r.pts;lT+=r.L}}
   best=Math.max(best,streak(who).n);
  });
- const ratio=L?pts/L:0,sc=Math.min(1,.6*ratio+.4*Math.min(best,14)/14+(lT&&dT>=lT?.08:0));
- const lv=sc>=.8?4:sc>=.6?3:sc>=.4?2:sc>=.2?1:0;
+ // começa no meio (Tranquilo) e sobe ou desce conforme os dias desde o primeiro check
+ let sc=.5;
+ if(first)for(let k=30;k>=0;k--){const d=ds(addD(t,-k));if(d<first)continue;const o=day[d];if(!o||!o.l)continue;const f=o.p/o.l;
+  if(f>=1)sc+=.04;else if(f>=.5)sc+=.015;else if(f>0)sc+=0;else if(k>0)sc-=.06;sc=Math.max(0,Math.min(1,sc))}
+ const ratio=L?pts/L:0,lv=sc>=.8?4:sc>=.6?3:sc>=.4?2:sc>=.2?1:0;
  return{who,lv,sc,ratio,best,dT,lT,n};
 }
 function frogSVG(lv,scene){
@@ -1724,7 +1727,7 @@ function renderFrog(force){
 function placeFrog(x,y){
  const el=$('#frog');if(el.hidden)return;
  const W=innerWidth,H=innerHeight,r=el.getBoundingClientRect(),w=r.width||64,h=r.height||64;
- let p=PREF.frogPos;if(x!==undefined)p={x,y};if(!p)p={x:W-w-14,y:H-h-96};
+ let p=PREF.frogPos;if(x!==undefined)p={x,y};if(!p)p={x:16,y:H-h-24};
  const nx=Math.max(6,Math.min(W-w-6,p.x)),ny=Math.max(6,Math.min(H-h-6,p.y));
  el.style.left=nx+'px';el.style.top=ny+'px';return{x:nx,y:ny};
 }
