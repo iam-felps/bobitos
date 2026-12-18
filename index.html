@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <meta name="theme-color" content="#a9c2a0">
 <meta name="mobile-web-app-capable" content="yes">
-<script>try{const t=localStorage.getItem("bobitos-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{const p=JSON.parse(localStorage.getItem("bobitos-prefs")||"null"),t=p?p.theme:localStorage.getItem("bobitos-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -46,6 +46,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .who button[aria-pressed=true]{background:var(--sageInk);color:var(--sage)}
 #sync{font-size:13px;margin-top:6px}
 .hdr{display:grid;gap:10px;justify-items:end}
+.gear{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink)}
 @media(max-width:600px){.hdr{justify-items:start}}
 .thm{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card)}
 .thm button{border:0;border-radius:0;min-height:40px;padding:6px 12px;font-size:14px;color:var(--ink);background:none}
@@ -68,14 +69,14 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .msg{margin-top:10px;padding:8px 12px;border-radius:12px;border:2px dashed var(--ink);font-size:15px}
 .verd{margin-top:18px;font-weight:700}
 </style>
-<header>
+<header class="home">
  <div class="wrap">
   <div class="top">
    <div>
     <h1>Bobitos</h1>
     <div id="sync">Carregando…</div>
    </div>
-   <div class="hdr"><div class="who" id="who"></div><div class="thm" role="group" aria-label="Tema"><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button><button type="button" data-th="auto">Automático</button></div></div>
+   <div class="hdr"><div class="who" id="who"></div><button type="button" class="gear" data-act="cfg"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zm8.4 4.6.1-1.1-.1-1.1 2-1.6-2-3.4-2.4 1a8 8 0 0 0-1.9-1.1L15.8 2h-3.9l-.4 2.5a8 8 0 0 0-1.9 1.1l-2.4-1-2 3.4 2 1.6-.1 1.1.1 1.1-2 1.6 2 3.4 2.4-1a8 8 0 0 0 1.9 1.1l.4 2.6h3.9l.4-2.6a8 8 0 0 0 1.9-1.1l2.4 1 2-3.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Configurações</button></div>
   </div>
   <div class="score" id="score"></div>
   <div class="verd" id="forecast"></div>
@@ -113,7 +114,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .notes{display:grid;gap:6px;margin-top:14px}
 .notes div{font-size:15px;padding:6px 10px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0}
 </style>
-<section>
+<section class="home">
  <div class="wrap cols">
   <div class="card">
    <h2 id="todayT">Checks do dia</h2>
@@ -121,8 +122,8 @@ header h1{font-size:clamp(44px,9vw,76px)}
    <p id="roMsg" class="mut" hidden style="margin:0 0 8px;font-weight:700"></p>
    <div class="days" id="days"></div>
    <div class="habs" id="habs"></div>
-   <label class="notel" for="note">Nota do dia (opcional)</label>
-   <textarea id="note" rows="2" maxlength="300" placeholder="Ex.: treinei 20 min de caminhada, jantar de aniversário"></textarea>
+   <div id="noteWrap"><label class="notel" for="note">Nota do dia (opcional)</label>
+   <textarea id="note" rows="2" maxlength="300" placeholder="Ex.: treinei 20 min de caminhada, jantar de aniversário"></textarea></div>
   </div>
   <div class="card">
    <h2>Semana</h2>
@@ -159,7 +160,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .done{display:flex;align-items:center;gap:8px;font-weight:700}
 .done input{width:22px;height:22px;accent-color:var(--acc)}
 </style>
-<section style="background:var(--soft);border-block:3px solid var(--ink)">
+<section class="home" style="background:var(--soft);border-block:3px solid var(--ink)">
  <div class="wrap">
   <h2>Tribunal das semanas</h2>
   <p style="margin-top:-6px">Quem não bate as metas da semana recebe uma punição para a semana seguinte: o outro escolhe qual é, ou o punido arrisca a <b>roleta da desgraça</b>. Quem cumpriu define os detalhes (o toque, as músicas, a foto). Se os dois falharem, os dois giram.</p>
@@ -184,7 +185,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .bdg.off{border-style:dashed;opacity:.5}
 .bdg.off svg{filter:grayscale(1)}
 </style>
-<section>
+<section class="home" id="secAch">
  <div class="wrap">
   <details id="achD"><summary><h2>Estante de conquistas</h2><span id="achSum" class="mut"></span><span class="chev" aria-hidden="true">▾</span></summary>
   <div class="shelf" id="shelf"></div></details>
@@ -213,16 +214,16 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .row .acts{display:flex;gap:6px}
 .row .acts button{min-height:36px;padding:4px 10px;font-size:14px}
 </style>
-<section style="background:var(--tint);border-block:3px solid var(--ink)">
+<section class="home" id="secSocial" style="background:var(--tint);border-block:3px solid var(--ink)">
  <div class="wrap cols">
-  <div class="mural">
+  <div class="mural" id="colMural">
    <h2>Mural de provocações</h2>
    <p style="margin-top:-6px">O recado mais recente aparece no placar de quem recebeu.</p>
    <form id="tauntF"><input id="tauntIn" data-keep maxlength="140" placeholder="Escreva uma provocação" aria-label="Provocação"><button>Enviar</button></form>
    <div class="chips" id="chips"></div>
    <div class="wall" id="wall"></div>
   </div>
-  <div>
+  <div id="colShop">
    <h2>Lojinha de favores</h2>
    <p style="margin-top:-6px">Nome e preço editáveis no cartão. Quem compra gasta os próprios bobitos, e o outro tem que cumprir.</p>
    <div class="shop" id="shop"></div>
@@ -247,31 +248,94 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .tg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .tg input{width:70px}
 .rules li{margin-bottom:6px}
+.rules{padding-left:20px;margin:14px 0 0}
+body:not(.cfg) #cfgPage{display:none}
+body.cfg .home{display:none}
+#cfgPage{padding:0 0 40px}
+.cfgTop{background:var(--sage);color:var(--sageInk);border-bottom:3px solid var(--ink);padding:18px 0}
+.cfgTop .wrap{display:flex;align-items:center;gap:14px}
+.cfgTop h2{margin:0}
+.back{background:var(--card);color:var(--ink)}
+.cfgNav{display:flex;gap:8px;overflow-x:auto;padding-top:14px;padding-bottom:14px}
+.cfgNav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;border:2px solid var(--ink);border-radius:99px;padding:6px 12px}
+.cfgNav a:hover{background:var(--tint)}
+#cfgPage .card{scroll-margin-top:16px}
+.set .lbl{display:block;font-weight:700;margin:14px 0 6px}
+.note{color:var(--mut);font-size:14px;margin:4px 0 8px}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--ink);border-radius:12px;overflow:hidden;width:fit-content;max-width:100%}
+.seg button{border:0;border-radius:0;min-height:42px;font-size:15px}
+.seg button+button{border-left:2px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw button{width:48px;height:48px;padding:0;border-radius:50%;border:3px solid var(--ink)}
+.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.tgl{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:500;min-height:32px;cursor:pointer}
+.tgl input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 11px;width:100%;min-height:44px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.nums label{display:grid;gap:4px;font-size:14px;font-weight:500}
 footer{padding:20px 0 40px;font-size:14px}
 </style>
-<section>
- <div class="wrap">
-  <h2>Regras e ajustes</h2>
-  <div class="set">
-   <div class="card">
-    <h3>Jogadores</h3>
-    <label for="n0">Jogador 1</label><input id="n0" data-ch="name" data-i="0" maxlength="30">
-    <label for="n1">Jogador 2</label><input id="n1" data-ch="name" data-i="1" maxlength="30">
+<section id="cfgPage">
+ <div class="cfgTop"><div class="wrap"><button type="button" data-act="home" class="back">‹ Voltar</button><h2>Configurações</h2></div></div>
+ <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sec">Seções</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
+ <div class="wrap set">
+   <div class="card" id="cfg-ap">
+    <h3>Aparência</h3><p class="note">Só neste aparelho.</p>
+    <span class="lbl">Tema</span>
+    <div class="seg" role="group" aria-label="Tema"><button type="button" data-pref="theme" data-v="light">Claro</button><button type="button" data-pref="theme" data-v="dark">Escuro</button><button type="button" data-pref="theme" data-v="auto">Automático</button></div>
+    <span class="lbl">Cor de destaque</span>
+    <div class="sw" id="swatches" role="group" aria-label="Cor de destaque"></div>
+    <span class="lbl">Tamanho do texto</span>
+    <div class="seg" role="group" aria-label="Tamanho do texto"><button type="button" data-pref="size" data-v="normal">Normal</button><button type="button" data-pref="size" data-v="big">Grande</button><button type="button" data-pref="size" data-v="huge">Maior</button></div>
+    <label class="tgl"><input type="checkbox" data-pref="anim"> Animação da roleta</label>
+    <label class="tgl"><input type="checkbox" data-pref="forecast"> Mostrar "Se a semana fechasse agora"</label>
+    <label class="tgl"><input type="checkbox" data-pref="streak"> Mostrar sequências no placar</label>
    </div>
-   <div class="card">
-    <h3>Hábitos e metas da semana</h3>
-    <p class="mut" style="font-size:14px;margin:4px 0 8px">Quantas vezes por semana cada um precisa cumprir cada hábito. Para escapar da punição, é preciso bater todas as metas.</p>
+   <div class="card" id="cfg-sem">
+    <h3>Semana</h3><p class="note">Vale para os dois.</p>
+    <label for="wsSel" class="lbl">A semana começa em</label>
+    <select id="wsSel" data-ch="weekStart"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+    <p class="note" id="wsNote"></p>
+    <label for="jkSel" class="lbl">Dias coringa por semana</label>
+    <select id="jkSel" data-ch="jokers"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
+   </div>
+   <div class="card" id="cfg-jog">
+    <h3>Jogadores</h3><p class="note">Vale para os dois.</p>
+    <label for="n0" class="lbl">Jogador 1</label><input id="n0" data-ch="name" data-i="0" maxlength="30">
+    <label for="n1" class="lbl">Jogador 2</label><input id="n1" data-ch="name" data-i="1" maxlength="30">
+    <h3 style="margin-top:18px">Hábitos e metas da semana</h3>
+    <p class="note">Quantas vezes por semana cada um precisa cumprir cada hábito. Para escapar da punição, é preciso bater todas as metas.</p>
     <div id="habEdit"></div>
     <button type="button" data-act="habadd">Adicionar hábito</button>
    </div>
-   <div class="card">
+   <div class="card" id="cfg-rol">
     <h3>Roleta da desgraça</h3>
-    <p class="mut" style="font-size:14px;margin:4px 0 8px">As punições que podem sair na roleta. Mínimo de duas.</p>
+    <p class="note">As punições que podem sair na roleta ou ser escolhidas. Mínimo de duas.</p>
     <div id="punEdit"></div>
     <button type="button" data-act="punadd">Adicionar punição</button>
    </div>
-   <div class="card" id="syncCard">
+   <div class="card" id="cfg-bob">
+    <h3>Bobitos</h3><p class="note">Vale para os dois.</p>
+    <div class="nums">
+     <label>Por hábito marcado<input id="bCheck" type="number" min="0" max="20" data-ch="coin" data-k="check"></label>
+     <label>Semana com metas batidas<input id="bWeek" type="number" min="0" max="100" data-ch="coin" data-k="week"></label>
+     <label>Sequência de 7 dias<input id="bS0" type="number" min="0" max="100" data-ch="sb" data-i="0"></label>
+     <label>Sequência de 14 dias<input id="bS1" type="number" min="0" max="100" data-ch="sb" data-i="1"></label>
+     <label>Sequência de 30 dias<input id="bS2" type="number" min="0" max="200" data-ch="sb" data-i="2"></label>
+    </div>
+    <ul class="rules" id="rulesList"></ul>
+   </div>
+   <div class="card" id="cfg-sec">
+    <h3>Seções da página</h3><p class="note">Só neste aparelho. Esconda o que você não usa.</p>
+    <label class="tgl"><input type="checkbox" data-pref="show" data-k="notes"> Notas do dia</label>
+    <label class="tgl"><input type="checkbox" data-pref="show" data-k="ach"> Estante de conquistas</label>
+    <label class="tgl"><input type="checkbox" data-pref="show" data-k="mural"> Mural de provocações</label>
+    <label class="tgl"><input type="checkbox" data-pref="show" data-k="shop"> Lojinha de favores</label>
+   </div>
+   <div class="card" id="cfg-sync">
     <h3>Sincronização</h3>
+    <p id="syncClaude" hidden style="font-size:15px;margin:6px 0">Nesta versão, os dados sincronizam pelo próprio Claude entre quem tem acesso à página. A sincronização pelo GitHub vale para o site iam-felps.github.io/bobitos.</p>
     <div id="syncOff">
      <p style="font-size:15px;margin:6px 0">Sem sincronização, os dados ficam só neste aparelho. <b>Só uma pessoa cria</b> a sincronização; a outra entra com o token.</p>
      <form id="patF"><label for="patIn">Criar sincronização com um token do GitHub (permissão "gist")</label><input id="patIn" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..."><button style="margin-top:8px;width:100%">Criar sincronização</button></form>
@@ -285,20 +349,16 @@ footer{padding:20px 0 40px;font-size:14px}
      <div id="leaveAsk" hidden style="margin-top:10px;padding:10px;border:2px dashed var(--coral);border-radius:12px">Desconectar este aparelho? Os dados no GitHub continuam lá, e dá para entrar de novo com o token. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="leaveYes">Desconectar</button><button type="button" id="leaveNo">Cancelar</button></div></div>
     </div>
    </div>
-   <div class="card rules">
-    <h3>Como os bobitos funcionam</h3>
-    <ul style="padding-left:20px;margin:10px 0 0">
-     <li>Cada hábito marcado rende <b>1 bobito</b>.</li>
-     <li>Bater todas as metas da semana rende <b>+5</b>.</li>
-     <li>Sequências de dias com pelo menos um check: <b>+3</b> aos 7 dias, <b>+5</b> aos 14 e <b>+15</b> aos 30.</li>
-     <li>O dia coringa conta como feito em todos os hábitos e mantém a sequência, mas não rende bobitos.</li>
-     <li>Comprar um favor desconta o preço na hora. Desfazer a compra devolve.</li>
-    </ul>
+   <div class="card" id="cfg-dad">
+    <h3>Dados</h3>
+    <p class="note">Um backup com tudo: checks, notas, punições, compras, provocações e configurações.</p>
+    <button type="button" id="expBtn" style="width:100%">Baixar backup</button>
+    <button type="button" id="cpyBtn" style="width:100%;margin-top:8px">Copiar backup</button>
+    <textarea id="expOut" rows="4" readonly hidden style="margin-top:8px;font-size:13px"></textarea>
    </div>
-  </div>
  </div>
 </section>
-<footer><div class="wrap mut">Os dados ficam num gist secreto da conta do GitHub de quem criou a sincronização. Cada um escolhe "Eu sou" no topo, e o aparelho lembra.</div></footer>
+<footer class="home"><div class="wrap mut">Tudo o que dá para ajustar fica em Configurações, no topo. Cada um escolhe "Eu sou" no topo, e o aparelho lembra.</div></footer>
 
 <style>
 #ctx{position:fixed;z-index:50;min-width:220px;max-width:min(320px,94vw);padding:6px;display:grid;gap:2px;box-shadow:5px 5px 0 var(--ink)}
@@ -342,7 +402,9 @@ const DEF={names:['Filipe','Amanda'],habits:['Fiz exercício','Comi dentro do co
  {id:'f4',name:'Uma noite sem precisar decidir nada',price:11}],
  puns:['Alarme amaldiçoado: o outro escolhe o toque do despertador por 7 dias','DJ ditador: o outro escolhe as músicas que você ouve na semana','Foto de perfil escolhida pelo outro por 48h','Responder tudo com "Sim, majestade" por 24h','Narrar a rotina do outro como final de Copa por 3 minutos','Toda mensagem termina com "sou um sapo preguiçoso" por um dia']};
 const PRESETS=['Vi que hoje não teve exercício 👀','O sofá mandou lembranças','Tô na frente, hein','Já escolhi as músicas da sua punição','Bora, preguiça!','Orgulho de você hoje'];
-const STREAK_B=[[7,3],[14,5],[30,15]];
+const SB=()=>{const v=Array.isArray(cfg.sb)?cfg.sb:[3,5,15];return [[7,+v[0]||0],[14,+v[1]||0],[30,+v[2]||0]]};
+const num=(v,d)=>{const n=+v;return v!==undefined&&v!==null&&v!==''&&Number.isFinite(n)?n:d};
+const coinCheck=()=>num(cfg.coinCheck,1),coinWeek=()=>num(cfg.coinWeek,5),jokerMax=()=>num(cfg.jokers,1);
 let cfg=structuredClone(DEF);
 const S={checks:{},weeks:{},spends:{},taunts:{}};
 let me=null,loaded=false;
@@ -352,8 +414,9 @@ const pad=n=>String(n).padStart(2,'0');
 const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
-const wkStart=d=>addD(d,-((d.getDay()+6)%7));
-const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const WS0=()=>{const v=num(cfg?.weekStart,1);return v>=0&&v<=6?v:1};
+const wkStart=d=>addD(d,-((d.getDay()-WS0()+7)%7));
+const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DNL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const fmt=d=>`${d.getDate()}/${pad(d.getMonth()+1)}`;
 const fmtT=t=>{const d=new Date(t);return `${fmt(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
 let selDay=ds(new Date());
@@ -386,7 +449,7 @@ function weekScore(p,ws){
 function closedWeeks(){
  const cur=ds(wkStart(new Date())),set=new Set();
  for(const k in S.checks){const d=S.checks[k].date;if(d){const w=ds(wkStart(pd(d)));if(w<cur)set.add(w)}}
- for(const k in S.weeks)if(k<cur)set.add(k);
+ for(const k in S.weeks)if(k<cur&&ds(wkStart(pd(k)))===k)set.add(k);
  return[...set].sort().reverse();
 }
 function runs(p){
@@ -401,16 +464,16 @@ function streak(p){
  while(active(chk(p,ds(d)))){n++;d=addD(d,-1)}
  return{n,on,risk:!on&&n>0};
 }
-const streakBonus=p=>runs(p).reduce((a,L)=>a+STREAK_B.reduce((b,[m,v])=>b+(L>=m?v:0),0),0);
+const streakBonus=p=>{const B=SB();return runs(p).reduce((a,L)=>a+B.reduce((b,[m,v])=>b+(L>=m?v:0),0),0)};
 function earned(p){
  let b=0;
- for(const k in S.checks){const c=S.checks[k];if(c.p!==p||c.joker)continue;b+=cfg.habits.reduce((a,_,i)=>a+(c.h?.[i]?1:0),0)}
- for(const w of closedWeeks())if(weekScore(p,pd(w)).met)b+=5;
+ for(const k in S.checks){const c=S.checks[k];if(c.p!==p||c.joker)continue;b+=coinCheck()*cfg.habits.reduce((a,_,i)=>a+(c.h?.[i]?1:0),0)}
+ for(const w of closedWeeks())if(weekScore(p,pd(w)).met)b+=coinWeek();
  return b+streakBonus(p);
 }
 const spent=p=>Object.values(S.spends).reduce((a,s)=>a+(s.p===p?(+s.price||0):0),0);
 const balance=p=>earned(p)-spent(p);
-const jokerFree=(p,d)=>chk(p,d)?.joker||weekScore(p,wkStart(pd(d))).jokers===0;
+const jokerFree=(p,d)=>chk(p,d)?.joker||weekScore(p,wkStart(pd(d))).jokers<jokerMax();
 
 function achs(p){
  const cw=closedWeeks().map(w=>({s:weekScore(p,pd(w)),o:weekScore(1-p,pd(w))}));
@@ -457,12 +520,19 @@ function loadLocal(){
  }catch(e){}
  rebuild();
 }
+let CLDB=null;const clq={};
+function clWrite(path,fn){clq[path]=(clq[path]||Promise.resolve()).then(fn).catch(e=>flash('Não salvou: '+(e?.message||e)))}
 function put(col,id,obj){
  const v={...obj,u:Date.now()};
  if(col==='cfg')RAW.cfg=v;else RAW[col][id]=v;
- rebuild();render();saveLocal();dirty=true;schedule(1200);
+ rebuild();render();
+ if(CLDB){const p=col==='cfg'?'cfg/main':col+'/'+id;clWrite(p,()=>CLDB.doc(p).set(v));return}
+ saveLocal();dirty=true;schedule(1200);
 }
-function del(col,id){RAW[col][id]={id,_del:true,u:Date.now()};rebuild();render();saveLocal();dirty=true;schedule(1200)}
+function del(col,id){
+ if(CLDB){delete RAW[col][id];rebuild();render();clWrite(col+'/'+id,()=>CLDB.doc(col+'/'+id).delete());return}
+ RAW[col][id]={id,_del:true,u:Date.now()};rebuild();render();saveLocal();dirty=true;schedule(1200);
+}
 function merge(a,b){
  const pick=(x,y)=>!x?y:!y?x:((y.u||0)>(x.u||0)?y:x);
  const m={cfg:pick(a?.cfg,b?.cfg)};
@@ -475,7 +545,7 @@ async function fetchRemote(){
  const h=H();if(etag&&lastRemote)h['If-None-Match']=etag;
  const r=await fetch('https://api.github.com/gists/'+encodeURIComponent(SYNC.g),{headers:h,cache:'no-store'});
  if(r.status===304)return lastRemote;
- if(r.status===401)throw new Error('token inválido ou expirado. Renove em Regras e ajustes, Sincronização');
+ if(r.status===401)throw new Error('token inválido ou expirado. Renove em Configurações, Sincronização');
  if(r.status===404)throw new Error('gist não encontrado (confira o token de sincronização)');
  if(!r.ok)throw new Error('GitHub respondeu '+r.status);
  etag=r.headers.get('ETag');
@@ -491,7 +561,8 @@ async function pushRemote(data){
  etag=null;lastRemote=data;
 }
 async function sync(){
- if(!SYNC){flash('Dados só neste aparelho. Configure a sincronização em "Regras e ajustes".');loaded=true;return}
+ if(CLDB||window.claude?.use)return;
+ if(!SYNC){flash('Dados só neste aparelho. Configure a sincronização em Configurações.');loaded=true;return}
  if(syncing){again=true;return}
  syncing=true;
  try{
@@ -584,16 +655,17 @@ function render(){
  $('#score').innerHTML=[0,1].map(p=>{
   const s=sc[p],st=streak(p),lt=lastTo(p);
   const msg=s.met?'Já escapou da punição. Agora é lucro em bobitos.':`Faltam ${s.need} ${s.need===1?'check':'checks'} para escapar da punição.`;
-  const next=STREAK_B.find(([m])=>m>st.n);
+  const next=SB().find(([m,v])=>m>st.n&&v>0);
   const stTxt=st.risk?`Sequência de ${st.n} ${st.n===1?'dia':'dias'} quebra à meia-noite se não marcar nada hoje!`:st.n?`Sequência de ${st.n} ${st.n===1?'dia':'dias'}${next?` · +${next[1]} bobitos aos ${next[0]}`:''}`:'Sem sequência ainda. Marque um check hoje.';
   return `<div class="card" data-ctx="player" data-p="${p}"><div class="pname"><h3>${esc(nm(p))}</h3><span class="bal">${COIN} ${balance(p)}</span></div>
   <div class="bar" role="img" aria-label="${Math.round(s.pct)}% das metas da semana"><i style="width:${Math.min(100,s.pct)}%"></i></div>
   <div class="gl">${cfg.habits.map((h,k)=>`<div class="${s.cnt[k]>=s.T[k]?'ok':''}" data-ctx="goal" data-p="${p}" data-i="${k}"><span>${esc(h)}</span><b>${s.cnt[k]}/${s.T[k]}x</b></div>`).join('')}</div>
   <div class="mut" style="margin-top:6px">${msg}</div>
-  <div class="stk ${st.risk?'risk':''}">${FLAME(st.risk?'#f28b82':st.n?'#ffb02e':'#cccccc')}<span>${esc(stTxt)}</span></div>
+  <div class="stk ${st.risk?'risk':''}" ${PREF.streak?'':'hidden'}>${FLAME(st.risk?'#f28b82':st.n?'#ffb02e':'#cccccc')}<span>${esc(stTxt)}</span></div>
   ${lt?`<div class="msg" data-ctx="taunt" data-id="${esc(lt.id)}"><b>${esc(nm(lt.from))}:</b> ${esc(lt.text)}</div>`:''}</div>`}).join('');
  const f=[sc[0].met,sc[1].met];
- $('#forecast').textContent='Se a semana fechasse agora: '+(f[0]&&f[1]?'os dois escapam e ganham +5 bobitos.':!f[0]&&!f[1]?'os dois seriam punidos.':`${nm(f[0]?1:0)} seria punido(a).`);
+ $('#forecast').hidden=!PREF.forecast;
+ $('#forecast').textContent='Se a semana fechasse agora: '+(f[0]&&f[1]?`os dois escapam e ganham +${coinWeek()} bobitos.`:!f[0]&&!f[1]?'os dois seriam punidos.':`${nm(f[0]?1:0)} seria punido(a).`);
 
  /* checks do dia */
  $('#todayT').textContent=`Checks de ${nm(selP)}`;
@@ -603,7 +675,7 @@ function render(){
  $('#roMsg').textContent=me===null?'Escolha "Eu sou" no topo para marcar seus checks.':ro?`Você está vendo os checks de ${nm(selP)}. Só ${nm(selP)} pode marcar.`:'';
  $('#roMsg').hidden=!ro;
  $('#habs').innerHTML=cfg.habits.map((h,i)=>{const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${c?.joker||ro?'disabled':''}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
-  +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):'Coringa já usado nesta semana'}</button>`;
+  +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`;
  const nt=$('#note');
  if(nt!==document.activeElement){nt.value=c?.note||'';nt.dataset.p=selP;nt.dataset.d=selDay}
  nt.readOnly=ro;nt.placeholder=ro?'Sem nota':'Ex.: treinei 20 min de caminhada, jantar de aniversário';
@@ -612,7 +684,7 @@ function render(){
  /* grade */
  $('#wkLabel').textContent=wkOff===0?'Esta semana':`${fmt(ws)} a ${fmt(addD(ws,6))}`;
  $('#wkNext').disabled=wkOff>=0;
- let g='<div></div>'+[1,2,3,4,5,6,0].map(i=>`<div>${DN[i]}</div>`).join(''),notes=[];
+ let g='<div></div>'+[0,1,2,3,4,5,6].map(i=>`<div>${DN[(WS0()+i)%7]}</div>`).join(''),notes=[];
  for(const p of [0,1]){
   g+=`<div class="n">${esc(nm(p))}</div>`;
   for(let i=0;i<7;i++){
@@ -624,6 +696,8 @@ function render(){
  }
  $('#grid').innerHTML=g;
  notes.sort((a,b)=>a.d-b.d||a.p-b.p);
+ $('#noteWrap').hidden=!PREF.show.notes;$('#notes').hidden=!PREF.show.notes;
+ $('#secAch').hidden=!PREF.show.ach;$('#colMural').hidden=!PREF.show.mural;$('#colShop').hidden=!PREF.show.shop;$('#secSocial').hidden=!PREF.show.mural&&!PREF.show.shop;
  $('#notes').innerHTML=notes.map(n=>`<div data-ctx="cell" data-p="${n.p}" data-d="${ds(n.d)}"><b>${DN[n.d.getDay()]} ${fmt(n.d)} · ${esc(nm(n.p))}:</b> ${esc(n.t)}</div>`).join('');
 
  /* tribunal */
@@ -671,7 +745,8 @@ function render(){
  $('#ledger').innerHTML=sp.length?'<h3 style="font-size:22px">Favores comprados</h3>'+sp.map(s=>`<div class="row ${s.done?'ok':''}" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou <b>${esc(s.name)}</b><div class="mut" style="font-size:14px">${esc(s.at?fmt(pd(s.at)):'')} · ${COIN} ${+s.price||0} · ${s.done?'cumprido por '+esc(nm(1-s.p)):'esperando '+esc(nm(1-s.p))+' cumprir'}</div></div>
   <div class="acts"><button data-act="spdone" data-id="${esc(s.id)}">${s.done?'Reabrir':'Cumprido'}</button>${s.done?'':`<button data-act="spdel" data-id="${esc(s.id)}">Desfazer</button>`}</div></div>`).join(''):'';
 
- /* ajustes */
+ /* configurações */
+ renderCfg();
  for(const p of [0,1]){const el=$('#n'+p);if(el!==document.activeElement)el.value=nm(p)}
  setHTML($('#habEdit'),cfg.habits.map((h,i)=>`<div class="hbox"><div class="hrow"><input id="he${i}" value="${esc(h)}" data-ch="habit" data-i="${i}" aria-label="Hábito ${i+1}" maxlength="60"><button type="button" data-act="habdel" data-i="${i}" aria-label="Remover hábito" ${cfg.habits.length<2?'disabled':''}>×</button></div>
   <div class="tg">${[0,1].map(p=>`<label for="t${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="t${p}_${i}" type="number" min="0" max="7" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}"> x/semana</span></label>`).join('')}</div></div>`).join(''));
@@ -679,13 +754,21 @@ function render(){
  checkNew();
 }
 
+function renderCfg(){
+ const ae=document.activeElement,setv=(id,v)=>{const el=$('#'+id);if(el&&el!==ae)el.value=v};
+ setv('wsSel',WS0());setv('jkSel',jokerMax());setv('bCheck',coinCheck());setv('bWeek',coinWeek());
+ SB().forEach(([,v],i)=>setv('bS'+i,v));
+ $('#wsNote').textContent=`Cada semana vai de ${DNL[WS0()]} a ${DNL[(WS0()+6)%7]}. O tribunal fecha a semana à meia-noite do fim de ${DNL[(WS0()+6)%7]}. Mudar o dia reorganiza as semanas antigas, e punições já definidas em semanas antigas podem sair do tribunal.`;
+ const B=SB();
+ $('#rulesList').innerHTML=[`Cada hábito marcado rende <b>${coinCheck()} ${coinCheck()===1?'bobito':'bobitos'}</b>.`,`Bater todas as metas da semana rende <b>+${coinWeek()}</b>.`,`Sequências de dias com pelo menos um check: <b>+${B[0][1]}</b> aos 7 dias, <b>+${B[1][1]}</b> aos 14 e <b>+${B[2][1]}</b> aos 30.`,`O dia coringa conta como feito em todos os hábitos e mantém a sequência, mas não rende bobitos.`,`Comprar um favor desconta o preço na hora. Desfazer a compra devolve.`].map(t=>`<li>${t}</li>`).join('');
+}
 const cfgSave=next=>put('cfg','main',{...cfg,...next});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const allT=()=>[0,1].map(p=>cfg.habits.map((_,i)=>tgt(p,i)));
 const setTgt=(p,i,v)=>{const T=allT();T[p][i]=Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
 const setMe=p=>{me=p;selP=p;try{localStorage.setItem('bobitos-me',String(p))}catch(x){}render()};
 const buy=i=>{const f=cfg.favors[i];if(!f||me===null)return;const id=uid();put('spends',id,{id,p:me,name:f.name,price:+f.price||0,at:ds(new Date()),done:false})};
-const focusEl=id=>{const el=document.getElementById(id);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{el.focus();el.select?.()},250)}};
+const focusEl=id=>{const el=document.getElementById(id);if(!el)return;const inCfg=!!el.closest('#cfgPage');if(inCfg!==document.body.classList.contains('cfg'))go(inCfg?'config':'');setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{el.focus();el.select?.()},250)},60)};
 const pick=(p,d)=>{selP=p;selDay=d;render()};
 const addHab=()=>{const T=allT();T.forEach(r=>r.push(5));cfgSave({habits:[...cfg.habits,'Novo hábito'],targets:T});focusEl('he'+(cfg.habits.length-1))};
 const delHab=i=>{if(cfg.habits.length<2)return;const T=allT().map(r=>r.filter((_,j)=>j!==i));cfgSave({habits:cfg.habits.filter((_,j)=>j!==i),targets:T})};
@@ -718,7 +801,7 @@ $('#wGo').addEventListener('click',()=>{
  savePun(w,p,P=>{P.spin=name;P.how='spun';P.spunAt=Date.now();P.done=false});
  wSpinning=true;$('#wGo').disabled=true;$('#wRes').textContent='Girando…';
  const g=$('#wRot');void g.getBoundingClientRect();
- const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||!PREF.anim;
  g.style.transition=reduce?'none':'';g.style.transform=`rotate(${rot}deg)`;
  setTimeout(()=>{wSpinning=false;$('#wRes').textContent=name},reduce?50:4300);
 });
@@ -752,6 +835,10 @@ document.addEventListener('change',e=>{
  if(t.id==='note'){const p=+t.dataset.p,d=t.dataset.d;if(d)editCheck(p,d,n=>{n.note=t.value.trim()});return}
  if(!k)return;
  const i=+t.dataset.i;
+ if(k==='weekStart'){const v=+t.value;cfgSave({weekStart:v});wkOff=0;selDay=ds(new Date());toast(`A semana agora começa ${v===0||v===6?'no':'na'} ${DNL[v]}.`);return}
+ if(k==='jokers'){cfgSave({jokers:+t.value});return}
+ if(k==='coin'){const v=Math.max(0,Math.round(+t.value)||0);cfgSave(t.dataset.k==='check'?{coinCheck:v}:{coinWeek:v});return}
+ if(k==='sb'){const B=SB().map(x=>x[1]);B[i]=Math.max(0,Math.round(+t.value)||0);cfgSave({sb:B});return}
  if(k==='name'){const n=[...cfg.names];n[i]=t.value.trim()||nm(i);cfgSave({names:n})}
  else if(k==='target')setTgt(+t.dataset.p,i,t.value);
  else if(k==='habit'){const h=[...cfg.habits];h[i]=t.value.trim()||'Hábito';cfgSave({habits:h})}
@@ -872,17 +959,67 @@ document.addEventListener('keydown',e=>{
 addEventListener('scroll',closeCtx,{passive:true});
 addEventListener('resize',closeCtx);
 
-render();
 setInterval(()=>{if(ctx.hidden&&$('#wheelBox').hidden)render()},60000);
 
-const applyTh=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===(t||'auto'))))};
-let th='auto';try{th=localStorage.getItem('bobitos-theme')||'auto'}catch(e){}
-applyTh(th);
-document.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;th=b.dataset.th;try{localStorage.setItem('bobitos-theme',th)}catch(x){}applyTh(th)});
-loadLocal();renderSync();render();sync();
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-setInterval(()=>{if(SYNC&&!document.hidden)sync()},20000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC)sync()});
+/* preferências deste aparelho */
+const ACC={sage:['Sálvia','#7f9f7a','#9dbb94','#a9c2a0','#5f7d5a','#e2ebdd','#2a3828'],oliva:['Oliva','#8a8f3c','#b8bd6a','#c9cb93','#6b6e2e','#eeefd9','#38391f'],mar:['Azul-petróleo','#3f7f86','#7fb7bd','#a3c7ca','#3d6a6f','#dcebec','#203839'],lavanda:['Lavanda','#8a7fb0','#b3a8d6','#c6bfe0','#5e5585','#ebe8f4','#2f2b40'],coral:['Coral','#c8665f','#f0948d','#f0b8b2','#8a4842','#f8e3e0','#40261f'],areia:['Areia','#a68a5b','#cdb48a','#d9c7a5','#6e5a3a','#f2ebde','#3a3024']};
+const PDEF={theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
+let PREF=structuredClone(PDEF);
+try{const o=JSON.parse(localStorage.getItem('bobitos-prefs')||'null');if(o)PREF={...PDEF,...o,show:{...PDEF.show,...(o.show||{})}};else{const t=localStorage.getItem('bobitos-theme');if(t)PREF.theme=t}}catch(e){}
+function applyPrefs(){
+ const r=document.documentElement,A=ACC[PREF.accent]||ACC.sage;
+ if(PREF.theme==='light'||PREF.theme==='dark')r.dataset.theme=PREF.theme;else delete r.dataset.theme;
+ r.style.setProperty('--acc',`light-dark(${A[1]},${A[2]})`);
+ r.style.setProperty('--sage',`light-dark(${A[3]},${A[4]})`);
+ r.style.setProperty('--tint',`light-dark(${A[5]},${A[6]})`);
+ r.style.setProperty('--jk',`light-dark(${A[5]},${A[6]})`);
+ r.style.setProperty('--accTxt','#141414');
+ r.style.setProperty('--sageInk','light-dark(#141414,#f4f4f4)');
+ document.body.style.zoom={normal:'',big:'1.1',huge:'1.22'}[PREF.size]||'';
+ document.querySelectorAll('[data-pref]').forEach(el=>{
+  const k=el.dataset.pref;
+  if(el.type==='checkbox')el.checked=k==='show'?!!PREF.show[el.dataset.k]:!!PREF[k];
+  else el.setAttribute('aria-pressed',String(PREF[k]===el.dataset.v));
+ });
+ $('#swatches').innerHTML=Object.entries(ACC).map(([k,v])=>`<button type="button" data-pref="accent" data-v="${k}" aria-pressed="${PREF.accent===k}" aria-label="${v[0]}" title="${v[0]}" style="background:${v[2]}"></button>`).join('');
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=A[3];
+}
+function savePrefs(){try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs();render()}
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-pref]');if(!b)return;PREF[b.dataset.pref]=b.dataset.v;savePrefs()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('input[type=checkbox][data-pref]'))return;if(t.dataset.pref==='show')PREF.show[t.dataset.k]=t.checked;else PREF[t.dataset.pref]=t.checked;savePrefs()});
+applyPrefs();
+
+/* páginas */
+function go(h){if(h)location.hash=h;else history.replaceState(null,'',location.pathname+location.search);route()}
+function route(){const c=location.hash==='#config'||location.hash.startsWith('#cfg-');const was=document.body.classList.contains('cfg');document.body.classList.toggle('cfg',c);closeCtx();if(c&&location.hash.startsWith('#cfg-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();else if(c!==was)scrollTo(0,0)}
+addEventListener('hashchange',route);route();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=cfg],[data-act=home]');if(!b)return;go(b.dataset.act==='cfg'?'config':'')});
+
+/* backup */
+const backup=()=>JSON.stringify({app:'bobitos',v:1,at:new Date().toISOString(),data:RAW},null,1);
+$('#expBtn').addEventListener('click',()=>{try{const u=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=`bobitos-backup-${ds(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup baixado.')}catch(e){toast('Não deu para baixar aqui. Use "Copiar backup".')}});
+$('#cpyBtn').addEventListener('click',async()=>{const t=backup(),o=$('#expOut');try{await navigator.clipboard.writeText(t);toast('Backup copiado.')}catch(e){o.hidden=false;o.value=t;o.select();toast('Selecionei o backup para você copiar.')}});
+
+/* início: Claude ou GitHub/este aparelho */
+const CL=!!window.claude?.use;
+if(CL){
+ $('#syncClaude').hidden=false;$('#syncOff').hidden=true;$('#syncOn').hidden=true;
+ flash('Conectando…');render();
+ const t0=setTimeout(()=>{if(!loaded){flash('O salvamento do Claude não respondeu. Os dados ficam só neste aparelho.');CLDB=null;loadLocal();loaded=true;render()}},10000);
+ window.claude.use('db').then(d=>{
+  if(!d){clearTimeout(t0);CLDB=null;loadLocal();loaded=true;flash('Salvamento do Claude indisponível aqui. Os dados ficam só neste aparelho.');render();return}
+  CLDB=d;clearTimeout(t0);
+  const need=1+COLS.length;let ready=0;const mark=()=>{if(++ready===need){loaded=true;flash('Sincronizado pelo Claude.')}};
+  const err=e=>flash('Erro ao sincronizar: '+(e?.message||e));
+  d.doc('cfg/main').onSnapshot(x=>{RAW.cfg=x.exists?x.data():null;rebuild();mark();render()},err);
+  for(const col of COLS)d.collection(col).onSnapshot(x=>{const o={};for(const y of x.docs){const v=y.data();o[v.id??y.id]={...v,id:v.id??y.id}}RAW[col]=o;rebuild();mark();render()},err);
+ }).catch(()=>{clearTimeout(t0);CLDB=null;loadLocal();loaded=true;render()});
+}else{
+ loadLocal();renderSync();render();sync();
+ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+ setInterval(()=>{if(SYNC&&!document.hidden)sync()},20000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC)sync()});
+}
 $('#patF').addEventListener('submit',e=>{e.preventDefault();createSync($('#patIn').value).catch(x=>flash('Erro: '+(x?.message||x)));$('#patIn').value=''});
 $('#renF').addEventListener('submit',e=>{e.preventDefault();renewSync($('#renIn').value);$('#renIn').value=''});
 $('#joinF').addEventListener('submit',e=>{e.preventDefault();joinSync($('#joinIn').value);$('#joinIn').value=''});
