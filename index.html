@@ -1719,7 +1719,7 @@ function renderFrog(force){
  const st=frogStats(),state=PREF.frogState==='open'?'open':'mini',key=JSON.stringify([state,st.lv,st.best,st.dT,st.lT,Math.round(st.ratio*100),me]);
  if(key!==FROGKEY||force){
   FROGKEY=key;const [lvN,tip]=FLV[st.lv];
-  if(state==='mini')el.innerHTML=`<button type="button" class="fm" data-frog="open" aria-label="Abrir o Bobito (${lvN})" title="Bobito"></button>`;
+  if(state==='mini')el.innerHTML=`<button type="button" class="fb" data-frog="open" aria-label="Abrir o Bobito (${lvN})" title="Bobito">${frogSVG(st.lv,false)}</button>`;
   else el.innerHTML=`<div class="fp" role="dialog" aria-label="Bobito"><div class="fh" data-drag="1"><span>Bobito</span><button type="button" data-frog="mini" aria-label="Minimizar o Bobito" title="Minimizar">–</button></div>${frogSVG(st.lv,true).replace('<svg ','<svg class="fs" ')}<div class="fi"><b class="lv">${lvN}</b><div class="flb"><i style="width:${Math.round(st.sc*100)}%"></i></div><div class="fr"><span>Maior sequência</span><b>${st.best} ${st.best===1?'dia':'dias'}</b></div><div class="fr"><span>Últimos 7 dias</span><b>${Math.round(st.ratio*100)}% dos checks</b></div><div class="fr"><span>Hoje</span><b>${st.dT} de ${st.lT}</b></div><div class="ftip">${tip}</div></div></div>`;
   requestAnimationFrame(()=>placeFrog());
  }
