@@ -458,8 +458,9 @@ footer{padding:20px 0 40px;font-size:14px}
     <div class="seg" role="group" aria-label="Tema"><button type="button" data-pref="theme" data-v="light">Claro</button><button type="button" data-pref="theme" data-v="dark">Escuro</button><button type="button" data-pref="theme" data-v="auto">Automático</button></div>
     <span class="lbl">Cor de destaque</span>
     <div class="sw" id="swatches" role="group" aria-label="Cor de destaque"></div>
-    <label for="startSel" class="lbl">Abrir o app em</label>
+    <label for="startSel" class="lbl">Depois de 30 minutos sem usar, abrir em</label>
     <select id="startSel"></select>
+    <p class="note">Se você fechar o app e voltar antes de 30 minutos, ele continua onde parou.</p>
     <span class="lbl">Tamanho do texto</span>
     <div class="seg" role="group" aria-label="Tamanho do texto"><button type="button" data-pref="size" data-v="normal">Normal</button><button type="button" data-pref="size" data-v="big">Grande</button><button type="button" data-pref="size" data-v="huge">Maior</button></div>
     <label class="tgl"><input type="checkbox" data-pref="anim"> Animação da roleta</label>
@@ -1038,7 +1039,7 @@ function renderCfg(){
  setHTML($('#ftList'),ftHTML(F,'data-feat'));
  $('#pjList').innerHTML=visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" aria-pressed="${p.id===PROJ}">${esc(p.name)}</button>`).join('')+'<button type="button" data-act="newproj">+ Novo projeto</button>';
  const ae=document.activeElement,setv=(id,v)=>{const el=$('#'+id);if(el&&el!==ae)el.value=v};
- {const ss=$('#startSel');if(ss&&ss!==ae){const st=PREF.start||'last',L=visProj();ss.innerHTML=`<option value="last">Última aba usada</option><option value="today">Hoje</option>`+L.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');ss.value=st==='last'||st==='today'||L.some(p=>p.id===st)?st:'last'}}
+ {const ss=$('#startSel');if(ss&&ss!==ae){const st=PREF.start||'today',L=visProj();ss.innerHTML=`<option value="last">Última aba usada</option><option value="today">Hoje</option>`+L.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');ss.value=st==='last'||st==='today'||L.some(p=>p.id===st)?st:'last'}}
  $('#pjCols').innerHTML=PCOL.map(c=>`<button type="button" data-act="pjc" data-v="${c}" aria-pressed="${pCol()===c}" aria-label="Cor ${c}" style="background:${c}"></button>`).join('');
  {const ae2=document.activeElement;for(const [id,v] of [['pStart',cfg.start||''],['pEnd',cfg.end||'']]){const el=$('#'+id);if(el&&el!==ae2)el.value=v}
   const pw=$('#pzWho');if(pw&&pw!==ae2){const v=pw.value;pw.innerHTML=(PL().length>1?'<option value="both">Os dois</option>':'')+PL().map(p=>`<option value="${p}">${esc(nm(p))}</option>`).join('');if([...pw.options].some(o=>o.value===v))pw.value=v}
@@ -1308,7 +1309,7 @@ setInterval(()=>{if(ctx.hidden&&$('#wheelBox').hidden)render()},60000);
 
 /* preferências deste aparelho */
 const ACC={sage:['Sálvia','#7f9f7a','#9dbb94','#a9c2a0','#5f7d5a','#e2ebdd','#2a3828'],oliva:['Oliva','#8a8f3c','#b8bd6a','#c9cb93','#6b6e2e','#eeefd9','#38391f'],mar:['Azul-petróleo','#3f7f86','#7fb7bd','#a3c7ca','#3d6a6f','#dcebec','#203839'],lavanda:['Lavanda','#8a7fb0','#b3a8d6','#c6bfe0','#5e5585','#ebe8f4','#2f2b40'],coral:['Coral','#c8665f','#f0948d','#f0b8b2','#8a4842','#f8e3e0','#40261f'],areia:['Areia','#a68a5b','#cdb48a','#d9c7a5','#6e5a3a','#f2ebde','#3a3024']};
-const PDEF={start:'last',muralOpen:false,theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
+const PDEF={start:'today',muralOpen:false,theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
 let PREF=structuredClone(PDEF);
 try{const o=JSON.parse(localStorage.getItem('bobitos-prefs')||'null');if(o)PREF={...PDEF,...o,show:{...PDEF.show,...(o.show||{})}};else{const t=localStorage.getItem('bobitos-theme');if(t)PREF.theme=t}}catch(e){}
 function applyPrefs(){
@@ -1333,9 +1334,17 @@ function applyPrefs(){
 function savePrefs(){try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(e){}applyPrefs();render()}
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-pref]');if(!b)return;PREF[b.dataset.pref]=b.dataset.v;savePrefs()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('input[type=checkbox][data-pref]'))return;if(t.dataset.pref==='show')PREF.show[t.dataset.k]=t.checked;else PREF[t.dataset.pref]=t.checked;savePrefs()});
-if(PREF.start==='today')VIEW='today';else if(PREF.start&&PREF.start!=='last'){VIEW='proj';PROJ=PREF.start}
+if(!PREF.startSet)PREF.start='today';
+const AWAY=30*60*1000;
+const lastSeen=()=>{try{return +localStorage.getItem('bobitos-seen')||0}catch(e){return 0}};
+const markSeen=()=>{try{localStorage.setItem('bobitos-seen',String(Date.now()))}catch(e){}};
+function applyStart(){const st=PREF.start||'today';if(st==='today')VIEW='today';else if(st!=='last'){VIEW='proj';PROJ=st}}
+if(Date.now()-lastSeen()>=AWAY)applyStart();
+markSeen();setInterval(()=>{if(!document.hidden)markSeen()},60000);
+addEventListener('pagehide',markSeen);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){markSeen();return}if(Date.now()-lastSeen()>=AWAY){applyStart();if(VIEW==='proj')setProj(PROJ);else{try{localStorage.setItem('bobitos-view','today')}catch(e){}render()}if(document.body.classList.contains('cfg')||document.body.classList.contains('np'))go('');scrollTo(0,0)}markSeen()});
 {const q=new URLSearchParams(location.search).get('abrir');if(q){if(q==='hoje')VIEW='today';else{VIEW='proj';PROJ=q}try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
-$('#startSel').addEventListener('change',e=>{PREF.start=e.target.value;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}toast(e.target.value==='last'?'O app vai abrir na última aba usada.':e.target.value==='today'?'O app vai abrir sempre na visão Hoje.':`O app vai abrir sempre em "${projName(e.target.value)}".`)});
+$('#startSel').addEventListener('change',e=>{PREF.start=e.target.value;PREF.startSet=true;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}toast(e.target.value==='last'?'Depois de 30 minutos, o app volta na última aba usada.':e.target.value==='today'?'Depois de 30 minutos, o app abre na visão Hoje.':`Depois de 30 minutos, o app abre em "${projName(e.target.value)}".`)});
 applyPrefs();
 $('#muralD').addEventListener('toggle',()=>{const o=$('#muralD').open;if(o!==!!PREF.muralOpen){PREF.muralOpen=o;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(e){}}});
 
