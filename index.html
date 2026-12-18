@@ -1823,7 +1823,12 @@ function placeFrog(x,y){
  $('#frog').addEventListener('keydown',e=>{const b=e.target.closest('[data-frog]');if(b&&(e.key==='Enter'||e.key===' ')&&!b.closest('.fh')){e.preventDefault();setFrog(b.dataset.frog)}if(e.key==='Escape'&&PREF.frogState==='open')setFrog('mini')});
  addEventListener('resize',()=>placeFrog());
 }
-function setFrog(st){snd(st==='open'?'pop':'close');if(st!=='open')WARD=false;PREF.frogState=st;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}FROGKEY='';renderFrog(true);setTimeout(()=>$('#frog').querySelector('button')?.focus({preventScroll:true}),30)}
+function setFrog(st){snd(st==='open'?'pop':'close');if(st!=='open')WARD=false;
+ // guarda a borda de baixo (e a lateral mais próxima) para a bolinha e a janela não "pularem" para cima
+ const r0=$('#frog').getBoundingClientRect(),right=r0.left+r0.width/2>innerWidth/2;
+ PREF.frogState=st;FROGKEY='';renderFrog(true);
+ if(r0.width){const r1=$('#frog').getBoundingClientRect();const p=placeFrog(right?r0.right-r1.width:r0.left,r0.bottom-r1.height);if(p&&PREF.frogPos)PREF.frogPos=p}
+ try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}setTimeout(()=>$('#frog').querySelector('button')?.focus({preventScroll:true}),30)}
 
 /* montar projeto */
 const TPL={saude:['Saúde',[['Fiz exercício',4],['Comi dentro do combinado',6]]],estudos:['Estudos',[['Estudei',300,'min'],['Revisei os flashcards',5]]],financas:['Finanças',[['Não fiz compra por impulso',6],['Anotei os gastos do dia',5]]],casa:['Casa',[['Arrumei algo da casa',4],['Cozinhei em casa',4]]],bem:['Bem-estar',[['Dormi 7 horas',5],['Bebi água',14,'L'],['Desliguei as telas antes de dormir',4]]],branco:['Em branco',[['',5]]]};
