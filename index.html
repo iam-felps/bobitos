@@ -1003,7 +1003,7 @@ $('#cpyBtn').addEventListener('click',async()=>{const t=backup(),o=$('#expOut');
 /* início: Claude ou GitHub/este aparelho */
 const CL=!!window.claude?.use;
 if(CL){
- $('#syncClaude').hidden=false;$('#syncOff').hidden=true;$('#syncOn').hidden=true;
+ $('#syncClaude').hidden=false;$('#syncOff').hidden=true;$('#syncOn').hidden=true;$('#expBtn').hidden=true;
  flash('Conectando…');render();
  const t0=setTimeout(()=>{if(!loaded){flash('O salvamento do Claude não respondeu. Os dados ficam só neste aparelho.');CLDB=null;loadLocal();loaded=true;render()}},10000);
  window.claude.use('db').then(d=>{
