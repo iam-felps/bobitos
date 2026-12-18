@@ -483,10 +483,11 @@ footer{padding:20px 0 40px;font-size:14px}
     <p class="note">Se você fechar o app e voltar antes de 5 minutos, ele continua onde parou.</p>
     <span class="lbl">Tamanho do texto</span>
     <div class="seg" role="group" aria-label="Tamanho do texto"><button type="button" data-pref="size" data-v="normal">Normal</button><button type="button" data-pref="size" data-v="big">Grande</button><button type="button" data-pref="size" data-v="huge">Maior</button></div>
+    <label class="tgl"><input type="checkbox" data-pref="sound"> Sons discretos ao tocar nas coisas</label>
     <label class="tgl"><input type="checkbox" data-pref="anim"> Animação da roleta</label>
     <label class="tgl"><input type="checkbox" data-pref="forecast"> Mostrar "Se a semana fechasse agora"</label>
     <label class="tgl"><input type="checkbox" data-pref="streak"> Mostrar sequências no placar</label>
-    <label class="tgl"><input type="checkbox" data-pref="frog"> Mostrar o Bobito, o sapinho mascote</label>
+    <label class="tgl"><input type="checkbox" data-pref="frog"> Mostrar o Bobito e a Bobita, o casal de sapinhos</label>
    </div>
    <div class="card" id="cfg-sem">
     <h3>Semana</h3><p class="note">Vale para os dois, neste projeto.</p>
@@ -667,6 +668,17 @@ footer{padding:10px 0 24px}
 #frog .ftip{margin-top:4px;font-size:13px;color:var(--mut)}
 #frog .flb{height:6px;border-radius:9px;background:var(--soft);overflow:hidden;margin:2px 0 4px}
 #frog .flb i{display:block;height:100%;border-radius:9px;background:#5fbf5a}
+#frog .flb.o i{background:#ff8fb4}
+#frog .fsw{position:relative;cursor:pointer}
+#frog .fsay{position:absolute;top:8px;max-width:62%;background:#fff;color:#222;font-size:13px;font-weight:600;line-height:1.25;padding:6px 9px;border-radius:12px;box-shadow:0 3px 10px rgb(0 0 0 / .25);pointer-events:none}
+#frog .fsay.l{left:8px}#frog .fsay.r{right:8px}
+#frog .fsay::after{content:'';position:absolute;bottom:-6px;width:12px;height:12px;background:#fff;transform:rotate(45deg)}
+#frog .fsay.l::after{left:22px}#frog .fsay.r::after{right:22px}
+#frog .fi{max-height:min(46vh,360px);overflow:auto}
+#frog .fw{min-height:32px;padding:4px 10px;border-radius:10px;font-size:13px;white-space:nowrap}
+#frog .fw.wide{margin-top:6px;width:100%}
+#frog .fa{align-items:center;padding:3px 0;border-top:1px solid var(--edge)}
+#frog .fa span{display:grid;color:var(--ink)!important}#frog .fa small{color:var(--mut);font-size:12px}
 #frog.dragging .fb,#frog.dragging .fm,#frog.dragging .fh{cursor:grabbing}
 @media (prefers-reduced-motion:no-preference){#frog .fb svg .bob{animation:fbob 3s ease-in-out infinite}}
 @keyframes fbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
@@ -848,6 +860,7 @@ function rebuild(){
  const D=PROJ==='saude'?DEF:{...DEF,...DEFP},base=RAW[CK()];
  cfg=base?{...D,...base}:structuredClone(D);
  cfg.names=RAW.cfg?.names||DEF.names;
+ cfg.frogWear=RAW.cfg?.frogWear||[[],[]];
  for(const c of COLS){const o={},src=RAW[K(c)]||{};for(const k in src){const v=src[k];if(v&&!v._del)o[k]=v}S[c]=o}
 }
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(RAW))}catch(e){}}
@@ -981,6 +994,16 @@ function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 addEventListener('input',e=>{if(e.target.matches?.('.fav textarea'))fit(e.target)});
 addEventListener('resize',()=>document.querySelectorAll('.fav textarea').forEach(fit));
 function flash(t){$('#sync').textContent=t}
+/* sons discretos, gerados na hora (sem arquivos) */
+let AC=null;
+function snd(k){
+ if(!PREF?.sound)return;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+ const t0=AC.currentTime+.01;
+ const tone=(f,st,dur,v=.05,type='sine',f2)=>{try{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t0+st);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+st+dur);g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(v,t0+st+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+st+dur);o.connect(g);g.connect(AC.destination);o.start(t0+st);o.stop(t0+st+dur+.03)}catch(e){}};
+ const S2={up:()=>{tone(660,0,.08);tone(990,.06,.12)},down:()=>tone(520,0,.11,.04,'sine',360),coin:()=>{tone(988,0,.07,.04,'triangle');tone(1319,.06,.18,.04,'triangle')},pop:()=>tone(420,0,.09,.05,'sine',760),close:()=>tone(700,0,.08,.04,'sine',380),croak:()=>{tone(190,0,.08,.08,'triangle',120);tone(210,.11,.1,.08,'triangle',130)},tick:()=>tone(1400,0,.025,.02,'square'),tada:()=>{tone(523,0,.1);tone(659,.09,.1);tone(784,.18,.22)},tap:()=>tone(880,0,.035,.025)};
+ (S2[k]||S2.tap)();
+}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
 function setHTML(el,html){
  const a=document.activeElement;
@@ -991,7 +1014,7 @@ function editCheck(p,d,fn){
  if(me===null){toast('Escolha "Eu sou" no topo para marcar seus checks.');return}
  if(p!==me){toast(`Só ${nm(p)} pode marcar os próprios checks. Aqui você só vê.`);return}
  const id=d+'_'+p,prev=chk(p,d),c=prev||{id,date:d,p,h:[],joker:false};
- const n={...c,h:[...(c.h||[])]};fn(n);put('checks',id,n);
+ const n={...c,h:[...(c.h||[])]};fn(n);const sm=x=>(x?.h||[]).reduce((a,v)=>a+(+v||0),0)+(x?.joker?100:0);snd(sm(n)>sm(c)?'up':'down');put('checks',id,n);
  if(!NOUNDO)showUndo({pj:PROJ,id,prev:prev?JSON.parse(JSON.stringify(prev)):null},`Salvo · ${projName()}, ${DN[pd(d).getDay()]} ${fmt(pd(d))}`);
 }
 let NOUNDO=false;
@@ -1125,7 +1148,7 @@ function render(){
   <button data-act="buy" data-i="${i}" ${me===null||myBal<pr?'disabled':''}>${me===null?'Quem é você?':myBal<pr?'Sem bobitos':'Comprar'}</button></div>`}).join('')||'<p class="mut">Nenhum favor na loja. Adicione um abaixo.</p>');
  document.querySelectorAll('.fav textarea').forEach(fit);
  const sp=Object.values(S.spends).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
- $('#ledger').innerHTML=sp.length?'<h3 style="font-size:22px">Favores comprados</h3>'+sp.map(s=>s.kind==='joker'?`<div class="row" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou um <b>coringa de emergência</b><div class="mut" style="font-size:14px">para ${esc(s.date?DN[pd(s.date).getDay()]+' '+fmt(pd(s.date)):'')} · ${COIN} ${+s.price||0}</div></div><div class="acts"><button data-act="spdel" data-id="${esc(s.id)}">Desfazer</button></div></div>`:`<div class="row ${s.done?'ok':''}" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou <b>${esc(s.name)}</b><div class="mut" style="font-size:14px">${esc(s.at?fmt(pd(s.at)):'')} · ${COIN} ${+s.price||0} · ${s.done?'cumprido por '+esc(nm(1-s.p)):'esperando '+esc(nm(1-s.p))+' cumprir'}</div></div>
+ $('#ledger').innerHTML=sp.length?'<h3 style="font-size:22px">Favores comprados</h3>'+sp.map(s=>s.kind==='acc'?`<div class="row ok" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou <b>${esc(s.name)}</b> no guarda-roupa<div class="mut" style="font-size:14px">${esc(s.at?fmt(pd(s.at)):'')} · ${COIN} ${+s.price||0}</div></div><div class="acts"><button data-act="spdel" data-id="${esc(s.id)}">Desfazer</button></div></div>`:s.kind==='joker'?`<div class="row" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou um <b>coringa de emergência</b><div class="mut" style="font-size:14px">para ${esc(s.date?DN[pd(s.date).getDay()]+' '+fmt(pd(s.date)):'')} · ${COIN} ${+s.price||0}</div></div><div class="acts"><button data-act="spdel" data-id="${esc(s.id)}">Desfazer</button></div></div>`:`<div class="row ${s.done?'ok':''}" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou <b>${esc(s.name)}</b><div class="mut" style="font-size:14px">${esc(s.at?fmt(pd(s.at)):'')} · ${COIN} ${+s.price||0} · ${s.done?'cumprido por '+esc(nm(1-s.p)):'esperando '+esc(nm(1-s.p))+' cumprir'}</div></div>
   <div class="acts"><button data-act="spdone" data-id="${esc(s.id)}">${s.done?'Reabrir':'Cumprido'}</button>${s.done?'':`<button data-act="spdel" data-id="${esc(s.id)}">Desfazer</button>`}</div></div>`).join(''):'';
 
  /* configurações */
@@ -1162,15 +1185,17 @@ function renderCfg(){
  const B=SB();
  $('#rulesList').innerHTML=[`Cada hábito marcado rende <b>${coinCheck()} ${coinCheck()===1?'bobito':'bobitos'}</b>.`,`Bater todas as metas da semana rende <b>+${coinWeek()}</b>.`,`Sequências de dias com pelo menos um check: <b>+${B[0][1]}</b> aos 7 dias, <b>+${B[1][1]}</b> aos 14 e <b>+${B[2][1]}</b> aos 30.`,`O dia coringa conta como feito em todos os hábitos e mantém a sequência, mas não rende bobitos.`,`Comprar um favor desconta o preço na hora. Desfazer a compra devolve.`].map(t=>`<li>${t}</li>`).join('');
 }
+const GK=['names','frogWear'];
 function cfgSave(next){
- if('names' in next){const g={...(RAW.cfg||{}),names:next.names,u:Date.now()};if(PROJ!=='saude'){putKey('cfg','',g);next={...next};delete next.names;if(!Object.keys(next).length)return}}
- const cur={...cfg};delete cur.names;put('cfg','main',PROJ==='saude'?{...cfg,...next}:{...cur,...next});
+ const gk=GK.filter(k=>k in next);
+ if(gk.length&&PROJ!=='saude'){const g={...(RAW.cfg||{}),u:Date.now()};for(const k of gk)g[k]=next[k];putKey('cfg','',g);next={...next};for(const k of gk)delete next[k];if(!Object.keys(next).length)return}
+ const cur={...cfg};for(const k of GK)delete cur[k];put('cfg','main',PROJ==='saude'?{...cfg,...next}:{...cur,...next});
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const allT=()=>[0,1].map(p=>cfg.habits.map((_,i)=>tgt(p,i)));
 const setTgt=(p,i,v)=>{const T=allT();T[p][i]=isQ(i)&&!isQD(i)?Math.max(0,Math.round((+v||0)*10)/10):Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
 const setMe=p=>{me=p;selP=p;try{localStorage.setItem('bobitos-me',String(p))}catch(x){}rebuild();render()};
-const buy=i=>{const f=cfg.favors[i];if(!f||me===null)return;const id=uid();put('spends',id,{id,p:me,name:f.name,price:+f.price||0,at:ds(new Date()),done:false})};
+const buy=i=>{const f=cfg.favors[i];if(!f||me===null)return;snd('coin');const id=uid();put('spends',id,{id,p:me,name:f.name,price:+f.price||0,at:ds(new Date()),done:false})};
 const focusEl=id=>{const el=document.getElementById(id);if(!el)return;const dt=el.closest('details');if(dt&&!dt.open)dt.open=true;const inCfg=!!el.closest('#cfgPage');if(inCfg!==document.body.classList.contains('cfg'))go(inCfg?'config':'');setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{el.focus();el.select?.()},250)},60)};
 const pick=(p,d)=>{selP=p;selDay=d;render()};
 const addHab=()=>{const T=allT();T.forEach(r=>r.push(5));cfgSave({habits:[...cfg.habits,'Novo hábito'],targets:T,hq:[...HQ(),null],hdays:[...cfg.habits.map((_,i)=>hDays(i)),null],hord:[...HO(),cfg.habits.length]});focusEl('he'+(cfg.habits.length-1))};
@@ -1178,7 +1203,7 @@ const delHab=i=>{if(cfg.habits.length<2)return;const T=allT().map(r=>r.filter((_
 function buyJoker(){
  if(me===null||selP!==me)return;
  if(balance(me)<EJ){toast(`Faltam ${EJ-balance(me)} bobitos para o coringa de emergência.`);return}
- const id=uid();put('spends',id,{id,p:me,kind:'joker',name:'Coringa de emergência',price:EJ,at:ds(new Date()),date:selDay,done:true});
+ snd('coin');const id=uid();put('spends',id,{id,p:me,kind:'joker',name:'Coringa de emergência',price:EJ,at:ds(new Date()),date:selDay,done:true});
  editCheck(me,selDay,n=>{n.joker=true});toast(`Coringa de emergência usado em ${fmt(pd(selDay))}.`);
 }
 function undoSpend(id){
@@ -1224,7 +1249,8 @@ $('#wGo').addEventListener('click',()=>{
  const g=$('#wRot');void g.getBoundingClientRect();
  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches||!PREF.anim;
  g.style.transition=reduce?'none':'';g.style.transform=`rotate(${rot}deg)`;
- setTimeout(()=>{wSpinning=false;$('#wRes').textContent=name},reduce?50:4300);
+ if(!reduce){let t=0,d=45;while(t<3900){setTimeout(()=>snd('tick'),t);t+=d;d*=1.09}}
+ setTimeout(()=>{wSpinning=false;$('#wRes').textContent=name;snd('tada')},reduce?50:4300);
 });
 const closeWheel=()=>{if(wSpinning)return;$('#wheelBox').hidden=true;wTarget=null};
 $('#wClose').addEventListener('click',closeWheel);
@@ -1232,6 +1258,7 @@ $('#wheelBox').addEventListener('click',e=>{if(e.target.id==='wheelBox')closeWhe
 
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#ctx'))return;
+ if(!['hab','cell','qd','qu','tqd','tqu','joker','ejoker','buy','spin','today'].includes(b.dataset.act))snd('tap');
  const a=b.dataset.act,i=+b.dataset.i;
  if(a==='me')setMe(+b.dataset.p);
  else if(a==='proj'){if(dragMoved)return;setProj(b.dataset.id)}
@@ -1422,7 +1449,7 @@ setInterval(()=>{if(ctx.hidden&&$('#wheelBox').hidden)render()},60000);
 
 /* preferências deste aparelho */
 const ACC={sage:['Sálvia','#7f9f7a','#9dbb94','#a9c2a0','#5f7d5a','#e2ebdd','#2a3828'],oliva:['Oliva','#8a8f3c','#b8bd6a','#c9cb93','#6b6e2e','#eeefd9','#38391f'],mar:['Azul-petróleo','#3f7f86','#7fb7bd','#a3c7ca','#3d6a6f','#dcebec','#203839'],lavanda:['Lavanda','#8a7fb0','#b3a8d6','#c6bfe0','#5e5585','#ebe8f4','#2f2b40'],coral:['Coral','#c8665f','#f0948d','#f0b8b2','#8a4842','#f8e3e0','#40261f'],areia:['Areia','#a68a5b','#cdb48a','#d9c7a5','#6e5a3a','#f2ebde','#3a3024']};
-const PDEF={frog:true,frogState:'mini',frogPos:null,start:'today',muralOpen:false,theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
+const PDEF={sound:true,frog:true,frogState:'mini',frogPos:null,start:'today',muralOpen:false,theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
 let PREF=structuredClone(PDEF);
 try{const o=JSON.parse(localStorage.getItem('bobitos-prefs')||'null');if(o)PREF={...PDEF,...o,show:{...PDEF.show,...(o.show||{})}};else{const t=localStorage.getItem('bobitos-theme');if(t)PREF.theme=t}}catch(e){}
 function applyPrefs(){
@@ -1555,7 +1582,7 @@ $('#ahF').addEventListener('submit',e=>{
 let undoT=null,UNDO=null;
 function showUndo(u,label){UNDO=u;$('#undoTxt').textContent=label;$('#undo').hidden=false;document.body.classList.add('hasundo');clearTimeout(undoT);undoT=setTimeout(hideUndo,6000)}
 function hideUndo(){$('#undo').hidden=true;document.body.classList.remove('hasundo');UNDO=null}
-$('#undoBtn').addEventListener('click',()=>{const u=UNDO;if(!u)return;hideUndo();ctxRun(u.pj,()=>{NOUNDO=true;try{if(u.prev)put('checks',u.id,u.prev);else del('checks',u.id)}finally{NOUNDO=false}});render();toast('Desfeito.')});
+$('#undoBtn').addEventListener('click',()=>{const u=UNDO;if(!u)return;hideUndo();snd('down');ctxRun(u.pj,()=>{NOUNDO=true;try{if(u.prev)put('checks',u.id,u.prev);else del('checks',u.id)}finally{NOUNDO=false}});render();toast('Desfeito.')});
 
 
 /* duplicar projeto */
@@ -1634,9 +1661,10 @@ addEventListener('pointermove',e=>{if(!hdrag)return;const t=document.elementFrom
 addEventListener('pointerup',()=>{if(!hdrag)return;const b=hdrag.box;hdrag=null;b.classList.remove('dragging');const O=[...document.querySelectorAll('#habEdit .hbox')].map(x=>+x.dataset.hi);if(JSON.stringify(O)!==JSON.stringify(HO()))cfgSave({hord:O})});
 
 /* sapinho */
-const FLV=[['Largado','O Bobito está sujo, emburrado e com uma mosca na cabeça. Marque um check hoje para começar a cuidar dele.'],['Desanimado','Está cochilando de tédio e babando. Uns checks seguidos acordam ele.'],['Tranquilo','Está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','Feliz, de linguinha de fora e com uma folhinha na cabeça. A sequência está fazendo bem para ele.'],['Radiante','Em festa! De chapeuzinho e braços para cima. Não deixe a sequência cair.']];
-function frogStats(){
- const who=me??selP,t=new Date(),td=ds(t);let pts=0,L=0,best=0,dT=0,lT=0,n=0,first=null;const day={};
+const FLV=[['Largado','está sujo, emburrado e com uma mosca na cabeça. Um check hoje já começa a mudar isso.'],['Desanimado','está cochilando de tédio e babando. Uns checks seguidos acordam.'],['Tranquilo','está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','está feliz, de linguinha de fora e com uma folhinha na cabeça.'],['Radiante','está em festa, de chapeuzinho e braços para cima. Não deixe a sequência cair.']];
+const fem=p=>p===1,frogName=p=>fem(p)?'Bobita':'Bobito',lvName=(lv,p)=>fem(p)?FLV[lv][0].replace(/o$/,'a'):FLV[lv][0];
+function frogStats(who){
+ if(who===undefined)who=me??selP;const t=new Date();let pts=0,L=0,best=0,dT=0,lT=0,n=0,first=null;const day={};
  for(const p of visProj())ctxRun(p.id,()=>{
   if(!inP(who))return;n++;
   for(const c of Object.values(S.checks))if(c.p===who&&c.date&&active(c)&&(!first||c.date<first))first=c.date;
@@ -1650,39 +1678,25 @@ function frogStats(){
  const ratio=L?pts/L:0,lv=sc>=.8?4:sc>=.6?3:sc>=.4?2:sc>=.2?1:0;
  return{who,lv,sc,ratio,best,dT,lT,n};
 }
-function frogSVG(lv,scene){
+const ACCS=[['oculos','Óculos escuros',30,'olhos'],['fones','Fones de ouvido',35,'cabeça'],['chuva','Guarda-chuva',40,'mão'],['boia','Boia de patinho',45,'cintura'],['capa','Capa de herói',50,'costas'],['coroa','Coroa',80,'cabeça']];
+const accOf=id=>ACCS.find(a=>a[0]===id);
+const ownedAcc=p=>{const o=new Set();for(const pj of projects())ctxRun(pj.id,()=>{for(const x of Object.values(S.spends))if(x.kind==='acc'&&x.p===p&&x.acc)o.add(x.acc)});return o};
+const wearOf=(p,own)=>{const o=own||ownedAcc(p);return (cfg.frogWear?.[p]||[]).filter(id=>o.has(id)&&accOf(id))};
+/* desenho de um sapo em coordenadas 0..100; f = Bobita (lacinho); w = acessórios */
+function frogBody(lv,f,w){
+ w=w||[];const has=k=>w.includes(k);
  const B=['#a7a978','#a9c389','#9cd68b','#86db84','#72e07e'][lv],O=['#5b5c3c','#557a45','#3f8a43','#2f8f3f','#22963d'][lv],BL=['#d8d6b3','#dfe9c8','#e3f5d6','#e2f8db','#e6fbe2'][lv],K='#2b2b2b',CH='#ff9fb4';
- let g='';
- if(scene){
-  const sky=['#9a9ca3','#b3c0cc','#c3e6f6','#aee0ff','#9ad8ff'][lv],water=['#757c6e','#76958d','#67aebb','#55b9d6','#45bfe4'][lv];
-  g+=`<rect x="-30" width="160" height="100" fill="${sky}"/>`;
-  if(lv<=1)g+=`<g fill="#767983"><ellipse cx="22" cy="15" rx="15" ry="7"/><ellipse cx="34" cy="12" rx="11" ry="7"/></g>`+(lv===0?`<g stroke="#5f708a" stroke-width="1.2" stroke-linecap="round"><path d="M16 24l-2 5M24 24l-2 5M32 23l-2 5M40 23l-2 5"/></g>`:'');
-  else g+=`<circle cx="98" cy="16" r="${6+lv}" fill="#ffd54a"/>`+(lv>=3?`<g stroke="#ffd54a" stroke-width="1.6" stroke-linecap="round"><path d="M98 3v3M111 16h-3M88 16h-3M107 7l-2 2M89 7l2 2"/></g>`:'')+`<ellipse cx="10" cy="14" rx="11" ry="5" fill="#fff" opacity=".85"/>`;
-  g+=`<rect x="-30" y="66" width="160" height="34" fill="${water}"/><path d="M-30 66q12-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0v3H-30z" fill="#fff" opacity=".25"/>`;
-  if(lv>=1)g+=`<ellipse cx="0" cy="84" rx="10" ry="3.5" fill="#3f8f45"/>`;
-  if(lv>=2)g+=`<ellipse cx="104" cy="80" rx="9" ry="3" fill="#3f8f45"/>`;
-  if(lv>=3)g+=`<circle cx="104" cy="77" r="2.6" fill="#ff9ccf"/><circle cx="0" cy="81" r="2.4" fill="#fff"/><circle cx="0" cy="81" r="1" fill="#ffd54a"/>`;
-  if(lv===0)g+=`<g fill="#5b5640" opacity=".5"><ellipse cx="86" cy="90" rx="8" ry="2"/><ellipse cx="8" cy="94" rx="6" ry="1.6"/></g>`;
-  g+=`<ellipse cx="50" cy="92" rx="32" ry="7" fill="#2f7d3a"/><path d="M50 92L76 88" stroke="${water}" stroke-width="2"/>`;
-  g+=`<g transform="translate(17 26) scale(.66)">`;
- }else g+=`<rect width="100" height="100" fill="${['#d4d6bd','#dbe8cc','#d6f0cc','#cdf3cd','#c8f7d4'][lv]}"/><g transform="translate(0 2)" class="bob">`;
- // squash when sad
- const sq=lv===0?'translate(0 6) scale(1 .9)':'';
- g+=`<g transform="${sq}">`;
- // feet
+ let g=`<g transform="${lv===0?'translate(0 6) scale(1 .9)':''}">`;
+ if(has('capa'))g+=`<path d="M27 50Q50 43 73 50L93 93Q50 99 7 93Z" fill="#e0453f" stroke="#2b2b2b" stroke-width="2" stroke-linejoin="round"/><path d="M27 50Q50 56 73 50" fill="none" stroke="#ffd23f" stroke-width="3"/>`;
  g+=[34,66].map(x=>`<g fill="${B}" stroke="${O}" stroke-width="2"><ellipse cx="${x}" cy="90" rx="9" ry="4.5"/></g><g fill="${O}"><circle cx="${x-5}" cy="91" r="1"/><circle cx="${x}" cy="92" r="1"/><circle cx="${x+5}" cy="91" r="1"/></g>`).join('');
- // body blob
  g+=`<path d="M16 70C16 47 31 38 50 38S84 47 84 70C84 85 70 92 50 92S16 85 16 70Z" fill="${B}" stroke="${O}" stroke-width="2.4"/>`;
  g+=`<ellipse cx="50" cy="75" rx="22" ry="13" fill="${BL}"/>`;
- // spots
  g+=`<g fill="${O}" opacity=".18"><circle cx="24" cy="60" r="3"/><circle cx="78" cy="64" r="2.4"/><circle cx="72" cy="52" r="1.6"/></g>`;
- // arms
  if(lv===4)g+=`<path d="M20 62q-9-8-6-18" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M20 62q-9-8-6-18" fill="none" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/><path d="M80 62q9-8 6-18" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M80 62q9-8 6-18" fill="none" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/>`;
  else g+=`<g fill="${B}" stroke="${O}" stroke-width="2"><ellipse cx="34" cy="76" rx="5" ry="3.6"/><ellipse cx="66" cy="76" rx="5" ry="3.6"/></g>`;
- // eye bumps
+ if(has('boia'))g+=`<ellipse cx="50" cy="83" rx="38" ry="9" fill="#ffd23f" stroke="#2b2b2b" stroke-width="2"/><g stroke="#ff7f97" stroke-width="5"><path d="M24 77v12M50 75v16M76 77v12"/></g><ellipse cx="50" cy="80" rx="26" ry="3" fill="#fff" opacity=".35"/><g transform="translate(90 72)"><circle r="6" fill="#ffd23f" stroke="#2b2b2b" stroke-width="1.6"/><path d="M5 0l6 1-6 3z" fill="#ff9a3c" stroke="#2b2b2b" stroke-width="1.2" stroke-linejoin="round"/><circle cx="1.5" cy="-1.5" r="1.2" fill="#2b2b2b"/></g>`;
  const ex=[35,65],ey=40;
  g+=ex.map(x=>`<circle cx="${x}" cy="${ey}" r="13" fill="${B}" stroke="${O}" stroke-width="2.4"/>`).join('');
- // cover eye-bump lower strokes with body fill
  g+=`<path d="M24 48Q50 40 76 48L76 54Q50 48 24 54Z" fill="${B}"/>`;
  for(const x of ex){
   if(lv===0)g+=`<circle cx="${x}" cy="${ey+1}" r="9.5" fill="#fff"/><circle cx="${x}" cy="${ey+4}" r="4.6" fill="${K}"/><path d="M${x-10} ${ey+1}a10 10 0 0 1 20 0z" fill="${B}" stroke="${O}" stroke-width="2"/><path d="M${x-6} ${ey+12}q6 3 12 0" fill="none" stroke="#7a6a52" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -1690,9 +1704,9 @@ function frogSVG(lv,scene){
   else if(lv===3)g+=`<path d="M${x-7} ${ey+4}q7-9 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
   else g+=`<circle cx="${x}" cy="${ey+1}" r="9.5" fill="#fff"/><circle cx="${x+1}" cy="${ey+2}" r="${lv===4?6.4:5.6}" fill="${K}"/><circle cx="${x+3.4}" cy="${ey-.8}" r="2.2" fill="#fff"/><circle cx="${x-1.2}" cy="${ey+5}" r="1.1" fill="#fff"/>`+(lv===4?`<path d="M${x+3.4} ${ey-4}l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff"/>`:'');
  }
- // cheeks
- if(lv>=2)g+=`<ellipse cx="25" cy="62" rx="5.4" ry="3.4" fill="${CH}" opacity="${lv===2?.55:.85}"/><ellipse cx="75" cy="62" rx="5.4" ry="3.4" fill="${CH}" opacity="${lv===2?.55:.85}"/>`;
- // mouths
+ if(has('oculos'))g+=`<g stroke="#111" stroke-width="2"><path d="M24 39l-7-2M76 39l7-2M46 39h8" fill="none"/><rect x="23" y="32" width="23" height="16" rx="7" fill="#1d1d1f"/><rect x="54" y="32" width="23" height="16" rx="7" fill="#1d1d1f"/></g><path d="M27 37l6-2M58 37l6-2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>`;
+ if(has('fones'))g+=`<path d="M21 40Q21 16 50 16T79 40" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/><g fill="#4a7bd8" stroke="#2b2b2b" stroke-width="1.6"><rect x="14" y="34" width="10" height="15" rx="4"/><rect x="76" y="34" width="10" height="15" rx="4"/></g>`;
+ if(lv>=2||f)g+=`<ellipse cx="25" cy="62" rx="5.4" ry="3.4" fill="${CH}" opacity="${lv<2?.4:lv===2?.6:.85}"/><ellipse cx="75" cy="62" rx="5.4" ry="3.4" fill="${CH}" opacity="${lv<2?.4:lv===2?.6:.85}"/>`;
  g+=[
   `<path d="M40 66q3-3 6 0t6 0 6 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`,
   `<ellipse cx="50" cy="65" rx="4" ry="5" fill="#7a2a35" stroke="${K}" stroke-width="1.8"/>`,
@@ -1700,29 +1714,83 @@ function frogSVG(lv,scene){
   `<path d="M41 61q9 7 18 0" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M50 64q-5 0-5 5q0 4 5 4q5 0 5-4q0-5-5-5z" fill="#ff7f97" stroke="${K}" stroke-width="1.6"/><path d="M50 65v5" stroke="#d65a73" stroke-width="1.2"/>`,
   `<path d="M38 59q12 18 24 0z" fill="#7a2a35" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 66q6 5 12 0q-6-3-12 0z" fill="#ff7f97"/>`
  ][lv];
- // extras per level
  if(lv===0)g+=`<g fill="#7a6a4a" opacity=".7"><ellipse cx="30" cy="80" rx="4.2" ry="2.6"/><ellipse cx="68" cy="84" rx="5" ry="2.8"/><circle cx="60" cy="54" r="1.8"/></g><g stroke="#77775a" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".75"><path d="M14 40q-3-4 0-8t0-8M88 42q3-4 0-8t0-8"/></g><g><circle cx="50" cy="32" r="2.4" fill="${K}"/><ellipse cx="47.6" cy="29.2" rx="2.4" ry="1.4" fill="#fff" opacity=".85" transform="rotate(-25 47.6 29.2)"/><ellipse cx="52.4" cy="29.2" rx="2.4" ry="1.4" fill="#fff" opacity=".85" transform="rotate(25 52.4 29.2)"/></g>`;
  if(lv===1)g+=`<g fill="${K}" font-family="Arial,sans-serif" font-weight="700"><text x="80" y="30" font-size="10">z</text><text x="88" y="21" font-size="7">z</text></g><path d="M56 70q1 5 0 7" stroke="#9fd9ff" stroke-width="2" stroke-linecap="round" fill="none"/>`;
- if(lv===3)g+=`<g transform="translate(50 26)"><path d="M0 0q-9-9-2-16q9 3 2 16z" fill="#6fc45e" stroke="${O}" stroke-width="1.6"/><path d="M0 0q-3-7-2-14" stroke="${O}" stroke-width="1" fill="none"/></g>`;
- if(lv===4)g+=`<g transform="translate(50 25)"><path d="M-8 2L0-16 8 2z" fill="#ff8fb0" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-5-4h10M-3-9h6" stroke="#ffd54a" stroke-width="2"/><circle cy="-17" r="2.6" fill="#ffd54a" stroke="${K}" stroke-width="1.2"/></g>`;
- g+='</g></g>';
- if(lv===0&&!scene)g+=`<g><circle cx="86" cy="24" r="2" fill="${K}"/><ellipse cx="84.2" cy="21.8" rx="2" ry="1.2" fill="#fff" opacity=".8"/><ellipse cx="87.8" cy="21.8" rx="2" ry="1.2" fill="#fff" opacity=".8"/><path d="M80 28q3 2 2 5" stroke="${K}" stroke-width=".8" fill="none" stroke-dasharray="1.5 1.5"/></g>`;
- if(lv===0&&scene)g+=`<g><circle cx="88" cy="30" r="2.2" fill="${K}"/><ellipse cx="86" cy="27.6" rx="2" ry="1.3" fill="#fff" opacity=".8"/><ellipse cx="90" cy="27.6" rx="2" ry="1.3" fill="#fff" opacity=".8"/></g>`;
- if(lv===4)g+=`<g fill="#ffd54a"><path d="M${scene?10:12} 30l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/><path d="M${scene?92:88} 58l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/></g>`;
- return `<svg viewBox="${scene?'-30 0 160 100':'0 0 100 100'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g}</svg>`;
+ if(has('coroa'))g+=`<g transform="translate(50 28)"><path d="M-13 2L-13-10-6-3 0-14 6-3 13-10 13 2Z" fill="#ffd23f" stroke="#2b2b2b" stroke-width="1.6" stroke-linejoin="round"/><circle cy="-3" r="2.2" fill="#ff5c93"/><circle cx="-8" cy="-1" r="1.4" fill="#5ab3ff"/><circle cx="8" cy="-1" r="1.4" fill="#5ab3ff"/></g>`;
+ if(lv===3&&!has('coroa'))g+=`<g transform="translate(50 26)"><path d="M0 0q-9-9-2-16q9 3 2 16z" fill="#6fc45e" stroke="${O}" stroke-width="1.6"/><path d="M0 0q-3-7-2-14" stroke="${O}" stroke-width="1" fill="none"/></g>`;
+ if(lv===4&&!has('coroa'))g+=`<g transform="translate(50 25)"><path d="M-8 2L0-16 8 2z" fill="#ff8fb0" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-5-4h10M-3-9h6" stroke="#ffd54a" stroke-width="2"/><circle cy="-17" r="2.6" fill="#ffd54a" stroke="${K}" stroke-width="1.2"/></g>`;
+ if(f)g+=`<g transform="translate(70 27) rotate(18)"><path d="M0 0L-9-6Q-11 0-9 6Z" fill="#ff5c93" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/><path d="M0 0L9-6Q11 0 9 6Z" fill="#ff5c93" stroke="${K}" stroke-width="1.5" stroke-linejoin="round"/><circle r="2.8" fill="#ff8fb4" stroke="${K}" stroke-width="1.4"/></g>`;
+ g+='</g>';
+ if(has('chuva'))g+=`<path d="M82 90V22" stroke="#555" stroke-width="2.2"/><path d="M82 90q0 5-5 4" fill="none" stroke="#555" stroke-width="2.2" stroke-linecap="round"/><path d="M65 24Q82 2 99 24Q94.75 20 90.5 24Q86.25 20 82 24Q77.75 20 73.5 24Q69.25 20 65 24Z" fill="#8a78f2" stroke="#2b2b2b" stroke-width="1.6" stroke-linejoin="round"/>`;
+ if(lv===4)g+=`<g fill="#ffd54a"><path d="M10 30l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/><path d="M92 58l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/></g>`;
+ if(lv===0)g+=`<g><circle cx="88" cy="22" r="2.2" fill="${K}"/><ellipse cx="86" cy="19.6" rx="2" ry="1.3" fill="#fff" opacity=".8"/><ellipse cx="90" cy="19.6" rx="2" ry="1.3" fill="#fff" opacity=".8"/><path d="M82 26q3 2 2 5" stroke="${K}" stroke-width=".8" fill="none" stroke-dasharray="1.5 1.5"/></g>`;
+ return g;
 }
-let FROGKEY='';
+/* minimizado: só o sapo de quem está usando */
+function frogSVG(lv,f,w){
+ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="100" height="100" fill="${['#d4d6bd','#dbe8cc','#d6f0cc','#cdf3cd','#c8f7d4'][lv]}"/><g transform="translate(0 2)" class="bob">${frogBody(lv,f,w)}</g></svg>`;
+}
+/* aberto: cenário do dono (lv) com o casal; cada sapo no seu nível */
+function frogScene(lv,a,b){
+ const sky=['#9a9ca3','#b3c0cc','#c3e6f6','#aee0ff','#9ad8ff'][lv],water=['#757c6e','#76958d','#67aebb','#55b9d6','#45bfe4'][lv];
+ let g=`<rect x="-30" width="160" height="100" fill="${sky}"/>`;
+ if(lv<=1)g+=`<g fill="#767983"><ellipse cx="2" cy="13" rx="15" ry="7"/><ellipse cx="14" cy="10" rx="11" ry="7"/></g>`+(lv===0?`<g stroke="#5f708a" stroke-width="1.2" stroke-linecap="round"><path d="M-4 22l-2 5M4 22l-2 5M12 21l-2 5M20 21l-2 5"/></g>`:'');
+ else g+=`<circle cx="112" cy="14" r="${5+lv}" fill="#ffd54a"/>`+(lv>=3?`<g stroke="#ffd54a" stroke-width="1.6" stroke-linecap="round"><path d="M112 1v3M125 14h-3M102 14h-3M121 5l-2 2M103 5l2 2"/></g>`:'')+`<ellipse cx="-6" cy="12" rx="11" ry="5" fill="#fff" opacity=".85"/>`;
+ g+=`<rect x="-30" y="66" width="160" height="34" fill="${water}"/><path d="M-30 66q12-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0v3H-30z" fill="#fff" opacity=".25"/>`;
+ if(lv>=1)g+=`<ellipse cx="-20" cy="86" rx="8" ry="3" fill="#3f8f45"/>`;
+ if(lv>=2)g+=`<ellipse cx="121" cy="84" rx="8" ry="3" fill="#3f8f45"/>`;
+ if(lv>=3)g+=`<circle cx="121" cy="81" r="2.6" fill="#ff9ccf"/><circle cx="-20" cy="83" r="2.4" fill="#fff"/><circle cx="-20" cy="83" r="1" fill="#ffd54a"/>`;
+ if(lv===0)g+=`<g fill="#5b5640" opacity=".5"><ellipse cx="50" cy="96" rx="8" ry="2"/><ellipse cx="-14" cy="95" rx="6" ry="1.6"/></g>`;
+ g+=`<ellipse cx="14" cy="92" rx="27" ry="6" fill="#2f7d3a"/><ellipse cx="86" cy="92" rx="27" ry="6" fill="#2f7d3a"/>`;
+ if(a.lv>=3&&b.lv>=3)g+=`<path d="M50 52c-3-4-9-1-6 4l6 6 6-6c3-5-3-8-6-4z" fill="#ff6f9a" stroke="#2b2b2b" stroke-width="1.2"/>`;
+ g+=`<g transform="translate(-14 34) scale(.56)">${frogBody(a.lv,a.f,a.w)}</g><g transform="translate(58 34) scale(.56)">${frogBody(b.lv,b.f,b.w)}</g>`;
+ return `<svg class="fs" viewBox="-30 0 160 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g}</svg>`;
+}
+const FSAY=[['Tô com fome… de check.','Alguém lembra que eu existo?','Essa mosca já virou minha amiga.','Um checkzinho hoje? Por favor?'],['Zzz… hã? Já marcou o check?','Tô com preguiça, igual a vocês.','Me acorda com um check.'],['Tô de boa. Bora melhorar?','Hoje tem check, né?','Mais uns dias e eu fico radiante.'],['Que dia lindo no lago!','Assim que eu gosto!','Continua que tá dando certo.'],['FESTA NO LAGO!','Ninguém segura essa sequência!','Que orgulho de vocês!']];
+let FROGKEY='',WARD=false,SAYT=null;
 function renderFrog(force){
  const el=$('#frog');
  if(!PREF.frog||document.body.classList.contains('np')){el.hidden=true;return}
  el.hidden=false;
- const st=frogStats(),state=PREF.frogState==='open'?'open':'mini',key=JSON.stringify([state,st.lv,st.best,st.dT,st.lT,Math.round(st.ratio*100),me]);
+ const st=frogStats(),o=st.who?0:1,os=frogStats(o),mf=fem(st.who),state=PREF.frogState==='open'?'open':'mini';
+ const myOwn=ownedAcc(st.who),myW=wearOf(st.who,myOwn),oW=wearOf(o),coins=F('coins'),bal=me!==null&&coins?balance(me):0;
+ const key=JSON.stringify([state,st.lv,os.lv,st.best,st.dT,st.lT,Math.round(st.ratio*100),me,nm(o),myW,oW,[...myOwn],WARD,bal,PROJ,coins]);
  if(key!==FROGKEY||force){
-  FROGKEY=key;const [lvN,tip]=FLV[st.lv];
-  if(state==='mini')el.innerHTML=`<button type="button" class="fb" data-frog="open" aria-label="Abrir o Bobito (${lvN})" title="Bobito">${frogSVG(st.lv,false)}</button>`;
-  else el.innerHTML=`<div class="fp" role="dialog" aria-label="Bobito"><div class="fh" data-drag="1"><span>Bobito</span><button type="button" data-frog="mini" aria-label="Minimizar o Bobito" title="Minimizar">–</button></div>${frogSVG(st.lv,true).replace('<svg ','<svg class="fs" ')}<div class="fi"><b class="lv">${lvN}</b><div class="flb"><i style="width:${Math.round(st.sc*100)}%"></i></div><div class="fr"><span>Maior sequência</span><b>${st.best} ${st.best===1?'dia':'dias'}</b></div><div class="fr"><span>Últimos 7 dias</span><b>${Math.round(st.ratio*100)}% dos checks</b></div><div class="fr"><span>Hoje</span><b>${st.dT} de ${st.lT}</b></div><div class="ftip">${tip}</div></div></div>`;
+  FROGKEY=key;const myN=frogName(st.who),oN=frogName(o),lvN=lvName(st.lv,st.who),olvN=lvName(os.lv,o),tip=`${mf?'A':'O'} ${myN} ${FLV[st.lv][1]}`;
+  const pair=[myN,oN].sort((x,y)=>x==='Bobito'?-1:1).join(' e ');
+  if(state==='mini')el.innerHTML=`<button type="button" class="fb" data-frog="open" aria-label="Abrir ${pair} (${lvN})" title="${myN}">${frogSVG(st.lv,mf,myW)}</button>`;
+  else{
+   let body;
+   if(WARD){
+    const can=me!==null&&me===st.who;
+    const note=me===null?'Escolha "Eu sou" no topo para vestir o seu sapinho.':!coins?`Os bobitos estão desligados em ${esc(projName())}. Abra um projeto com bobitos para comprar.`:`Você tem ${COIN} <b>${bal}</b> em ${esc(projName())}.`;
+    body=`<div class="fr"><b>Guarda-roupa ${mf?'da':'do'} ${myN}</b><button type="button" class="fw" data-fw="close">Voltar</button></div><div class="ftip">${note}</div>`+ACCS.map(([id,n,pr,sl])=>{const ow=myOwn.has(id),on=myW.includes(id);
+     const btn=!can?'':ow?`<button type="button" class="fw" data-fw="${on?'off':'on'}" data-id="${id}" aria-pressed="${on}">${on?'Tirar':'Vestir'}</button>`:`<button type="button" class="fw" data-fw="buy" data-id="${id}" ${!coins||bal<pr?'disabled':''}>${COIN} ${pr}</button>`;
+     return `<div class="fr fa"><span><b>${n}</b><small>${sl}${ow?' · seu':''}</small></span>${btn}</div>`}).join('')+`<div class="ftip">Cada parte do corpo usa um acessório por vez. O que você compra fica no seu sapinho em todos os projetos.</div>`;
+   }else body=`<div class="fr"><span>${mf?'Sua':'Seu'} ${myN}</span><b class="lv">${lvN}</b></div><div class="flb"><i style="width:${Math.round(st.sc*100)}%"></i></div><div class="fr"><span>${fem(o)?'A':'O'} ${oN} ${fem(o)?'da':'do'} ${esc(nm(o))}</span><b>${olvN}</b></div><div class="flb o"><i style="width:${Math.round(os.sc*100)}%"></i></div><div class="fr"><span>Maior sequência</span><b>${st.best} ${st.best===1?'dia':'dias'}</b></div><div class="fr"><span>Últimos 7 dias</span><b>${Math.round(st.ratio*100)}% dos checks</b></div><div class="fr"><span>Hoje</span><b>${st.dT} de ${st.lT}</b></div><div class="ftip">${tip} Toque nos sapinhos para ouvir o que eles têm a dizer.</div><button type="button" class="fw wide" data-fw="open">Guarda-roupa</button>`;
+   el.innerHTML=`<div class="fp" role="dialog" aria-label="${pair}"><div class="fh" data-drag="1"><span>${pair}</span><button type="button" data-frog="mini" aria-label="Minimizar" title="Minimizar">–</button></div><div class="fsw" data-say="1" title="Toque em um sapinho">${frogScene(st.lv,{lv:st.lv,f:mf,w:myW},{lv:os.lv,f:fem(o),w:oW})}<div class="fsay" hidden></div></div><div class="fi">${body}</div></div>`;
+  }
   requestAnimationFrame(()=>placeFrog());
  }
+}
+function frogSay(right){
+ const box=$('#frog .fsay');if(!box)return;
+ const who=right?(frogStats().who?0:1):frogStats().who,lv=frogStats(who).lv,w=wearOf(who),L=[...FSAY[lv]];
+ if(w.length)L.push('Gostou do meu visual?');
+ box.textContent=L[Math.floor(Math.random()*L.length)];box.className='fsay '+(right?'r':'l');box.hidden=false;snd('croak');
+ clearTimeout(SAYT);SAYT=setTimeout(()=>{box.hidden=true},3200);
+}
+function buyAcc(id){
+ const a=accOf(id);if(!a||me===null)return;
+ if(!F('coins')){toast('Os bobitos estão desligados neste projeto.');return}
+ if(balance(me)<a[2]){toast(`Faltam ${a[2]-balance(me)} bobitos para ${a[1].toLowerCase()}.`);return}
+ snd('coin');const sid=uid();put('spends',sid,{id:sid,p:me,kind:'acc',acc:id,name:a[1],price:a[2],at:ds(new Date()),done:true});
+ wearAcc(id,true);toast(`Pronto! ${a[1]} já está ${fem(me)?'na Bobita':'no Bobito'}.`);
+}
+function wearAcc(id,on){
+ if(me===null)return;const a=accOf(id);if(!a)return;
+ const W=[0,1].map(p=>[...(cfg.frogWear?.[p]||[])]);let m=W[me].filter(x=>x!==id&&accOf(x)?.[3]!==a[3]);if(on)m.push(id);W[me]=m;
+ snd(on?'pop':'close');cfgSave({frogWear:W});
 }
 function placeFrog(x,y){
  const el=$('#frog');if(el.hidden)return;
@@ -1749,11 +1817,13 @@ function placeFrog(x,y){
  };
  $('#frog').addEventListener('pointerup',end);
  $('#frog').addEventListener('pointercancel',()=>{fd=null;$('#frog').classList.remove('dragging')});
- $('#frog').addEventListener('click',e=>{const b=e.target.closest('.fh button[data-frog]');if(b)setFrog(b.dataset.frog)});
+ $('#frog').addEventListener('click',e=>{const b=e.target.closest('.fh button[data-frog]');if(b){setFrog(b.dataset.frog);return}
+  const fw=e.target.closest('[data-fw]');if(fw){const k=fw.dataset.fw;if(k==='open'||k==='close'){WARD=k==='open';snd('tap');renderFrog(true)}else if(k==='buy')buyAcc(fw.dataset.id);else wearAcc(fw.dataset.id,k==='on');return}
+  const sw=e.target.closest('[data-say]');if(sw){const r=sw.getBoundingClientRect();frogSay(e.clientX>r.left+r.width/2)}});
  $('#frog').addEventListener('keydown',e=>{const b=e.target.closest('[data-frog]');if(b&&(e.key==='Enter'||e.key===' ')&&!b.closest('.fh')){e.preventDefault();setFrog(b.dataset.frog)}if(e.key==='Escape'&&PREF.frogState==='open')setFrog('mini')});
  addEventListener('resize',()=>placeFrog());
 }
-function setFrog(st){PREF.frogState=st;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}FROGKEY='';renderFrog(true);setTimeout(()=>$('#frog').querySelector('button')?.focus({preventScroll:true}),30)}
+function setFrog(st){snd(st==='open'?'pop':'close');if(st!=='open')WARD=false;PREF.frogState=st;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}FROGKEY='';renderFrog(true);setTimeout(()=>$('#frog').querySelector('button')?.focus({preventScroll:true}),30)}
 
 /* montar projeto */
 const TPL={saude:['Saúde',[['Fiz exercício',4],['Comi dentro do combinado',6]]],estudos:['Estudos',[['Estudei',300,'min'],['Revisei os flashcards',5]]],financas:['Finanças',[['Não fiz compra por impulso',6],['Anotei os gastos do dia',5]]],casa:['Casa',[['Arrumei algo da casa',4],['Cozinhei em casa',4]]],bem:['Bem-estar',[['Dormi 7 horas',5],['Bebi água',14,'L'],['Desliguei as telas antes de dormir',4]]],branco:['Em branco',[['',5]]]};
