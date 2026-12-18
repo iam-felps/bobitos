@@ -118,6 +118,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
   <div class="card">
    <h2 id="todayT">Checks do dia</h2>
    <div class="edp" id="edp"></div>
+   <p id="roMsg" class="mut" hidden style="margin:0 0 8px;font-weight:700"></p>
    <div class="days" id="days"></div>
    <div class="habs" id="habs"></div>
    <label class="notel" for="note">Nota do dia (opcional)</label>
@@ -127,7 +128,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
    <h2>Semana</h2>
    <div class="wnav"><button data-act="wk" data-d="-1" aria-label="Semana anterior">‹</button><b id="wkLabel"></b><button data-act="wk" data-d="1" id="wkNext" aria-label="Próxima semana">›</button></div>
    <div class="grid" id="grid"></div>
-   <p class="mut hint">Toque num dia para editar os checks de qualquer um dos dois, em qualquer semana. Botão direito (ou toque longo no celular) abre atalhos. Verde: todos os hábitos. Tracejado com ★: coringa (conta para as metas, sem bobitos). Ponto vermelho: dia com nota.</p>
+   <p class="mut hint">Toque num dia para ver os checks. Cada um só marca os próprios, em qualquer semana. Botão direito (ou toque longo no celular) abre atalhos. Verde: todos os hábitos. Tracejado com ★: coringa (conta para as metas, sem bobitos). Ponto vermelho: dia com nota.</p>
    <div class="notes" id="notes"></div>
   </div>
  </div>
@@ -555,6 +556,8 @@ function setHTML(el,html){
  el.innerHTML=html;
 }
 function editCheck(p,d,fn){
+ if(me===null){toast('Escolha "Eu sou" no topo para marcar seus checks.');return}
+ if(p!==me){toast(`Só ${nm(p)} pode marcar os próprios checks. Aqui você só vê.`);return}
  const id=d+'_'+p,c=chk(p,d)||{id,date:d,p,h:[],joker:false};
  const n={...c,h:[...(c.h||[])]};fn(n);put('checks',id,n);
 }
@@ -589,13 +592,16 @@ function render(){
 
  /* checks do dia */
  $('#todayT').textContent=`Checks de ${nm(selP)}`;
- $('#edp').innerHTML='<span class="mut" style="align-self:center">Editando:</span>'+[0,1].map(p=>`<button data-act="selp" data-p="${p}" aria-pressed="${selP===p}">${esc(nm(p))}</button>`).join('');
+ $('#edp').innerHTML='<span class="mut" style="align-self:center">Ver checks de:</span>'+[0,1].map(p=>`<button data-act="selp" data-p="${p}" aria-pressed="${selP===p}">${esc(nm(p))}</button>`).join('');
  $('#days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i),s=ds(d);return `<button data-act="day" data-d="${s}" data-p="${selP}" data-ctx="cell" aria-pressed="${s===selDay}" ${s>tds?'disabled':''}>${s===tds?'Hoje':DN[d.getDay()]}<small>${fmt(d)}</small></button>`}).join('');
- const c=chk(selP,selDay),jf=jokerFree(selP,selDay);
- $('#habs').innerHTML=cfg.habits.map((h,i)=>{const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${c?.joker?'disabled':''}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
-  +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):'Coringa já usado nesta semana'}</button>`;
+ const c=chk(selP,selDay),jf=jokerFree(selP,selDay),ro=me===null||selP!==me;
+ $('#roMsg').textContent=me===null?'Escolha "Eu sou" no topo para marcar seus checks.':ro?`Você está vendo os checks de ${nm(selP)}. Só ${nm(selP)} pode marcar.`:'';
+ $('#roMsg').hidden=!ro;
+ $('#habs').innerHTML=cfg.habits.map((h,i)=>{const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${c?.joker||ro?'disabled':''}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
+  +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):'Coringa já usado nesta semana'}</button>`;
  const nt=$('#note');
  if(nt!==document.activeElement){nt.value=c?.note||'';nt.dataset.p=selP;nt.dataset.d=selDay}
+ nt.readOnly=ro;nt.placeholder=ro?'Sem nota':'Ex.: treinei 20 min de caminhada, jantar de aniversário';
  $('.notel').textContent=`Nota do dia de ${nm(selP)}, ${fmt(pd(selDay))} (opcional)`;
 
  /* grade */
@@ -766,6 +772,7 @@ function menuFor(t){
   if(!d||d>ds(new Date()))return null;
   const c=chk(p,d),jf=jokerFree(p,d);
   L.push({t:`${nm(p)}, ${DN[pd(d).getDay()]} ${fmt(pd(d))}`});
+  if(me!==p){L.push({l:'Ver no painel de checks',f:()=>{pick(p,d);$('#habs').scrollIntoView({block:'center',behavior:'smooth'})}});return L}
   cfg.habits.forEach((h,i)=>{const on=!!c?.h?.[i];L.push({l:(on?'Desmarcar: ':'Marcar: ')+h,f:()=>editCheck(p,d,n=>{n.h[i]=!on;n.joker=false})})});
   L.push({hr:1},{l:'Marcar tudo',f:()=>editCheck(p,d,n=>{n.h=cfg.habits.map(()=>true);n.joker=false})},{l:'Limpar o dia',f:()=>editCheck(p,d,n=>{n.h=[];n.joker=false})});
   if(c?.joker)L.push({l:'Tirar o coringa',f:()=>editCheck(p,d,n=>{n.joker=false})});
@@ -775,6 +782,7 @@ function menuFor(t){
   L.push({l:'Abrir no painel de checks',f:()=>{pick(p,d);$('#habs').scrollIntoView({block:'center',behavior:'smooth'})}});
  }else if(k==='hab'){
   const i=+t.dataset.i,c=chk(selP,selDay),on=!!c?.h?.[i];
+  if(me!==selP){L.push({t:cfg.habits[i]},{l:'Renomear hábito',f:()=>focusEl('he'+i)});return L}
   L.push({t:cfg.habits[i]},{l:on?'Desmarcar':'Marcar',f:()=>editCheck(selP,selDay,n=>{n.h[i]=!on;n.joker=false})},
    {l:'Marcar tudo no dia',f:()=>editCheck(selP,selDay,n=>{n.h=cfg.habits.map(()=>true);n.joker=false})},
    {l:'Limpar o dia',f:()=>editCheck(selP,selDay,n=>{n.h=[];n.joker=false})},{hr:1},
