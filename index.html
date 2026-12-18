@@ -136,6 +136,10 @@ header h1{font-size:clamp(44px,9vw,76px)}
 
 <style>
 #court{display:grid;gap:18px}
+#histD{margin-top:18px}
+#histD summary{cursor:pointer;font-weight:700;font-size:18px;min-height:44px;display:flex;align-items:center;gap:8px}
+#hist{display:grid;gap:8px}
+.hrow2{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px 12px;border:2px solid var(--ink);border-radius:12px;background:var(--card);font-size:15px}
 .wk h3{font-size:24px}
 .wk .sc{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 10px;font-weight:500}
 .tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;border:2px solid var(--ink)}
@@ -160,6 +164,7 @@ header h1{font-size:clamp(44px,9vw,76px)}
   <h2>Tribunal das semanas</h2>
   <p style="margin-top:-6px">Quem não bate as metas da semana recebe uma punição para a semana seguinte: o outro escolhe qual é, ou o punido arrisca a <b>roleta da desgraça</b>. Quem cumpriu define os detalhes (o toque, as músicas, a foto). Se os dois falharem, os dois giram.</p>
   <div id="court"></div>
+  <details id="histD" hidden><summary>Histórico <span class="mut" id="histN"></span></summary><div id="hist"></div><p class="mut" style="font-size:14px;margin:8px 0 0">Botão direito (ou toque longo) numa semana para reabrir uma punição.</p></details>
  </div>
 </section>
 
@@ -552,7 +557,7 @@ function flash(t){$('#sync').textContent=t}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
 function setHTML(el,html){
  const a=document.activeElement;
- if(a&&el.contains(a)&&a.matches('input,textarea'))return;
+ if(a&&el.contains(a)&&a.matches('input:not([type=checkbox]),textarea'))return;
  el.innerHTML=html;
 }
 function editCheck(p,d,fn){
@@ -623,7 +628,9 @@ function render(){
 
  /* tribunal */
  const cw=closedWeeks();
- setHTML($('#court'),cw.length?cw.map(w=>{
+ const pending=w=>{const d0=pd(w),W=S.weeks[w]?.pun||{};return [0,1].some(p=>!weekScore(p,d0).met&&!W[p]?.done)};
+ const act=cw.filter(pending),old=cw.filter(w=>!pending(w));
+ const card=w=>{
   const d0=pd(w),s=[0,1].map(p=>weekScore(p,d0)),W=S.weeks[w]?.pun||{};
   const losers=[0,1].filter(p=>!s[p].met);
   const verd=!losers.length?'Os dois cumpriram. Sem roleta, +5 bobitos para cada.':losers.length===2?'Os dois falharam. Os dois são punidos, e cada um escolhe a punição do outro (ou o outro arrisca a roleta).':`${nm(losers[0])} não cumpriu. ${nm(1-losers[0])} escolhe a punição, ou ${nm(losers[0])} arrisca a roleta.`;
@@ -637,8 +644,11 @@ function render(){
    <label class="done"><input type="checkbox" data-ch="pun" data-w="${w}" data-p="${p}" data-k="done" ${P.done?'checked':''}> Punição cumprida</label>`
    :`<p style="margin:0">${esc(nm(o))} escolhe a punição, ou ${esc(nm(p))} arrisca na roleta.</p>
    <div class="pick2"><button class="spin" data-act="spin" data-w="${w}" data-p="${p}">Girar a roleta da desgraça</button>
-   <details class="choose" data-k="${w}_${p}" ${openCh.has(w+'_'+p)?'open':''}><summary>Escolher a punição</summary><div class="plist">${puns().map((t,j)=>`<button data-act="choose" data-w="${w}" data-p="${p}" data-i="${j}">${esc(t)}</button>`).join('')}</div></details></div>`}</div>`}).join('')}</div>`:''}</div>`}).join('')
-  :'<div class="card">Nenhuma semana fechada ainda. A primeira sentença sai na segunda-feira.</div>');
+   <details class="choose" data-k="${w}_${p}" ${openCh.has(w+'_'+p)?'open':''}><summary>Escolher a punição</summary><div class="plist">${puns().map((t,j)=>`<button data-act="choose" data-w="${w}" data-p="${p}" data-i="${j}">${esc(t)}</button>`).join('')}</div></details></div>`}</div>`}).join('')}</div>`:''}</div>`};
+ setHTML($('#court'),!cw.length?'<div class="card">Nenhuma semana fechada ainda. A primeira sentença sai na segunda-feira.</div>':act.length?act.map(card).join(''):'<div class="card">Nenhuma punição pendente. Todo mundo em dia.</div>');
+ $('#histD').hidden=!old.length;
+ $('#histN').textContent=old.length===1?'1 semana':old.length+' semanas';
+ $('#hist').innerHTML=old.map(w=>{const d0=pd(w),W=S.weeks[w]?.pun||{};return `<div class="hrow2" data-ctx="hist" data-w="${w}"><b>${fmt(d0)} a ${fmt(addD(d0,6))}</b>${[0,1].map(p=>{const ok=weekScore(p,d0).met,P=W[p]||{};return `<span>${esc(nm(p))}: ${ok?'<span class="tag ok">cumpriu</span>':`<span class="tag no">punido</span> ${esc(P.spin||'')} <span class="mut">(cumprida)</span>`}</span>`}).join('')}</div>`}).join('');
 
  /* conquistas */
  $('#achSum').textContent=[0,1].map(p=>`${nm(p)} ${achs(p).filter(a=>a.ok).length}/${achs(p).length}`).join(' · ');
@@ -752,7 +762,7 @@ document.addEventListener('change',e=>{
   else fv[i].price=Math.min(999,Math.max(0,Math.round(+t.value)||0));
   cfgSave({favors:fv});
  }
- else if(k==='pun')savePun(t.dataset.w,t.dataset.p,P=>{P[t.dataset.k]=t.type==='checkbox'?t.checked:t.value});
+ else if(k==='pun'){savePun(t.dataset.w,t.dataset.p,P=>{P[t.dataset.k]=t.type==='checkbox'?t.checked:t.value});if(t.dataset.k==='done'&&t.checked)toast('Punição cumprida! A semana foi para o histórico.')}
 });
 $('#addFav').addEventListener('submit',e=>{
  e.preventDefault();
@@ -814,6 +824,11 @@ function menuFor(t){
   L.push({t:`Punição de ${nm(+p)}`});
   if(P.spin)L.push({l:P.done?'Reabrir punição':'Marcar como cumprida',f:()=>savePun(w,p,x=>{x.done=!x.done})},{l:'Editar detalhes',f:()=>focusEl('dt'+w+p)},{hr:1},{l:'Girar de novo',d:1,f:()=>openWheel(w,p)},{l:'Trocar a punição (voltar à escolha)',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.how;delete x.details;x.done=false})},{l:'Apagar sorteio',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.details;x.done=false})});
   else{L.push({l:'Girar a roleta',f:()=>openWheel(w,p)},{hr:1},{t:'Ou escolher:'});puns().forEach(n=>L.push({l:n,f:()=>savePun(w,p,x=>{x.spin=n;x.how='chosen';x.done=false})}))}
+ }else if(k==='hist'){
+  const w=t.dataset.w,d0=pd(w);
+  L.push({t:`Semana de ${fmt(d0)} a ${fmt(addD(d0,6))}`});
+  [0,1].filter(p=>!weekScore(p,d0).met).forEach(p=>L.push({l:`Reabrir punição de ${nm(p)}`,f:()=>savePun(w,p,x=>{x.done=false})}));
+  if(L.length===1)L.push({l:'Os dois cumpriram: nada para reabrir',dis:true});
  }else if(k==='punitem'){
   const i=+t.dataset.i;
   L.push({t:'Punição da roleta'},{l:'Editar',f:()=>focusEl('pe'+i)},{l:'Duplicar',f:()=>{const L2=[...puns()];L2.splice(i+1,0,L2[i]);cfgSave({puns:L2})}});
