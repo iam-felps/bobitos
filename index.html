@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bobitos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#1a1a1a,#f3f3f3);--card:light-dark(#ffffff,#1d1d1d);--soft:light-dark(#f4f1e8,#262626);--sage:light-dark(#a9c2a0,#5f7d5a);--sageInk:light-dark(#15230f,#f1f6ee);--jk:light-dark(#eef3ea,#33402f);--acc:light-dark(#7f9f7a,#9dbb94);--accTxt:#15230f;--tint:light-dark(#e2ebdd,#2a3828);--coral:light-dark(#d9433f,#ff7a76);--mut:light-dark(#5b5b5b,#b5b5b5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Rubik,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:34px 0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:8px 14px;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 11px;width:100%}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink);padding:18px}
+.mut{color:var(--mut)}
+.coin{display:inline-block;vertical-align:-4px;width:22px;height:22px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sage);color:var(--sageInk);border-bottom:3px solid var(--ink);padding:26px 0 30px}
+header h1{font-size:clamp(44px,9vw,76px)}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who button{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.who button[aria-pressed=true]{background:var(--sageInk);color:var(--sage)}
+#sync{font-size:13px;margin-top:6px}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:24px}
+.score .card{color:var(--ink)}
+.pname{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pname h3{font-size:30px}
+.bal{font-family:"Baloo 2";font-size:30px;font-weight:800;white-space:nowrap}
+.bar{position:relative;height:26px;background:var(--soft);border:2px solid var(--ink);border-radius:99px;margin:14px 0 8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);transition:width .4s}
+.gl{display:grid;gap:6px}
+.gl div{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;border-radius:10px;background:var(--soft)}
+.gl div.ok{background:var(--tint)}
+.gl div.ok b::after{content:" ✓"}
+.stk{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}
+.stk svg{flex:none}
+.risk{color:var(--coral)}
+.msg{margin-top:10px;padding:8px 12px;border-radius:12px;border:2px dashed var(--ink);font-size:15px}
+.verd{margin-top:18px;font-weight:700}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Bobitos</h1>
+    <div id="sync">Carregando…</div>
+    <div id="syncBanner" hidden style="margin-top:8px"><button type="button" id="bannerGo">Configurar sincronização com a Amanda</button></div>
+   </div>
+   <div class="who" id="who"></div>
+  </div>
+  <div class="score" id="score"></div>
+  <div class="verd" id="forecast"></div>
+ </div>
+</header>
+
+<style>
+.wnav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.wnav button{min-width:44px;padding:0 12px}
+.wnav b{flex:1;text-align:center}
+.edp{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.edp button[aria-pressed=true],.days button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px}
+.days button{flex:none;min-width:60px;line-height:1.15}
+.days small{display:block;font-weight:400;font-size:13px}
+.habs{display:grid;gap:10px;margin-top:8px}
+.hab{display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;padding:12px 16px}
+.hab .box{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-size:18px}
+.hab[aria-pressed=true]{background:var(--acc);color:var(--accTxt)}
+.hab[aria-pressed=true] .box{background:var(--accTxt);color:var(--acc)}
+.joker[aria-pressed=true]{background:var(--jk);border-style:dashed}
+.notel{display:block;font-weight:700;margin:14px 0 4px}
+.grid{display:grid;grid-template-columns:minmax(70px,1.2fr) repeat(7,minmax(0,1fr));gap:6px;font-size:14px}
+.grid>div{display:grid;place-items:center;min-height:26px;font-weight:700}
+.grid .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;align-self:center}
+.cell{position:relative;min-height:44px;padding:0;border-radius:9px;background:var(--soft);font-size:14px}
+.cell.full{background:var(--acc);color:var(--accTxt)}
+.cell.part{background:var(--tint)}
+.cell.jk{background:var(--jk);border-style:dashed}
+.cell.fut{opacity:.35;border-style:dashed}
+.cell.now{border-color:var(--coral)}
+.cell.sel{outline:3px solid var(--ink);outline-offset:2px}
+.cell.nt::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.hint{font-size:14px;margin:12px 0 0}
+.notes{display:grid;gap:6px;margin-top:14px}
+.notes div{font-size:15px;padding:6px 10px;border-left:4px solid var(--acc);background:var(--soft);border-radius:0 8px 8px 0}
+</style>
+<section>
+ <div class="wrap cols">
+  <div class="card">
+   <h2 id="todayT">Checks do dia</h2>
+   <div class="edp" id="edp"></div>
+   <div class="days" id="days"></div>
+   <div class="habs" id="habs"></div>
+   <label class="notel" for="note">Nota do dia (opcional)</label>
+   <textarea id="note" rows="2" maxlength="300" placeholder="Ex.: treinei 20 min de caminhada, jantar de aniversário"></textarea>
+  </div>
+  <div class="card">
+   <h2>Semana</h2>
+   <div class="wnav"><button data-act="wk" data-d="-1" aria-label="Semana anterior">‹</button><b id="wkLabel"></b><button data-act="wk" data-d="1" id="wkNext" aria-label="Próxima semana">›</button></div>
+   <div class="grid" id="grid"></div>
+   <p class="mut hint">Toque num dia para editar os checks de qualquer um dos dois, em qualquer semana. Botão direito (ou toque longo no celular) abre atalhos. Verde: todos os hábitos. Tracejado com ★: coringa (conta para as metas, sem bobitos). Ponto vermelho: dia com nota.</p>
+   <div class="notes" id="notes"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#court{display:grid;gap:18px}
+.wk h3{font-size:24px}
+.wk .sc{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 10px;font-weight:500}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;border:2px solid var(--ink)}
+.tag.ok{background:var(--acc);color:var(--accTxt)}.tag.no{background:var(--coral);color:#fff}
+.puns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
+.pun{border:2px dashed var(--coral);border-radius:14px;padding:14px;display:grid;gap:8px}
+.pun h4{margin:0;font-size:17px;color:var(--coral)}
+.pun .drawn{font-family:"Baloo 2";font-size:22px;font-weight:800;line-height:1.15}
+.pun label{font-size:14px;font-weight:500}
+.spin{background:var(--coral);color:#fff;border-color:var(--ink)}
+.pick2{display:grid;gap:8px}
+.choose summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:12px;font-weight:700;background:var(--card)}
+.choose summary::-webkit-details-marker{display:none}
+.choose[open] summary{background:var(--tint)}
+.plist{display:grid;gap:6px;margin-top:8px}
+.plist button{text-align:left;font-weight:500;font-size:15px;min-height:40px}
+.done{display:flex;align-items:center;gap:8px;font-weight:700}
+.done input{width:22px;height:22px;accent-color:var(--acc)}
+</style>
+<section style="background:var(--soft);border-block:3px solid var(--ink)">
+ <div class="wrap">
+  <h2>Tribunal das semanas</h2>
+  <p style="margin-top:-6px">Quem não bate as metas da semana recebe uma punição para a semana seguinte: o outro escolhe qual é, ou o punido arrisca a <b>roleta da desgraça</b>. Quem cumpriu define os detalhes (o toque, as músicas, a foto). Se os dois falharem, os dois giram.</p>
+  <div id="court"></div>
+ </div>
+</section>
+
+<style>
+#achD summary{display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer;list-style:none;border:2px solid var(--ink);border-radius:16px;padding:12px 18px;box-shadow:4px 4px 0 var(--ink);background:var(--card)}
+#achD summary::-webkit-details-marker{display:none}
+#achD summary h2{margin:0;font-size:clamp(24px,4vw,32px)}
+#achD summary .chev{margin-left:auto;font-size:22px;transition:transform .2s}
+#achD[open] summary .chev{transform:rotate(180deg)}
+#achD[open] .shelf{margin-top:20px}
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.shelf h3{font-size:26px;margin-bottom:10px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.bdg{display:grid;justify-items:center;text-align:center;gap:4px;padding:10px 6px;border:2px solid var(--ink);border-radius:14px;background:var(--card)}
+.bdg b{font-size:14px;line-height:1.2}
+.bdg small{font-size:13px;color:var(--mut);line-height:1.25}
+.bdg.off{border-style:dashed;opacity:.5}
+.bdg.off svg{filter:grayscale(1)}
+</style>
+<section>
+ <div class="wrap">
+  <details id="achD"><summary><h2>Estante de conquistas</h2><span id="achSum" class="mut"></span><span class="chev" aria-hidden="true">▾</span></summary>
+  <div class="shelf" id="shelf"></div></details>
+ </div>
+</section>
+
+<style>
+.mural form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{min-height:36px;padding:4px 10px;font-size:14px;font-weight:500;border-radius:99px}
+.wall{display:grid;gap:8px;margin-top:12px;max-height:440px;overflow-y:auto;padding:2px 4px 2px 2px}
+.tt{padding:10px 12px;border:2px solid var(--ink);border-radius:14px;background:var(--card)}
+.tt.mine{background:var(--tint)}
+.tt small{display:block;color:var(--mut);font-size:13px}
+.shop{display:grid;gap:10px}
+.fav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(110px,auto);gap:10px;align-items:center;padding:10px 12px;box-shadow:3px 3px 0 var(--ink);border-radius:14px}
+@media(max-width:520px){.fav{grid-template-columns:minmax(0,1fr) auto}.fav>button{grid-column:1/-1}}
+.fav textarea{font-weight:700;resize:none;overflow:hidden;field-sizing:content;line-height:1.3;border-color:transparent;padding:4px 6px;margin:-4px -6px 0}
+.fav textarea:hover,.fav textarea:focus{border-color:var(--ink)}
+.pr{display:flex;align-items:center;gap:8px}
+.pr input{width:80px;font-family:"Baloo 2";font-size:20px;font-weight:800;padding:2px 8px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;margin-top:12px}
+.ledger{display:grid;gap:8px;margin-top:18px}
+.row{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:10px 12px;border:2px solid var(--ink);border-radius:12px}
+.row.ok{opacity:.6}
+.row .acts{display:flex;gap:6px}
+.row .acts button{min-height:36px;padding:4px 10px;font-size:14px}
+</style>
+<section style="background:var(--tint);border-block:3px solid var(--ink)">
+ <div class="wrap cols">
+  <div class="mural">
+   <h2>Mural de provocações</h2>
+   <p style="margin-top:-6px">O recado mais recente aparece no placar de quem recebeu.</p>
+   <form id="tauntF"><input id="tauntIn" data-keep maxlength="140" placeholder="Escreva uma provocação" aria-label="Provocação"><button>Enviar</button></form>
+   <div class="chips" id="chips"></div>
+   <div class="wall" id="wall"></div>
+  </div>
+  <div>
+   <h2>Lojinha de favores</h2>
+   <p style="margin-top:-6px">Nome e preço editáveis no cartão. Quem compra gasta os próprios bobitos, e o outro tem que cumprir.</p>
+   <div class="shop" id="shop"></div>
+   <form class="add" id="addFav">
+    <input id="favName" data-keep placeholder="Novo favor" aria-label="Nome do favor" maxlength="80">
+    <input id="favPrice" data-keep type="number" min="0" max="999" placeholder="Preço" aria-label="Preço em bobitos">
+    <button>Adicionar</button>
+   </form>
+   <div class="ledger" id="ledger"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.set label{display:block;font-weight:700;margin:10px 0 4px}
+.hrow{display:flex;gap:6px;margin-bottom:6px}
+.hrow button{flex:none;min-width:44px;padding:0}
+.hbox{border-bottom:1px solid var(--soft);padding-bottom:10px;margin-bottom:10px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.set .tg label{margin:0;font-weight:500;font-size:14px;display:grid;gap:2px}
+.tg span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tg input{width:70px}
+.rules li{margin-bottom:6px}
+footer{padding:20px 0 40px;font-size:14px}
+</style>
+<section>
+ <div class="wrap">
+  <h2>Regras e ajustes</h2>
+  <div class="set">
+   <div class="card">
+    <h3>Jogadores</h3>
+    <label for="n0">Jogador 1</label><input id="n0" data-ch="name" data-i="0" maxlength="30">
+    <label for="n1">Jogador 2</label><input id="n1" data-ch="name" data-i="1" maxlength="30">
+   </div>
+   <div class="card">
+    <h3>Hábitos e metas da semana</h3>
+    <p class="mut" style="font-size:14px;margin:4px 0 8px">Quantas vezes por semana cada um precisa cumprir cada hábito. Para escapar da punição, é preciso bater todas as metas.</p>
+    <div id="habEdit"></div>
+    <button type="button" data-act="habadd">Adicionar hábito</button>
+   </div>
+   <div class="card">
+    <h3>Roleta da desgraça</h3>
+    <p class="mut" style="font-size:14px;margin:4px 0 8px">As punições que podem sair na roleta. Mínimo de duas.</p>
+    <div id="punEdit"></div>
+    <button type="button" data-act="punadd">Adicionar punição</button>
+   </div>
+   <div class="card" id="syncCard">
+    <h3>Sincronização</h3>
+    <div id="syncOff">
+     <p style="font-size:15px;margin:6px 0">Sem sincronização, os dados ficam só neste aparelho. <b>Só uma pessoa cria</b> a sincronização; a outra entra com o token.</p>
+     <form id="patF"><label for="patIn">Criar sincronização com um token do GitHub (permissão "gist")</label><input id="patIn" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_..."><button style="margin-top:8px;width:100%">Criar sincronização</button></form>
+     <form id="joinF"><label for="joinIn">Já tenho um token de sincronização</label><input id="joinIn" type="password" autocomplete="off" spellcheck="false" placeholder="bobitos-..."><button style="margin-top:8px;width:100%">Conectar</button></form>
+    </div>
+    <div id="syncOn" hidden>
+     <p style="font-size:15px;margin:6px 0">Este aparelho está sincronizado. Mande o token abaixo para a Amanda colar em "Já tenho um token de sincronização". Trate-o como uma senha.</p>
+     <label for="tokOut">Token de sincronização</label><input id="tokOut" readonly spellcheck="false">
+     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" id="tokCopy">Copiar token</button><button type="button" id="tokShow">Mostrar</button><button type="button" id="syncNow">Sincronizar agora</button><button type="button" id="tokLeave">Desconectar</button></div>
+     <div id="leaveAsk" hidden style="margin-top:10px;padding:10px;border:2px dashed var(--coral);border-radius:12px">Desconectar este aparelho? Os dados no GitHub continuam lá, e dá para entrar de novo com o token. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="leaveYes">Desconectar</button><button type="button" id="leaveNo">Cancelar</button></div></div>
+    </div>
+   </div>
+   <div class="card rules">
+    <h3>Como os bobitos funcionam</h3>
+    <ul style="padding-left:20px;margin:10px 0 0">
+     <li>Cada hábito marcado rende <b>1 bobito</b>.</li>
+     <li>Bater todas as metas da semana rende <b>+5</b>.</li>
+     <li>Sequências de dias com pelo menos um check: <b>+3</b> aos 7 dias, <b>+5</b> aos 14 e <b>+15</b> aos 30.</li>
+     <li>O dia coringa conta como feito em todos os hábitos e mantém a sequência, mas não rende bobitos.</li>
+     <li>Comprar um favor desconta o preço na hora. Desfazer a compra devolve.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+<footer><div class="wrap mut">Os dados ficam num gist secreto da conta do GitHub de quem criou a sincronização. Cada um escolhe "Eu sou" no topo, e o aparelho lembra.</div></footer>
+
+<style>
+#ctx{position:fixed;z-index:50;min-width:220px;max-width:min(320px,94vw);padding:6px;display:grid;gap:2px;box-shadow:5px 5px 0 var(--ink)}
+#ctx[hidden]{display:none}
+#ctx button{border:0;border-radius:8px;text-align:left;min-height:40px;padding:6px 12px;font-weight:500;background:none}
+#ctx button:hover,#ctx button:focus-visible{background:var(--tint);outline:none}
+#ctx .t{font-size:13px;color:var(--mut);padding:4px 12px 2px;font-weight:700}
+#ctx hr{border:0;border-top:1px solid var(--soft);margin:3px 6px}
+#ctx .dng{color:var(--coral)}
+#wheelBox{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px}
+#wheelBox[hidden]{display:none}
+#wheelBox .card{width:min(440px,100%);display:grid;gap:12px;justify-items:center;text-align:center}
+.wh{position:relative;width:min(340px,80vw);aspect-ratio:1}
+.wh svg{width:100%;height:100%;display:block}
+#wheel{transform-origin:50% 50%;transition:transform 4.2s cubic-bezier(.12,.7,.08,1)}
+.ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--ink)}
+#wRes{font-family:"Baloo 2";font-size:24px;font-weight:800;line-height:1.15;min-height:1.2em}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;box-shadow:4px 4px 0 var(--acc)}
+#toast[hidden]{display:none}
+</style>
+<div id="ctx" class="card" role="menu" hidden></div>
+<div id="wheelBox" hidden role="dialog" aria-modal="true" aria-labelledby="wT">
+ <div class="card">
+  <h3 id="wT" style="font-size:28px">Roleta da desgraça</h3>
+  <div class="wh"><div class="ptr"></div><svg viewBox="-110 -110 220 220"><g id="wheel"></g><circle r="14" fill="#1a1a1a"/></svg></div>
+  <div id="wRes" aria-live="polite"></div>
+  <div style="display:flex;gap:8px"><button id="wGo" class="spin">Girar</button><button id="wClose">Fechar</button></div>
+ </div>
+</div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COIN='<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffd23f" stroke="#1a1a1a" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="13" fill="#1a1a1a">b</text></svg>';
+const FLAME=c=>`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-7 0 3 2 4 2 4 1-3 0-6 1-9z" fill="${c}" stroke="#1a1a1a" stroke-width="1.6"/></svg>`;
+const DEF={names:['Filipe','Amanda'],habits:['Fiz exercício','Comi dentro do combinado'],targets:[[4,6],[4,6]],favors:[
+ {id:'f1',name:'Escolher o filme da próxima chamada',price:5},
+ {id:'f5',name:'Vale-veto',price:25},
+ {id:'f4',name:'Uma noite sem precisar decidir nada',price:11}],
+ puns:['Alarme amaldiçoado: o outro escolhe o toque do despertador por 7 dias','DJ ditador: o outro escolhe as músicas que você ouve na semana','Foto de perfil escolhida pelo outro por 48h','Responder tudo com "Sim, majestade" por 24h','Narrar a rotina do outro como final de Copa por 3 minutos','Toda mensagem termina com "sou um sapo preguiçoso" por um dia']};
+const PRESETS=['Vi que hoje não teve exercício 👀','O sofá mandou lembranças','Tô na frente, hein','Já escolhi as músicas da sua punição','Bora, preguiça!','Orgulho de você hoje'];
+const STREAK_B=[[7,3],[14,5],[30,15]];
+let cfg=structuredClone(DEF);
+const S={checks:{},weeks:{},spends:{},taunts:{}};
+let me=null,loaded=false;
+try{const v=localStorage.getItem('bobitos-me');if(v==='0'||v==='1')me=+v}catch(e){}
+let selP=me??0,wkOff=0;
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()+n);return x};
+const wkStart=d=>addD(d,-((d.getDay()+6)%7));
+const DN=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const fmt=d=>`${d.getDate()}/${pad(d.getMonth()+1)}`;
+const fmtT=t=>{const d=new Date(t);return `${fmt(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+let selDay=ds(new Date());
+const nm=p=>cfg.names?.[p]||(p?'Jogador 2':'Jogador 1');
+const viewWs=()=>addD(wkStart(new Date()),7*wkOff);
+const puns=()=>Array.isArray(cfg.puns)&&cfg.puns.length?cfg.puns:DEF.puns;
+
+/* contas */
+const tgt=(p,i)=>{const v=cfg.targets?.[p]?.[i];return v!==undefined&&v!==null&&v!==''&&Number.isFinite(+v)?Math.min(7,Math.max(0,+v)):5};
+const chk=(p,d)=>S.checks[d+'_'+p];
+const active=c=>!!c&&(c.joker||(c.h||[]).some(Boolean));
+const full=c=>!!c&&!c.joker&&cfg.habits.every((_,i)=>c.h?.[i]);
+function dayPts(p,date){
+ const c=chk(p,date);
+ if(!c)return{pts:0,joker:false};
+ if(c.joker)return{pts:cfg.habits.length,joker:true};
+ return{pts:cfg.habits.reduce((a,_,i)=>a+(c.h?.[i]?1:0),0),joker:false};
+}
+function weekScore(p,ws){
+ let j=0;const cnt=cfg.habits.map(()=>0);
+ for(let i=0;i<7;i++){
+  const c=chk(p,ds(addD(ws,i)));if(!c)continue;
+  if(c.joker){j++;cnt.forEach((_,k)=>cnt[k]++);continue}
+  cfg.habits.forEach((_,k)=>{if(c.h?.[k])cnt[k]++});
+ }
+ const T=cfg.habits.map((_,k)=>tgt(p,k));
+ const got=cnt.reduce((a,n,k)=>a+Math.min(n,T[k]),0),need0=T.reduce((a,b)=>a+b,0);
+ return{cnt,T,jokers:j,pct:need0?got/need0*100:100,met:cnt.every((n,k)=>n>=T[k]),need:need0-got};
+}
+function closedWeeks(){
+ const cur=ds(wkStart(new Date())),set=new Set();
+ for(const k in S.checks){const d=S.checks[k].date;if(d){const w=ds(wkStart(pd(d)));if(w<cur)set.add(w)}}
+ for(const k in S.weeks)if(k<cur)set.add(k);
+ return[...set].sort().reverse();
+}
+function runs(p){
+ const days=Object.values(S.checks).filter(c=>c.p===p&&active(c)&&c.date).map(c=>c.date).sort();
+ const R=[];let prev=null,L=0;
+ for(const d of days){if(prev&&ds(addD(pd(prev),1))===d)L++;else{if(L)R.push(L);L=1}prev=d}
+ if(L)R.push(L);return R;
+}
+function streak(p){
+ const t=new Date(),on=active(chk(p,ds(t)));
+ let d=on?t:addD(t,-1),n=0;
+ while(active(chk(p,ds(d)))){n++;d=addD(d,-1)}
+ return{n,on,risk:!on&&n>0};
+}
+const streakBonus=p=>runs(p).reduce((a,L)=>a+STREAK_B.reduce((b,[m,v])=>b+(L>=m?v:0),0),0);
+function earned(p){
+ let b=0;
+ for(const k in S.checks){const c=S.checks[k];if(c.p!==p||c.joker)continue;b+=cfg.habits.reduce((a,_,i)=>a+(c.h?.[i]?1:0),0)}
+ for(const w of closedWeeks())if(weekScore(p,pd(w)).met)b+=5;
+ return b+streakBonus(p);
+}
+const spent=p=>Object.values(S.spends).reduce((a,s)=>a+(s.p===p?(+s.price||0):0),0);
+const balance=p=>earned(p)-spent(p);
+const jokerFree=(p,d)=>chk(p,d)?.joker||weekScore(p,wkStart(pd(d))).jokers===0;
+
+function achs(p){
+ const cw=closedWeeks().map(w=>({s:weekScore(p,pd(w)),o:weekScore(1-p,pd(w))}));
+ const mine=Object.values(S.checks).filter(c=>c.p===p&&c.date);
+ const ex=Math.max(0,cfg.habits.findIndex(h=>/exerc|trein/i.test(h)));
+ const best=Math.max(0,...runs(p));
+ const iron=mine.some(c=>pd(c.date).getDay()===6&&full(c)&&full(chk(p,ds(addD(pd(c.date),1)))));
+ const punDone=Object.values(S.weeks).filter(w=>w.pun?.[p]?.done).length;
+ return[
+  ['Primeiro passo','Marcar o primeiro check',mine.some(active)],
+  ['Primeira semana perfeita','Bater todas as metas de uma semana',cw.some(x=>x.s.met)],
+  ['Treinou no domingo','Exercício marcado num domingo',mine.some(c=>!c.joker&&c.h?.[ex]&&pd(c.date).getDay()===0)],
+  ['Uma semana sem parar','Sequência de 7 dias',best>=7],
+  ['Duas semanas sem parar','Sequência de 14 dias',best>=14],
+  ['Um mês sem parar','Sequência de 30 dias',best>=30],
+  ['Sem rede de segurança','Cumprir uma semana sem coringa',cw.some(x=>x.s.met&&x.s.jokers===0)],
+  ['Dupla imbatível','Os dois cumprirem a mesma semana',cw.some(x=>x.s.met&&x.o.met)],
+  ['Fim de semana de ferro','Todos os hábitos no sábado e no domingo',iron],
+  ['Sobreviveu a 3 alarmes amaldiçoados','Cumprir 3 punições',punDone>=3],
+  ['Magnata','Ganhar 50 bobitos no total',earned(p)>=50],
+  ['Mão aberta','Comprar 5 favores',Object.values(S.spends).filter(s=>s.p===p).length>=5],
+  ['Diário em dia','Escrever 10 notas do dia',mine.filter(c=>c.note?.trim()).length>=10],
+  ['Provocador oficial','Mandar 10 provocações',Object.values(S.taunts).filter(t=>t.from===p).length>=10]
+ ].map(([n,d,ok])=>({n,d,ok:!!ok}));
+}
+const MEDAL=(ok,i)=>{const c=['#9dbb94','#c7d9c0','#f28b82','#7f9f7a'][i%4];return `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M14 2h6l3 12h-6zM30 2h-6l-3 12h6z" fill="${ok?'#d9433f':'#999'}" stroke="#1a1a1a" stroke-width="1.5"/><circle cx="22" cy="28" r="13" fill="${ok?c:'#ccc'}" stroke="#1a1a1a" stroke-width="2"/><path d="M22 20l2.4 5 5.4.7-4 3.7 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.7 5.4-.7z" fill="#fff" stroke="#1a1a1a" stroke-width="1.2"/></svg>`};
+
+/* armazenamento: este aparelho + Gist do GitHub */
+const LKEY='bobitos-raw',TKEY='bobitos-sync',FILE='bobitos.json';
+const COLS=Object.keys(S);
+let RAW={cfg:null,...Object.fromEntries(COLS.map(c=>[c,{}]))};
+let SYNC=null,etag=null,lastRemote=null,dirty=false,syncing=false,again=false,syncT=null,lastOk=0;
+try{SYNC=JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){}
+function rebuild(){
+ cfg=RAW.cfg?{...DEF,...RAW.cfg}:structuredClone(DEF);
+ for(const c of COLS){const o={};for(const k in RAW[c]){const v=RAW[c][k];if(v&&!v._del)o[k]=v}S[c]=o}
+}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(RAW))}catch(e){}}
+function loadLocal(){
+ try{
+  const o=JSON.parse(localStorage.getItem(LKEY)||'null');
+  if(o){RAW={cfg:o.cfg||null,...Object.fromEntries(COLS.map(c=>[c,o[c]||{}]))}}
+  else{const old=JSON.parse(localStorage.getItem('bobitos-local')||'null');if(old){RAW.cfg=old.cfg?{...old.cfg,u:1}:null;for(const c of COLS)for(const k in old[c]||{})RAW[c][k]={...old[c][k],u:1}}}
+ }catch(e){}
+ rebuild();
+}
+function put(col,id,obj){
+ const v={...obj,u:Date.now()};
+ if(col==='cfg')RAW.cfg=v;else RAW[col][id]=v;
+ rebuild();render();saveLocal();dirty=true;schedule(1200);
+}
+function del(col,id){RAW[col][id]={id,_del:true,u:Date.now()};rebuild();render();saveLocal();dirty=true;schedule(1200)}
+function merge(a,b){
+ const pick=(x,y)=>!x?y:!y?x:((y.u||0)>(x.u||0)?y:x);
+ const m={cfg:pick(a?.cfg,b?.cfg)};
+ for(const c of COLS){m[c]={};const ids=new Set([...Object.keys(a?.[c]||{}),...Object.keys(b?.[c]||{})]);for(const k of ids)m[c][k]=pick(a?.[c]?.[k],b?.[c]?.[k])}
+ return m;
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const H=()=>({Authorization:'Bearer '+SYNC.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+async function fetchRemote(){
+ const h=H();if(etag&&lastRemote)h['If-None-Match']=etag;
+ const r=await fetch('https://api.github.com/gists/'+encodeURIComponent(SYNC.g),{headers:h,cache:'no-store'});
+ if(r.status===304)return lastRemote;
+ if(r.status===401)throw new Error('token inválido ou expirado');
+ if(r.status===404)throw new Error('gist não encontrado (confira o token de sincronização)');
+ if(!r.ok)throw new Error('GitHub respondeu '+r.status);
+ etag=r.headers.get('ETag');
+ const j=await r.json(),f=j.files?.[FILE];
+ let txt=f?.content||'{}';
+ if(f?.truncated&&f.raw_url)txt=await (await fetch(f.raw_url,{cache:'no-store'})).text();
+ try{lastRemote=JSON.parse(txt)}catch(e){lastRemote={}}
+ return lastRemote;
+}
+async function pushRemote(data){
+ const r=await fetch('https://api.github.com/gists/'+encodeURIComponent(SYNC.g),{method:'PATCH',headers:{...H(),'Content-Type':'application/json'},body:JSON.stringify({files:{[FILE]:{content:JSON.stringify(data)}}}),cache:'no-store'});
+ if(!r.ok)throw new Error('não consegui salvar no GitHub ('+r.status+')');
+ etag=null;lastRemote=data;
+}
+async function sync(){
+ if(!SYNC){flash('Dados só neste aparelho. Configure a sincronização em "Regras e ajustes".');loaded=true;return}
+ if(syncing){again=true;return}
+ syncing=true;
+ try{
+  const remote=await fetchRemote();
+  const m=merge(remote,RAW);
+  if(!same(m,remote))await pushRemote(m);
+  RAW=merge(m,RAW);dirty=false;lastOk=Date.now();
+  rebuild();saveLocal();loaded=true;render();
+  const d=new Date();flash(`Sincronizado com o GitHub às ${pad(d.getHours())}:${pad(d.getMinutes())}`);
+ }catch(e){flash('Erro ao sincronizar: '+(e?.message||e)+'. As mudanças ficam guardadas neste aparelho.');loaded=true}
+ finally{syncing=false;if(again){again=false;schedule(500)}}
+}
+function schedule(ms){clearTimeout(syncT);syncT=setTimeout(sync,ms)}
+const encTok=o=>'bobitos-'+btoa(JSON.stringify(o)).replace(/=+$/,'');
+function decTok(s){
+ s=String(s||'').trim().replace(/^bobitos-/,'');
+ try{const o=JSON.parse(atob(s));if(o&&typeof o.g==='string'&&typeof o.t==='string')return o}catch(e){}
+ return null;
+}
+async function createSync(pat){
+ pat=String(pat||'').trim();if(!pat)return;
+ flash('Criando o gist de sincronização…');
+ const r=await fetch('https://api.github.com/gists',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+pat,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+  body:JSON.stringify({description:'Bobitos (dados do placar)',public:false,files:{[FILE]:{content:JSON.stringify(RAW)}}})});
+ if(!r.ok){flash(r.status===401?'Esse token não funcionou. Confira se copiou inteiro e marcou a permissão "gist".':'O GitHub recusou ('+r.status+'). Confira a permissão "gist" do token.');return}
+ const j=await r.json();
+ SYNC={g:j.id,t:pat};try{localStorage.setItem(TKEY,JSON.stringify(SYNC))}catch(e){}
+ etag=null;lastRemote=null;renderSync();toast('Sincronização criada! Copie o token e mande para a Amanda.');sync();
+}
+function joinSync(tok){
+ const o=decTok(tok);
+ if(!o){toast('Token de sincronização inválido. Ele começa com "bobitos-".');return}
+ SYNC=o;try{localStorage.setItem(TKEY,JSON.stringify(SYNC))}catch(e){}
+ etag=null;lastRemote=null;renderSync();sync();
+}
+function leaveSync(){SYNC=null;etag=null;lastRemote=null;try{localStorage.removeItem(TKEY)}catch(e){}renderSync();flash('Desconectado. Os dados ficam só neste aparelho.')}
+let showTok=false;
+function renderSync(){
+ const on=!!SYNC;
+ $('#syncOff').hidden=on;$('#syncOn').hidden=!on;
+ if(on){const t=encTok(SYNC);$('#tokOut').value=showTok?t:'•'.repeat(28);$('#tokShow').textContent=showTok?'Esconder':'Mostrar';}
+ $('#syncBanner').hidden=on;
+}
+function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+addEventListener('input',e=>{if(e.target.matches?.('.fav textarea'))fit(e.target)});
+addEventListener('resize',()=>document.querySelectorAll('.fav textarea').forEach(fit));
+function flash(t){$('#sync').textContent=t}
+let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
+function setHTML(el,html){
+ const a=document.activeElement;
+ if(a&&el.contains(a)&&a.matches('input,textarea'))return;
+ el.innerHTML=html;
+}
+function editCheck(p,d,fn){
+ const id=d+'_'+p,c=chk(p,d)||{id,date:d,p,h:[],joker:false};
+ const n={...c,h:[...(c.h||[])]};fn(n);put('checks',id,n);
+}
+
+/* conquistas novas */
+function checkNew(){
+ if(!loaded||me===null)return;
+ const key='bobitos-ach-'+me,now=achs(me).filter(a=>a.ok).map(a=>a.n);
+ let seen=null;try{seen=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+ if(Array.isArray(seen)){const nw=now.filter(n=>!seen.includes(n));if(nw.length)toast('Conquista desbloqueada: '+nw.join(', '))}
+ try{localStorage.setItem(key,JSON.stringify(now))}catch(e){}
+}
+
+function render(){
+ const now=new Date(),cws=wkStart(now),tds=ds(now),ws=viewWs();
+ $('#who').innerHTML='<span style="font-weight:700">Eu sou:</span>'+[0,1].map(p=>`<button data-act="me" data-p="${p}" aria-pressed="${me===p}">${esc(nm(p))}</button>`).join('');
+ const sc=[0,1].map(p=>weekScore(p,cws));
+ const lastTo=p=>Object.values(S.taunts).filter(t=>t.to===p).sort((a,b)=>(b.at||0)-(a.at||0))[0];
+ $('#score').innerHTML=[0,1].map(p=>{
+  const s=sc[p],st=streak(p),lt=lastTo(p);
+  const msg=s.met?'Já escapou da punição. Agora é lucro em bobitos.':`Faltam ${s.need} ${s.need===1?'check':'checks'} para escapar da punição.`;
+  const next=STREAK_B.find(([m])=>m>st.n);
+  const stTxt=st.risk?`Sequência de ${st.n} ${st.n===1?'dia':'dias'} quebra à meia-noite se não marcar nada hoje!`:st.n?`Sequência de ${st.n} ${st.n===1?'dia':'dias'}${next?` · +${next[1]} bobitos aos ${next[0]}`:''}`:'Sem sequência ainda. Marque um check hoje.';
+  return `<div class="card" data-ctx="player" data-p="${p}"><div class="pname"><h3>${esc(nm(p))}</h3><span class="bal">${COIN} ${balance(p)}</span></div>
+  <div class="bar" role="img" aria-label="${Math.round(s.pct)}% das metas da semana"><i style="width:${Math.min(100,s.pct)}%"></i></div>
+  <div class="gl">${cfg.habits.map((h,k)=>`<div class="${s.cnt[k]>=s.T[k]?'ok':''}" data-ctx="goal" data-p="${p}" data-i="${k}"><span>${esc(h)}</span><b>${s.cnt[k]}/${s.T[k]}x</b></div>`).join('')}</div>
+  <div class="mut" style="margin-top:6px">${msg}</div>
+  <div class="stk ${st.risk?'risk':''}">${FLAME(st.risk?'#f28b82':st.n?'#ffb02e':'#cccccc')}<span>${esc(stTxt)}</span></div>
+  ${lt?`<div class="msg" data-ctx="taunt" data-id="${esc(lt.id)}"><b>${esc(nm(lt.from))}:</b> ${esc(lt.text)}</div>`:''}</div>`}).join('');
+ const f=[sc[0].met,sc[1].met];
+ $('#forecast').textContent='Se a semana fechasse agora: '+(f[0]&&f[1]?'os dois escapam e ganham +5 bobitos.':!f[0]&&!f[1]?'os dois seriam punidos.':`${nm(f[0]?1:0)} seria punido(a).`);
+
+ /* checks do dia */
+ $('#todayT').textContent=`Checks de ${nm(selP)}`;
+ $('#edp').innerHTML='<span class="mut" style="align-self:center">Editando:</span>'+[0,1].map(p=>`<button data-act="selp" data-p="${p}" aria-pressed="${selP===p}">${esc(nm(p))}</button>`).join('');
+ $('#days').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i),s=ds(d);return `<button data-act="day" data-d="${s}" data-p="${selP}" data-ctx="cell" aria-pressed="${s===selDay}" ${s>tds?'disabled':''}>${s===tds?'Hoje':DN[d.getDay()]}<small>${fmt(d)}</small></button>`}).join('');
+ const c=chk(selP,selDay),jf=jokerFree(selP,selDay);
+ $('#habs').innerHTML=cfg.habits.map((h,i)=>{const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${c?.joker?'disabled':''}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
+  +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):'Coringa já usado nesta semana'}</button>`;
+ const nt=$('#note');
+ if(nt!==document.activeElement){nt.value=c?.note||'';nt.dataset.p=selP;nt.dataset.d=selDay}
+ $('.notel').textContent=`Nota do dia de ${nm(selP)}, ${fmt(pd(selDay))} (opcional)`;
+
+ /* grade */
+ $('#wkLabel').textContent=wkOff===0?'Esta semana':`${fmt(ws)} a ${fmt(addD(ws,6))}`;
+ $('#wkNext').disabled=wkOff>=0;
+ let g='<div></div>'+[1,2,3,4,5,6,0].map(i=>`<div>${DN[i]}</div>`).join(''),notes=[];
+ for(const p of [0,1]){
+  g+=`<div class="n">${esc(nm(p))}</div>`;
+  for(let i=0;i<7;i++){
+   const d=addD(ws,i),s=ds(d),r=dayPts(p,s),L=cfg.habits.length,fut=s>tds,cc=chk(p,s);
+   const cls=fut?'fut':r.joker?'jk':r.pts>=L&&L?'full':r.pts?'part':'';
+   if(cc?.note?.trim())notes.push({p,d,t:cc.note});
+   g+=`<button class="cell ${cls} ${s===tds?'now':''} ${p===selP&&s===selDay?'sel':''} ${cc?.note?.trim()?'nt':''}" data-act="cell" data-ctx="cell" data-p="${p}" data-d="${s}" title="${esc(cc?.note||'')}" aria-label="${esc(nm(p))}, ${fmt(d)}: ${r.joker?'coringa':r.pts+' de '+L}" ${fut?'disabled':''}>${fut?'':r.joker?'★':r.pts+'/'+L}</button>`;
+  }
+ }
+ $('#grid').innerHTML=g;
+ notes.sort((a,b)=>a.d-b.d||a.p-b.p);
+ $('#notes').innerHTML=notes.map(n=>`<div data-ctx="cell" data-p="${n.p}" data-d="${ds(n.d)}"><b>${DN[n.d.getDay()]} ${fmt(n.d)} · ${esc(nm(n.p))}:</b> ${esc(n.t)}</div>`).join('');
+
+ /* tribunal */
+ const cw=closedWeeks();
+ setHTML($('#court'),cw.length?cw.map(w=>{
+  const d0=pd(w),s=[0,1].map(p=>weekScore(p,d0)),W=S.weeks[w]?.pun||{};
+  const losers=[0,1].filter(p=>!s[p].met);
+  const verd=!losers.length?'Os dois cumpriram. Sem roleta, +5 bobitos para cada.':losers.length===2?'Os dois falharam. Os dois são punidos, e cada um escolhe a punição do outro (ou o outro arrisca a roleta).':`${nm(losers[0])} não cumpriu. ${nm(1-losers[0])} escolhe a punição, ou ${nm(losers[0])} arrisca a roleta.`;
+  return `<div class="card wk"><h3>Semana de ${fmt(d0)} a ${fmt(addD(d0,6))}</h3>
+  <div class="sc">${[0,1].map(p=>`<span><b>${esc(nm(p))}</b>: ${cfg.habits.map((h,k)=>`${esc(h)} ${s[p].cnt[k]}/${s[p].T[k]}x`).join(' · ')} <span class="tag ${s[p].met?'ok':'no'}">${s[p].met?'cumpriu':'punido'}</span></span>`).join('')}</div>
+  <div style="font-weight:700">${esc(verd)}</div>
+  ${losers.length?`<div class="puns">${losers.map(p=>{const P=W[p]||{},o=1-p;return `<div class="pun" data-ctx="pun" data-w="${w}" data-p="${p}"><h4>Punição de ${esc(nm(p))}</h4>
+   ${P.spin?`<div class="mut" style="font-size:14px">${P.how==='chosen'?'Escolhida por '+esc(nm(o)):'Sorteada na roleta'}</div><div class="drawn">${esc(P.spin)}</div>
+   <label for="dt${w}${p}">Detalhes escolhidos por ${esc(nm(o))} (o toque, as músicas, a foto…)</label>
+   <textarea id="dt${w}${p}" rows="3" data-ch="pun" data-w="${w}" data-p="${p}" data-k="details" maxlength="1500" placeholder="${esc(nm(o))} decide aqui">${esc(P.details)}</textarea>
+   <label class="done"><input type="checkbox" data-ch="pun" data-w="${w}" data-p="${p}" data-k="done" ${P.done?'checked':''}> Punição cumprida</label>`
+   :`<p style="margin:0">${esc(nm(o))} escolhe a punição, ou ${esc(nm(p))} arrisca na roleta.</p>
+   <div class="pick2"><button class="spin" data-act="spin" data-w="${w}" data-p="${p}">Girar a roleta da desgraça</button>
+   <details class="choose" data-k="${w}_${p}" ${openCh.has(w+'_'+p)?'open':''}><summary>Escolher a punição</summary><div class="plist">${puns().map((t,j)=>`<button data-act="choose" data-w="${w}" data-p="${p}" data-i="${j}">${esc(t)}</button>`).join('')}</div></details></div>`}</div>`}).join('')}</div>`:''}</div>`}).join('')
+  :'<div class="card">Nenhuma semana fechada ainda. A primeira sentença sai na segunda-feira.</div>');
+
+ /* conquistas */
+ $('#achSum').textContent=[0,1].map(p=>`${nm(p)} ${achs(p).filter(a=>a.ok).length}/${achs(p).length}`).join(' · ');
+ $('#shelf').innerHTML=[0,1].map(p=>{const A=achs(p),n=A.filter(a=>a.ok).length;return `<div><h3>${esc(nm(p))} <span class="mut" style="font-size:18px">${n}/${A.length}</span></h3><div class="badges">${A.map((a,i)=>`<div class="bdg ${a.ok?'':'off'}" title="${esc(a.d)}">${MEDAL(a.ok,i)}<b>${esc(a.n)}</b><small>${esc(a.d)}</small></div>`).join('')}</div></div>`}).join('');
+
+ /* mural */
+ $('#chips').innerHTML=PRESETS.map((t,i)=>`<button type="button" data-act="preset" data-i="${i}" ${me===null?'disabled':''}>${esc(t)}</button>`).join('');
+ $('#tauntIn').placeholder=me===null?'Escolha "Eu sou" no topo para provocar':`Provocação para ${nm(1-me)}`;
+ const tl=Object.values(S.taunts).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
+ $('#wall').innerHTML=tl.length?tl.map(t=>`<div class="tt ${t.from===me?'mine':''}" data-ctx="taunt" data-id="${esc(t.id)}"><small>${esc(nm(t.from))} para ${esc(nm(t.to))} · ${esc(fmtT(t.at||0))}</small>${esc(t.text)}</div>`).join(''):'<p class="mut">Nenhuma provocação ainda. Comece a guerra.</p>';
+
+ /* loja */
+ const myBal=me===null?0:balance(me);
+ setHTML($('#shop'),(cfg.favors||[]).map((f,i)=>{const pr=+f.price||0;return `<div class="card fav" data-ctx="fav" data-i="${i}">
+  <textarea id="fn${i}" rows="1" data-ch="favname" data-i="${i}" aria-label="Nome do favor" maxlength="80">${esc(f.name)}</textarea>
+  <div class="pr">${COIN}<input id="fp${i}" type="number" min="0" max="999" data-ch="favprice" data-i="${i}" value="${pr}" aria-label="Preço de ${esc(f.name)} em bobitos"></div>
+  <button data-act="buy" data-i="${i}" ${me===null||myBal<pr?'disabled':''}>${me===null?'Quem é você?':myBal<pr?'Sem bobitos':'Comprar'}</button></div>`}).join('')||'<p class="mut">Nenhum favor na loja. Adicione um abaixo.</p>');
+ document.querySelectorAll('.fav textarea').forEach(fit);
+ const sp=Object.values(S.spends).sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+ $('#ledger').innerHTML=sp.length?'<h3 style="font-size:22px">Favores comprados</h3>'+sp.map(s=>`<div class="row ${s.done?'ok':''}" data-ctx="sp" data-id="${esc(s.id)}"><div><b>${esc(nm(s.p))}</b> comprou <b>${esc(s.name)}</b><div class="mut" style="font-size:14px">${esc(s.at?fmt(pd(s.at)):'')} · ${COIN} ${+s.price||0} · ${s.done?'cumprido por '+esc(nm(1-s.p)):'esperando '+esc(nm(1-s.p))+' cumprir'}</div></div>
+  <div class="acts"><button data-act="spdone" data-id="${esc(s.id)}">${s.done?'Reabrir':'Cumprido'}</button>${s.done?'':`<button data-act="spdel" data-id="${esc(s.id)}">Desfazer</button>`}</div></div>`).join(''):'';
+
+ /* ajustes */
+ for(const p of [0,1]){const el=$('#n'+p);if(el!==document.activeElement)el.value=nm(p)}
+ setHTML($('#habEdit'),cfg.habits.map((h,i)=>`<div class="hbox"><div class="hrow"><input id="he${i}" value="${esc(h)}" data-ch="habit" data-i="${i}" aria-label="Hábito ${i+1}" maxlength="60"><button type="button" data-act="habdel" data-i="${i}" aria-label="Remover hábito" ${cfg.habits.length<2?'disabled':''}>×</button></div>
+  <div class="tg">${[0,1].map(p=>`<label for="t${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="t${p}_${i}" type="number" min="0" max="7" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}"> x/semana</span></label>`).join('')}</div></div>`).join(''));
+ setHTML($('#punEdit'),puns().map((t,i)=>`<div class="hrow" data-ctx="punitem" data-i="${i}"><input id="pe${i}" value="${esc(t)}" data-ch="punname" data-i="${i}" aria-label="Punição ${i+1}" maxlength="140"><button type="button" data-act="pundel" data-i="${i}" aria-label="Remover punição" ${puns().length<3?'disabled':''}>×</button></div>`).join(''));
+ checkNew();
+}
+
+const cfgSave=next=>put('cfg','main',{...cfg,...next});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const allT=()=>[0,1].map(p=>cfg.habits.map((_,i)=>tgt(p,i)));
+const setTgt=(p,i,v)=>{const T=allT();T[p][i]=Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
+const setMe=p=>{me=p;selP=p;try{localStorage.setItem('bobitos-me',String(p))}catch(x){}render()};
+const buy=i=>{const f=cfg.favors[i];if(!f||me===null)return;const id=uid();put('spends',id,{id,p:me,name:f.name,price:+f.price||0,at:ds(new Date()),done:false})};
+const focusEl=id=>{const el=document.getElementById(id);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{el.focus();el.select?.()},250)}};
+const pick=(p,d)=>{selP=p;selDay=d;render()};
+const addHab=()=>{const T=allT();T.forEach(r=>r.push(5));cfgSave({habits:[...cfg.habits,'Novo hábito'],targets:T});focusEl('he'+(cfg.habits.length-1))};
+const delHab=i=>{if(cfg.habits.length<2)return;const T=allT().map(r=>r.filter((_,j)=>j!==i));cfgSave({habits:cfg.habits.filter((_,j)=>j!==i),targets:T})};
+const sendTaunt=t=>{t=String(t).trim().slice(0,140);if(!t||me===null)return;const id=uid();put('taunts',id,{id,from:me,to:1-me,text:t,at:Date.now()})};
+const savePun=(w,p,fn)=>{const doc=S.weeks[w]||{id:w,pun:{}},P={...(doc.pun?.[p]||{})};fn(P);put('weeks',w,{...doc,id:w,pun:{...(doc.pun||{}),[p]:P}})};
+
+/* roleta */
+const WCOL=['#9dbb94','#e2ebdd','#f28b82','#7f9f7a','#c7d9c0','#f6b8b3','#b5cbad','#f4f1e8'];
+let wTarget=null,wSpinning=false;const openCh=new Set();
+document.addEventListener('toggle',e=>{const k=e.target?.dataset?.k;if(k&&e.target.classList.contains('choose')){e.target.open?openCh.add(k):openCh.delete(k)}},true);
+function drawWheel(){
+ const L=puns(),n=L.length,a=2*Math.PI/n,R=100;
+ $('#wheel').innerHTML=L.map((t,i)=>{
+  const a0=i*a-Math.PI/2,a1=a0+a,x0=R*Math.cos(a0),y0=R*Math.sin(a0),x1=R*Math.cos(a1),y1=R*Math.sin(a1);
+  const mid=(a0+a1)/2*180/Math.PI,lab=t.split(':')[0].slice(0,18)+(t.split(':')[0].length>18?'…':'');
+  return `<path d="M0 0L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${a>Math.PI?1:0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${WCOL[i%WCOL.length]}" stroke="#1a1a1a" stroke-width="1.5"/><text transform="rotate(${mid.toFixed(2)}) translate(58 0)" text-anchor="middle" dominant-baseline="middle" font-size="${n>8?7:8.5}" font-family="Rubik,sans-serif" font-weight="700" fill="#1a1a1a">${esc(lab)}</text>`}).join('')
+  +`<circle r="${R}" fill="none" stroke="#1a1a1a" stroke-width="3"/>`;
+}
+function openWheel(w,p){
+ wTarget={w,p};drawWheel();
+ const g=$('#wheel');g.style.transition='none';g.style.transform='rotate(0deg)';
+ $('#wRes').textContent=`Vez de ${nm(+p)}.`;$('#wGo').disabled=false;
+ $('#wheelBox').hidden=false;$('#wGo').focus();
+}
+$('#wGo').addEventListener('click',()=>{
+ if(!wTarget||wSpinning)return;
+ const L=puns(),n=L.length,idx=Math.floor(Math.random()*n),seg=360/n;
+ const jitter=(Math.random()-.5)*seg*.6,rot=360*6+(360-(idx*seg+seg/2))+jitter;
+ const {w,p}=wTarget,name=L[idx];
+ savePun(w,p,P=>{P.spin=name;P.how='spun';P.spunAt=Date.now();P.done=false});
+ wSpinning=true;$('#wGo').disabled=true;$('#wRes').textContent='Girando…';
+ const g=$('#wheel');void g.getBoundingClientRect();
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ g.style.transition=reduce?'none':'';g.style.transform=`rotate(${rot}deg)`;
+ setTimeout(()=>{wSpinning=false;$('#wRes').textContent=name},reduce?50:4300);
+});
+const closeWheel=()=>{if(wSpinning)return;$('#wheelBox').hidden=true;wTarget=null};
+$('#wClose').addEventListener('click',closeWheel);
+$('#wheelBox').addEventListener('click',e=>{if(e.target.id==='wheelBox')closeWheel()});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#ctx'))return;
+ const a=b.dataset.act,i=+b.dataset.i;
+ if(a==='me')setMe(+b.dataset.p);
+ else if(a==='selp'){selP=+b.dataset.p;render()}
+ else if(a==='day'){selDay=b.dataset.d;render()}
+ else if(a==='cell')pick(+b.dataset.p,b.dataset.d);
+ else if(a==='wk'){wkOff=Math.min(0,wkOff+ +b.dataset.d);const ws=viewWs(),last=ds(addD(ws,6)),t=ds(new Date());selDay=last<t?last:t;render()}
+ else if(a==='hab')editCheck(selP,selDay,n=>{n.h[i]=!n.h[i]});
+ else if(a==='joker')editCheck(selP,selDay,n=>{n.joker=!n.joker});
+ else if(a==='buy')buy(i);
+ else if(a==='spdone'){const s=S.spends[b.dataset.id];if(s)put('spends',s.id,{...s,done:!s.done})}
+ else if(a==='spdel')del('spends',b.dataset.id);
+ else if(a==='habadd')addHab();
+ else if(a==='habdel')delHab(i);
+ else if(a==='punadd'){cfgSave({puns:[...puns(),'Nova punição']});focusEl('pe'+(puns().length-1))}
+ else if(a==='pundel'){if(puns().length>2)cfgSave({puns:puns().filter((_,j)=>j!==i)})}
+ else if(a==='spin')openWheel(b.dataset.w,b.dataset.p);
+ else if(a==='choose'){const name=puns()[i];if(name){openCh.delete(b.dataset.w+'_'+b.dataset.p);savePun(b.dataset.w,b.dataset.p,P=>{P.spin=name;P.how='chosen';P.done=false})}}
+ else if(a==='preset')sendTaunt(PRESETS[i]);
+});
+document.addEventListener('change',e=>{
+ const t=e.target,k=t.dataset?.ch;
+ if(t.id==='note'){const p=+t.dataset.p,d=t.dataset.d;if(d)editCheck(p,d,n=>{n.note=t.value.trim()});return}
+ if(!k)return;
+ const i=+t.dataset.i;
+ if(k==='name'){const n=[...cfg.names];n[i]=t.value.trim()||nm(i);cfgSave({names:n})}
+ else if(k==='target')setTgt(+t.dataset.p,i,t.value);
+ else if(k==='habit'){const h=[...cfg.habits];h[i]=t.value.trim()||'Hábito';cfgSave({habits:h})}
+ else if(k==='punname'){const L=[...puns()];L[i]=t.value.trim()||L[i];cfgSave({puns:L})}
+ else if(k==='favname'||k==='favprice'){
+  const fv=cfg.favors.map(x=>({...x}));if(!fv[i])return;
+  if(k==='favname')fv[i].name=t.value.trim()||fv[i].name;
+  else fv[i].price=Math.min(999,Math.max(0,Math.round(+t.value)||0));
+  cfgSave({favors:fv});
+ }
+ else if(k==='pun')savePun(t.dataset.w,t.dataset.p,P=>{P[t.dataset.k]=t.type==='checkbox'?t.checked:t.value});
+});
+$('#addFav').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('#favName').value.trim(),price=Math.round(+$('#favPrice').value);
+ if(!name||$('#favPrice').value===''||!(price>=0))return;
+ cfgSave({favors:[...(cfg.favors||[]),{id:uid(),name,price}]});
+ $('#favName').value='';$('#favPrice').value='';
+});
+$('#tauntF').addEventListener('submit',e=>{e.preventDefault();if(me===null){toast('Escolha "Eu sou" no topo primeiro.');return}sendTaunt($('#tauntIn').value);$('#tauntIn').value=''});
+
+/* menu do botão direito */
+const ctx=$('#ctx');let ctxItems=[];
+function menuFor(t){
+ const k=t.dataset.ctx,L=[];
+ if(k==='cell'){
+  const p=+t.dataset.p,d=t.dataset.d;
+  if(!d||d>ds(new Date()))return null;
+  const c=chk(p,d),jf=jokerFree(p,d);
+  L.push({t:`${nm(p)}, ${DN[pd(d).getDay()]} ${fmt(pd(d))}`});
+  cfg.habits.forEach((h,i)=>{const on=!!c?.h?.[i];L.push({l:(on?'Desmarcar: ':'Marcar: ')+h,f:()=>editCheck(p,d,n=>{n.h[i]=!on;n.joker=false})})});
+  L.push({hr:1},{l:'Marcar tudo',f:()=>editCheck(p,d,n=>{n.h=cfg.habits.map(()=>true);n.joker=false})},{l:'Limpar o dia',f:()=>editCheck(p,d,n=>{n.h=[];n.joker=false})});
+  if(c?.joker)L.push({l:'Tirar o coringa',f:()=>editCheck(p,d,n=>{n.joker=false})});
+  else if(jf)L.push({l:'Usar o dia coringa',f:()=>editCheck(p,d,n=>{n.joker=true})});
+  L.push({hr:1},{l:c?.note?'Editar nota do dia':'Escrever nota do dia',f:()=>{pick(p,d);focusEl('note')}});
+  if(c?.note)L.push({l:'Apagar nota',d:1,f:()=>editCheck(p,d,n=>{n.note=''})});
+  L.push({l:'Abrir no painel de checks',f:()=>{pick(p,d);$('#habs').scrollIntoView({block:'center',behavior:'smooth'})}});
+ }else if(k==='hab'){
+  const i=+t.dataset.i,c=chk(selP,selDay),on=!!c?.h?.[i];
+  L.push({t:cfg.habits[i]},{l:on?'Desmarcar':'Marcar',f:()=>editCheck(selP,selDay,n=>{n.h[i]=!on;n.joker=false})},
+   {l:'Marcar tudo no dia',f:()=>editCheck(selP,selDay,n=>{n.h=cfg.habits.map(()=>true);n.joker=false})},
+   {l:'Limpar o dia',f:()=>editCheck(selP,selDay,n=>{n.h=[];n.joker=false})},{hr:1},
+   {l:'Renomear hábito',f:()=>focusEl('he'+i)},{l:`Editar meta de ${nm(selP)} (${tgt(selP,i)}x/semana)`,f:()=>focusEl(`t${selP}_${i}`)});
+  if(cfg.habits.length>1)L.push({l:'Remover hábito',d:1,f:()=>delHab(i)});
+ }else if(k==='goal'){
+  const p=+t.dataset.p,i=+t.dataset.i,v=tgt(p,i);
+  L.push({t:`Meta de ${nm(p)}: ${cfg.habits[i]}`},{l:'Aumentar (+1x)',dis:v>=7,f:()=>setTgt(p,i,v+1)},{l:'Diminuir (−1x)',dis:v<=0,f:()=>setTgt(p,i,v-1)},
+   {l:`Copiar para ${nm(1-p)}`,f:()=>setTgt(1-p,i,v)},{hr:1},{l:'Editar número',f:()=>focusEl(`t${p}_${i}`)});
+ }else if(k==='fav'){
+  const i=+t.dataset.i,f=cfg.favors[i];if(!f)return null;const pr=+f.price||0;
+  L.push({t:f.name});
+  if(me!==null)L.push({l:balance(me)>=pr?`Comprar por ${pr} bobitos`:'Bobitos insuficientes',dis:balance(me)<pr,f:()=>buy(i)});
+  L.push({l:'Editar nome',f:()=>focusEl('fn'+i)},{l:'Editar preço',f:()=>focusEl('fp'+i)},
+   {l:'Preço +1',f:()=>{const fv=cfg.favors.map(x=>({...x}));fv[i].price=Math.min(999,pr+1);cfgSave({favors:fv})}},
+   {l:'Preço −1',dis:pr<=0,f:()=>{const fv=cfg.favors.map(x=>({...x}));fv[i].price=Math.max(0,pr-1);cfgSave({favors:fv})}},
+   {l:'Duplicar',f:()=>{const fv=[...cfg.favors];fv.splice(i+1,0,{...f,id:uid(),name:f.name+' (cópia)'});cfgSave({favors:fv})}},
+   {hr:1},{l:'Remover da loja',d:1,f:()=>cfgSave({favors:cfg.favors.filter((_,j)=>j!==i)})});
+ }else if(k==='sp'){
+  const s=S.spends[t.dataset.id];if(!s)return null;
+  L.push({t:s.name},{l:s.done?'Reabrir':'Marcar como cumprido',f:()=>put('spends',s.id,{...s,done:!s.done})},
+   {l:'Desfazer compra (devolve os bobitos)',d:1,f:()=>del('spends',s.id)});
+ }else if(k==='player'){
+  const p=+t.dataset.p;
+  L.push({t:nm(p)},{l:`Eu sou ${nm(p)}`,dis:me===p,f:()=>setMe(p)},{l:`Editar checks de ${nm(p)}`,f:()=>{selP=p;render();$('#habs').scrollIntoView({block:'center',behavior:'smooth'})}},
+   {l:`Provocar ${nm(p)}`,dis:me===null||me===p,f:()=>focusEl('tauntIn')},{l:'Renomear',f:()=>focusEl('n'+p)});
+ }else if(k==='pun'){
+  const w=t.dataset.w,p=t.dataset.p,P=S.weeks[w]?.pun?.[p]||{};
+  L.push({t:`Punição de ${nm(+p)}`});
+  if(P.spin)L.push({l:P.done?'Reabrir punição':'Marcar como cumprida',f:()=>savePun(w,p,x=>{x.done=!x.done})},{l:'Editar detalhes',f:()=>focusEl('dt'+w+p)},{hr:1},{l:'Girar de novo',d:1,f:()=>openWheel(w,p)},{l:'Trocar a punição (voltar à escolha)',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.how;delete x.details;x.done=false})},{l:'Apagar sorteio',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.details;x.done=false})});
+  else{L.push({l:'Girar a roleta',f:()=>openWheel(w,p)},{hr:1},{t:'Ou escolher:'});puns().forEach(n=>L.push({l:n,f:()=>savePun(w,p,x=>{x.spin=n;x.how='chosen';x.done=false})}))}
+ }else if(k==='punitem'){
+  const i=+t.dataset.i;
+  L.push({t:'Punição da roleta'},{l:'Editar',f:()=>focusEl('pe'+i)},{l:'Duplicar',f:()=>{const L2=[...puns()];L2.splice(i+1,0,L2[i]);cfgSave({puns:L2})}});
+  if(puns().length>2)L.push({l:'Remover',d:1,f:()=>cfgSave({puns:puns().filter((_,j)=>j!==i)})});
+ }else if(k==='taunt'){
+  const tt=S.taunts[t.dataset.id];if(!tt)return null;
+  L.push({t:`${nm(tt.from)} para ${nm(tt.to)}`});
+  if(me!==null&&tt.from!==me)L.push({l:'Responder',f:()=>focusEl('tauntIn')},{l:'Devolver a mesma provocação',f:()=>sendTaunt(tt.text)});
+  L.push({l:'Apagar',d:1,f:()=>del('taunts',tt.id)});
+ }
+ return L.length?L:null;
+}
+function openCtx(t,x,y){
+ const L=menuFor(t);if(!L)return false;
+ ctxItems=L;
+ ctx.innerHTML=L.map((it,i)=>it.hr?'<hr>':it.t?`<div class="t">${esc(it.t)}</div>`:`<button role="menuitem" data-ci="${i}" class="${it.d?'dng':''}" ${it.dis?'disabled':''}>${esc(it.l)}</button>`).join('');
+ ctx.hidden=false;
+ const r=ctx.getBoundingClientRect();
+ ctx.style.left=Math.max(6,Math.min(x,innerWidth-r.width-6))+'px';
+ ctx.style.top=Math.max(6,Math.min(y,innerHeight-r.height-6))+'px';
+ ctx.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
+ return true;
+}
+const closeCtx=()=>{ctx.hidden=true};
+document.addEventListener('contextmenu',e=>{
+ if(e.target.closest('input,textarea'))return;
+ const t=e.target.closest('[data-ctx]');if(!t)return;
+ if(openCtx(t,e.clientX,e.clientY))e.preventDefault();
+});
+ctx.addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b||b.disabled)return;const it=ctxItems[+b.dataset.ci];closeCtx();it?.f?.()});
+document.addEventListener('pointerdown',e=>{if(!ctx.hidden&&!ctx.contains(e.target))closeCtx()});
+document.addEventListener('keydown',e=>{
+ if(!$('#wheelBox').hidden&&e.key==='Escape'){closeWheel();return}
+ if(ctx.hidden){
+  if((e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))&&document.activeElement?.closest('[data-ctx]')){const t=document.activeElement.closest('[data-ctx]'),r=t.getBoundingClientRect();if(openCtx(t,r.left+12,r.bottom))e.preventDefault()}
+  return;
+ }
+ if(e.key==='Escape'){closeCtx();return}
+ if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const bs=[...ctx.querySelectorAll('button:not(:disabled)')],ix=bs.indexOf(document.activeElement);bs[(ix+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length]?.focus()}
+});
+addEventListener('scroll',closeCtx,{passive:true});
+addEventListener('resize',closeCtx);
+
+render();
+setInterval(()=>{if(ctx.hidden&&$('#wheelBox').hidden)render()},60000);
+
+loadLocal();renderSync();render();sync();
+setInterval(()=>{if(SYNC&&!document.hidden)sync()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC)sync()});
+$('#patF').addEventListener('submit',e=>{e.preventDefault();createSync($('#patIn').value).catch(x=>flash('Erro: '+(x?.message||x)));$('#patIn').value=''});
+$('#joinF').addEventListener('submit',e=>{e.preventDefault();joinSync($('#joinIn').value);$('#joinIn').value=''});
+$('#tokShow').addEventListener('click',()=>{showTok=!showTok;renderSync()});
+$('#tokCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(encTok(SYNC));toast('Token copiado. Mande para a Amanda por mensagem.')}catch(e){showTok=true;renderSync();$('#tokOut').select();toast('Não consegui copiar sozinho: selecionei o token para você copiar.')}});
+$('#tokLeave').addEventListener('click',()=>{$('#leaveAsk').hidden=false});
+$('#leaveNo').addEventListener('click',()=>{$('#leaveAsk').hidden=true});
+$('#leaveYes').addEventListener('click',()=>{$('#leaveAsk').hidden=true;leaveSync()});
+$('#syncNow').addEventListener('click',()=>sync());
+$('#bannerGo').addEventListener('click',()=>{$('#syncCard').scrollIntoView({behavior:'smooth',block:'center'})});
+}
+</script>
+</body>
+</html>
