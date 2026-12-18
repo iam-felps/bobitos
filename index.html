@@ -158,11 +158,10 @@ header h1{font-size:clamp(32px,6vw,48px)}
    <p id="pzMsg" class="pzm" hidden></p>
    <div class="days" id="days"></div>
    <div class="habs" id="habs"></div>
-   <div id="reacts"></div>
    <div id="noteWrap"><label class="notel" for="note">Nota do dia (opcional)</label>
    <textarea id="note" rows="2" maxlength="300" placeholder="Ex.: treinei 20 min de caminhada, jantar de aniversário"></textarea></div>
   </div>
-  <div class="card">
+  <div class="card" id="cardWeek">
    <h2>Semana</h2>
    <div class="wnav"><button data-act="wk" data-d="-1" aria-label="Semana anterior">‹</button><b id="wkLabel"></b><button data-act="wk" data-d="1" id="wkNext" aria-label="Próxima semana">›</button></div>
    <div class="grid" id="grid"></div>
@@ -181,7 +180,6 @@ header h1{font-size:clamp(32px,6vw,48px)}
 <section class="home" id="secHist">
  <div class="wrap hst">
   <details id="tlD"><summary><h2>Linha do tempo</h2><span class="mut" id="tlSum"></span><span class="chev" aria-hidden="true">▾</span></summary><div class="tl" id="tl"></div></details>
-  <details id="nsD"><summary><h2>Buscar nas notas</h2><span class="mut" id="nsSum"></span><span class="chev" aria-hidden="true">▾</span></summary><input id="nsIn" type="search" placeholder="Ex.: aniversário, viagem, academia" aria-label="Buscar nas notas" style="margin-top:14px"><div class="tl" id="nsOut"></div></details>
   <details id="monD" open><summary><h2>Resumo do mês</h2><span class="mut" id="monSum"></span><span class="chev" aria-hidden="true">▾</span></summary>
    <div class="wnav" style="margin-top:14px"><button type="button" data-act="hmo" data-d="-1" aria-label="Mês anterior">‹</button><b id="monLab"></b><button type="button" data-act="hmo" data-d="1" id="monNext" aria-label="Próximo mês">›</button></div>
    <div class="mons" id="mon"></div>
@@ -433,7 +431,7 @@ footer{padding:20px 0 40px;font-size:14px}
 </section>
 <section id="cfgPage">
  <div class="cfgTop"><div class="wrap"><button type="button" data-act="home" class="back">‹ Voltar</button><h2>Configurações <span class="mut" style="font-size:.6em" id="cfgProj"></span></h2></div></div>
- <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-pj">Projeto</a><a href="#cfg-ft">Recursos</a><a href="#cfg-pz">Pausas</a><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sec">Seções</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
+ <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-pj">Projeto</a><a href="#cfg-ft">Seções</a><a href="#cfg-pz">Pausas</a><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
  <div class="wrap set">
    <div class="card" id="cfg-pj">
     <h3>Projeto: <span id="cfgProj2"></span></h3><p class="note">As configurações marcadas "neste projeto" valem só para ele. Troque de projeto pelas abas no topo da página.</p>
@@ -448,7 +446,7 @@ footer{padding:20px 0 40px;font-size:14px}
     <div id="pjAsk" hidden style="margin-top:10px;padding:10px;border:2px dashed var(--coral);border-radius:12px">Excluir o projeto e tirar dele todas as abas e dados da tela? Não dá para desfazer pela página. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="pjYes">Excluir</button><button type="button" id="pjNo">Cancelar</button></div></div>
    </div>
    <div class="card" id="cfg-ft">
-    <h3>Recursos deste projeto</h3><p class="note">Vale para os dois, neste projeto. Desligue o que não fizer sentido.</p>
+    <h3>Seções e recursos deste projeto</h3><p class="note">Vale para os dois, neste projeto. Ligue e desligue cada parte da página. Os checks do dia ficam sempre.</p>
     <label for="whoSel" class="lbl" style="margin-top:4px">Quem participa</label>
     <p class="note" style="margin:0 0 6px">Projetos individuais só aparecem para o dono, no aparelho em que ele escolheu "Eu sou".</p>
     <select id="whoSel" data-ch="who"><option value="both">Os dois</option><option value="0">Só o jogador 1</option><option value="1">Só o jogador 2</option></select>
@@ -509,13 +507,6 @@ footer{padding:20px 0 40px;font-size:14px}
      <label>Sequência de 30 dias<input id="bS2" type="number" min="0" max="200" data-ch="sb" data-i="2"></label>
     </div>
     <ul class="rules" id="rulesList"></ul>
-   </div>
-   <div class="card" id="cfg-sec">
-    <h3>Seções da página</h3><p class="note">Só neste aparelho. Esconda o que você não usa.</p>
-    <label class="tgl"><input type="checkbox" data-pref="show" data-k="notes"> Notas do dia</label>
-    <label class="tgl"><input type="checkbox" data-pref="show" data-k="ach"> Estante de conquistas</label>
-    <label class="tgl"><input type="checkbox" data-pref="show" data-k="mural"> Mural de provocações</label>
-    <label class="tgl"><input type="checkbox" data-pref="show" data-k="shop"> Lojinha de favores</label>
    </div>
    <div class="card" id="cfg-sync">
     <h3>Sincronização</h3>
@@ -601,11 +592,11 @@ const DEF={names:['Filipe','Amanda'],habits:['Fiz exercício','Comi dentro do co
 const PRESETS=['Vi que hoje não teve exercício 👀','O sofá mandou lembranças','Tô na frente, hein','Já escolhi as músicas da sua punição','Bora, preguiça!','Orgulho de você hoje'];
 const SB=()=>{const v=Array.isArray(cfg.sb)?cfg.sb:[3,5,15];return [[7,+v[0]||0],[14,+v[1]||0],[30,+v[2]||0]]};
 const num=(v,d)=>{const n=+v;return v!==undefined&&v!==null&&v!==''&&Number.isFinite(n)?n:d};
-const FEAT0={pun:true,coins:true,shop:true,mural:true,ach:true,streak:true};
+const FEAT0={grid:true,notes:true,score:true,pun:true,coins:true,shop:true,mural:true,ach:true,streak:true,timeline:true,month:true};
 const F=k=>{const f=cfg?.feat;return f&&k in f?!!f[k]:FEAT0[k]};
 const coinCheck=()=>num(cfg.coinCheck,1),coinWeek=()=>num(cfg.coinWeek,5),jokerMax=()=>num(cfg.jokers,1);
 let cfg=structuredClone(DEF);
-const S={checks:{},weeks:{},spends:{},taunts:{},reacts:{}};
+const S={checks:{},weeks:{},spends:{},taunts:{}};
 let me=null,loaded=false;
 try{const v=localStorage.getItem('bobitos-me');if(v==='0'||v==='1')me=+v}catch(e){}
 let selP=me??0,wkOff=0;
@@ -956,9 +947,6 @@ function render(){
   const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
   +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`
   +(canE?`<button class="hab ej" data-act="ejoker" ${balance(selP)<EJ?'disabled':''}><span class="box">+★</span>${balance(selP)<EJ?`Coringa de emergência: faltam ${EJ-balance(selP)} bobitos`:`Comprar coringa de emergência · ${EJ} bobitos`}</button>`:''));
- {const rid=(f)=>`${selDay}_${selP}_${f}`,got=Object.values(S.reacts).filter(r=>r.date===selDay&&r.to===selP),RX=['👏','🔥','💪','❤️','😂'];
-  const mine=me!==null?S.reacts[rid(me)]:null,can=me!==null&&me!==selP&&inP(me)&&selDay<=tds&&inP(selP);
-  $('#reacts').innerHTML=(got.length?`<div class="rgot">${got.map(r=>`<span title="${esc(fmtT(r.at||0))}"><b>${esc(nm(r.from))}</b> ${esc(r.e)}</span>`).join('')}</div>`:'')+(can?`<div class="rrow"><span class="mut">Reagir:</span>${RX.map(e=>`<button type="button" data-act="react" data-v="${e}" aria-pressed="${mine?.e===e}">${e}</button>`).join('')}</div>`:'');}
  const nt=$('#note');
  if(nt!==document.activeElement){nt.value=c?.note||'';nt.dataset.p=selP;nt.dataset.d=selDay}
  nt.readOnly=ro;nt.placeholder=ro?'Sem nota':'Ex.: treinei 20 min de caminhada, jantar de aniversário';
@@ -979,9 +967,9 @@ function render(){
  }
  $('#grid').innerHTML=g;
  notes.sort((a,b)=>a.d-b.d||a.p-b.p);
- $('#noteWrap').hidden=!PREF.show.notes;$('#notes').hidden=!PREF.show.notes;
- $('#secHist').hidden=false;
- {const sa=PREF.show.ach&&F('ach'),sm=PREF.show.mural&&F('mural'),sh=PREF.show.shop&&F('shop')&&F('coins');$('#secAch').hidden=!sa;$('#colMural').hidden=!sm;$('#colShop').hidden=!sh;$('#secSocial').hidden=!sm&&!sh;$('#secCourt').hidden=!F('pun');$('#cfg-rol').hidden=!F('pun');$('#cfg-bob').hidden=!F('coins');}
+ $('#noteWrap').hidden=!F('notes');$('#notes').hidden=!F('notes');$('#cardWeek').hidden=!F('grid');$('#secScore').hidden=!F('score');$('#tlD').hidden=!F('timeline');$('#monD').hidden=!F('month');
+ $('#secHist').hidden=!F('timeline')&&!F('month');
+ {const sa=F('ach'),sm=F('mural'),sh=F('shop')&&F('coins');$('#secAch').hidden=!sa;$('#colMural').hidden=!sm;$('#colShop').hidden=!sh;$('#secSocial').hidden=!sm&&!sh;$('#secCourt').hidden=!F('pun');$('#cfg-rol').hidden=!F('pun');$('#cfg-bob').hidden=!F('coins');}
  $('#notes').innerHTML=notes.map(n=>`<div data-ctx="cell" data-p="${n.p}" data-d="${ds(n.d)}"><b>${DN[n.d.getDay()]} ${fmt(n.d)} · ${esc(nm(n.p))}:</b> ${esc(n.t)}</div>`).join('');
 
  /* tribunal */
@@ -1034,16 +1022,16 @@ function render(){
  /* configurações */
  renderCfg();
  for(const p of [0,1]){const el=$('#n'+p);if(el!==document.activeElement)el.value=nm(p)}
- {const O=HO();setHTML($('#habEdit'),O.map((i,pos)=>{const h=cfg.habits[i],hd=hDays(i);return `<div class="hbox" data-hi="${i}"><div class="hrow"><span class="hd" title="Arraste para reordenar" aria-hidden="true">⋮⋮</span><input id="he${i}" value="${esc(h)}" data-ch="habit" data-i="${i}" aria-label="Hábito ${pos+1}" maxlength="60"><button type="button" data-act="hup" data-i="${i}" aria-label="Subir" ${pos===0?'disabled':''}>↑</button><button type="button" data-act="hdn" data-i="${i}" aria-label="Descer" ${pos===O.length-1?'disabled':''}>↓</button><button type="button" data-act="habdel" data-i="${i}" aria-label="Remover hábito" ${cfg.habits.length<2?'disabled':''}>×</button></div>
+ {const O=HO();setHTML($('#habEdit'),O.map((i,pos)=>{const h=cfg.habits[i],hd=hDays(i);return `<div class="hbox" data-hi="${i}"><div class="hrow"><span class="hd" title="Arraste para reordenar" aria-hidden="true">⋮⋮</span><input id="he${i}" value="${esc(h)}" data-ch="habit" data-i="${i}" aria-label="Hábito ${pos+1}" maxlength="60"><button type="button" data-act="habdel" data-i="${i}" aria-label="Remover hábito" ${cfg.habits.length<2?'disabled':''}>×</button></div>
   <div class="hq"><select data-ch="htype" data-i="${i}" aria-label="Tipo do hábito ${i+1}"><option value="b">Sim ou não</option><option value="q" ${isQ(i)?'selected':''}>Quantidade</option></select>${isQ(i)?`<input id="hu${i}" data-ch="hunit" data-i="${i}" value="${esc(unit(i))}" placeholder="Unidade: min, km, L" maxlength="12" aria-label="Unidade">`:''}</div>
   <div class="tg">${PL().map(p=>`<label for="t${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="t${p}_${i}" type="number" min="0" ${isQ(i)?'':'max="7"'} step="any" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}" ${!isQ(i)&&hd?'disabled':''}> ${isQ(i)?esc(unit(i)||'no total'):'x'}/semana</span></label>`).join('')}</div>
   <div class="dayc"><span class="mut">Dias:</span>${[0,1,2,3,4,5,6].map(k=>{const d=(WS0()+k)%7;return `<button type="button" data-act="hday" data-i="${i}" data-v="${d}" aria-pressed="${!!hd&&hd.includes(d)}">${DN[d]}</button>`}).join('')}<small class="mut">${hd?(isQ(i)?'Só conta nesses dias':'Meta: '+hd.length+'x, nos dias marcados'):'Qualquer dia'}</small></div></div>`}).join(''))}
- renderMonth();renderTL();renderNS();
+ renderMonth();renderTL();
  setHTML($('#punEdit'),puns().map((t,i)=>`<div class="hrow" data-ctx="punitem" data-i="${i}"><input id="pe${i}" value="${esc(t)}" data-ch="punname" data-i="${i}" aria-label="Punição ${i+1}" maxlength="140"><button type="button" data-act="pundel" data-i="${i}" aria-label="Remover punição" ${puns().length<3?'disabled':''}>×</button></div>`).join(''));
  checkNew();
 }
 
-const FEATS=[['pun','Tribunal e punições','Quem não bate as metas recebe uma punição (roleta ou escolhida).'],['coins','Bobitos','Checks, semanas e sequências rendem moedas.'],['shop','Lojinha de favores','Gastar bobitos com favores. Precisa dos bobitos ligados.'],['mural','Mural de provocações','Recados e zoeiras entre vocês.'],['ach','Conquistas','Medalhas desbloqueáveis.'],['streak','Sequências','Contador de dias seguidos no placar.']];
+const FEATS=[['grid','Grade da semana','A tabela com os dias da semana dos dois.'],['notes','Notas do dia','Campo de nota em cada dia e lista de notas da semana.'],['score','Placar da semana','Os cartões com o progresso de cada um.'],['pun','Tribunal e punições','Quem não bate as metas recebe uma punição (roleta ou escolhida).'],['coins','Bobitos','Checks, semanas e sequências rendem moedas.'],['shop','Lojinha de favores','Gastar bobitos com favores. Precisa dos bobitos ligados.'],['mural','Mural de provocações','Recados e zoeiras entre vocês.'],['ach','Conquistas','Medalhas desbloqueáveis.'],['streak','Sequências','Contador de dias seguidos no placar.'],['timeline','Linha do tempo','Histórico do que aconteceu no projeto.'],['month','Resumo do mês','Números do mês de cada um.']];
 const ftHTML=(get,attr)=>FEATS.map(([k,n,d])=>`<label class="tgl ft"><input type="checkbox" ${attr}="${k}" ${get(k)?'checked':''} ${k==='shop'&&!get('coins')?'disabled':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('');
 let archAsk=null;
 function renderCfg(){
@@ -1142,8 +1130,6 @@ document.addEventListener('click',e=>{
  else if(a==='tqd'||a==='tqu'){const pj=b.dataset.pj;ctxRun(pj,()=>{const st=qStep(me,i);editCheck(me,ds(new Date()),n=>{n.h[i]=Math.max(0,(+n.h[i]||0)+(a==='tqu'?st:-st))})});render()}
  else if(a==='qd'||a==='qu'){const st=qStep(selP,i);editCheck(selP,selDay,n=>{n.h[i]=Math.max(0,(+n.h[i]||0)+(a==='qu'?st:-st))})}
  else if(a==='ejoker')buyJoker();
- else if(a==='react')react(b.dataset.v);
- else if(a==='hup'||a==='hdn'){const O=HO(),x=O.indexOf(i),y=x+(a==='hup'?-1:1);if(y<0||y>=O.length)return;[O[x],O[y]]=[O[y],O[x]];cfgSave({hord:O})}
  else if(a==='hday'){const D=cfg.habits.map((_,j)=>hDays(j)?[...hDays(j)]:null);const v=+b.dataset.v;let d=D[i]||[];d=d.includes(v)?d.filter(x=>x!==v):[...d,v].sort();D[i]=d.length&&d.length<7?d:null;cfgSave({hdays:D})}
  else if(a==='pzdel'){cfgSave({pauses:PAUSES().filter((_,j)=>j!==i)})}
  else if(a==='pclear'){cfgSave({start:null,end:null});toast('Prazo removido.')}
@@ -1337,7 +1323,7 @@ function applyPrefs(){
  document.body.style.zoom={normal:'',big:'1.1',huge:'1.22'}[PREF.size]||'';
  document.querySelectorAll('[data-pref]').forEach(el=>{
   const k=el.dataset.pref;
-  if(el.type==='checkbox')el.checked=k==='show'?!!PREF.show[el.dataset.k]:!!PREF[k];
+  if(el.type==='checkbox')el.checked=!!PREF[k];
   else el.setAttribute('aria-pressed',String(PREF[k]===el.dataset.v));
  });
  $('#swatches').innerHTML=Object.entries(ACC).map(([k,v])=>`<button type="button" data-pref="accent" data-v="${k}" aria-pressed="${PREF.accent===k}" aria-label="${v[0]}" title="${v[0]}" style="background:${v[2]}"></button>`).join('');
@@ -1434,12 +1420,6 @@ function showUndo(u,label){UNDO=u;$('#undoTxt').textContent=label;$('#undo').hid
 function hideUndo(){$('#undo').hidden=true;document.body.classList.remove('hasundo');UNDO=null}
 $('#undoBtn').addEventListener('click',()=>{const u=UNDO;if(!u)return;hideUndo();ctxRun(u.pj,()=>{NOUNDO=true;try{if(u.prev)put('checks',u.id,u.prev);else del('checks',u.id)}finally{NOUNDO=false}});render();toast('Desfeito.')});
 
-/* reações */
-function react(e){
- if(me===null||me===selP)return;
- const id=`${selDay}_${selP}_${me}`,cur=S.reacts[id];
- if(cur&&cur.e===e)del('reacts',id);else put('reacts',id,{id,date:selDay,to:selP,from:me,e,at:Date.now()});
-}
 
 /* duplicar projeto */
 function dupProj(src){
@@ -1468,24 +1448,12 @@ function renderTL(){
  for(const c of Object.values(S.checks)){if(!c.u||!c.date)continue;const r=dayPts(c.p,c.date);E.push([c.u,`${nm(c.p)} ${c.joker?'usou o dia coringa':`marcou ${r.pts} de ${r.L}`} em ${DN[pd(c.date).getDay()]} ${fmt(pd(c.date))}${c.note?.trim()?` · nota: “${c.note.trim().slice(0,60)}”`:''}`])}
  for(const x of Object.values(S.spends))E.push([x.u||0,x.kind==='joker'?`${nm(x.p)} comprou um coringa de emergência`:`${nm(x.p)} comprou "${x.name}"${x.done?' (cumprido)':''}`]);
  for(const x of Object.values(S.taunts))E.push([x.at||x.u||0,`${nm(x.from)} provocou ${nm(x.to)}: ${x.text}`]);
- for(const x of Object.values(S.reacts))E.push([x.at||x.u||0,`${nm(x.from)} reagiu ${x.e} ao dia de ${nm(x.to)} (${fmt(pd(x.date))})`]);
  for(const w of Object.values(S.weeks))for(const p of [0,1]){const P=w.pun?.[p];if(P?.spin)E.push([P.spunAt||w.u||0,`${nm(p)} ${P.how==='chosen'?'recebeu a punição':'tirou na roleta'}: ${P.spin}${P.done?' (cumprida)':''}`])}
  E.sort((a,b)=>b[0]-a[0]);const L=E.filter(e=>e[0]).slice(0,60);
  $('#tlSum').textContent=L.length?`última: ${fmtT(L[0][0])}`:'nada ainda';
  box.innerHTML=L.length?L.map(([t,x])=>`<div><small>${esc(fmtT(t))}</small>${esc(x)}</div>`).join(''):'<p class="mut">Nada aconteceu ainda neste projeto.</p>';
 }
 
-/* busca nas notas */
-const norm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function renderNS(){
- const box=$('#nsOut');if(!box)return;const q=norm($('#nsIn').value.trim());
- const all=Object.values(S.checks).filter(c=>c.note?.trim()&&c.date).sort((a,b)=>b.date.localeCompare(a.date)||a.p-b.p);
- $('#nsSum').textContent=`${all.length} ${all.length===1?'nota':'notas'}`;
- const hit=q?all.filter(c=>norm(c.note).includes(q)):all.slice(0,20);
- const hl=t=>{if(!q)return esc(t);const n=norm(t);let out='',i=0,k;while((k=n.indexOf(q,i))>=0){out+=esc(t.slice(i,k))+'<mark>'+esc(t.slice(k,k+q.length))+'</mark>';i=k+q.length}return out+esc(t.slice(i))};
- box.innerHTML=hit.length?hit.map(c=>`<div data-ctx="cell" data-p="${c.p}" data-d="${c.date}"><small>${DN[pd(c.date).getDay()]} ${fmt(pd(c.date))}/${pd(c.date).getFullYear()} · ${esc(nm(c.p))}</small>${hl(c.note.trim())}</div>`).join(''):`<p class="mut">${q?'Nenhuma nota encontrada.':'Nenhuma nota ainda.'}</p>`;
-}
-$('#nsIn').addEventListener('input',renderNS);
 
 /* planilha */
 function csvText(){
@@ -1532,7 +1500,7 @@ addEventListener('pointerup',()=>{if(!hdrag)return;const b=hdrag.box;hdrag=null;
 const TPL={saude:['Saúde',[['Fiz exercício',4],['Comi dentro do combinado',6]]],estudos:['Estudos',[['Estudei',300,'min'],['Revisei os flashcards',5]]],financas:['Finanças',[['Não fiz compra por impulso',6],['Anotei os gastos do dia',5]]],casa:['Casa',[['Arrumei algo da casa',4],['Cozinhei em casa',4]]],bem:['Bem-estar',[['Dormi 7 horas',5],['Bebi água',14,'L'],['Desliguei as telas antes de dormir',4]]],branco:['Em branco',[['',5]]]};
 const MODES={full:['Jogo completo','Bobitos, tribunal com punições, lojinha de favores, mural e conquistas.',{pun:true,coins:true,shop:true,mural:true,ach:true,streak:true}],coins:['Só bobitos','Ganha bobitos e troca por favores, sem punições.',{pun:false,coins:true,shop:true,mural:true,ach:true,streak:true}],reg:['Só registro','Marcar os hábitos e acompanhar as metas, sem moeda, punições nem loja.',{pun:false,coins:false,shop:false,mural:false,ach:true,streak:true}]};
 let NP=null;
-function openNew(){NP={tpl:'branco',habs:[{n:'',t:[5,5],q:false,u:''}],mode:'full',feat:{...MODES.full[2]},who:'both',color:PCOL[projects().length%PCOL.length],icon:PICO[projects().length%PICO.length]};$('#npName').value='';$('#npWs').value=String(WS0());$('#npJk').value=String(jokerMax());$('#npErr').hidden=true;$('#npDur').value='';go('novo');renderNP();setTimeout(()=>$('#npName').focus(),60)}
+function openNew(){NP={tpl:'branco',habs:[{n:'',t:[5,5],q:false,u:''}],mode:'full',feat:{...FEAT0,...MODES.full[2]},who:'both',color:PCOL[projects().length%PCOL.length],icon:PICO[projects().length%PICO.length]};$('#npName').value='';$('#npWs').value=String(WS0());$('#npJk').value=String(jokerMax());$('#npErr').hidden=true;$('#npDur').value='';go('novo');renderNP();setTimeout(()=>$('#npName').focus(),60)}
 function renderNP(){
  if(!NP)return;
  $('#npTpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button type="button" data-np="tpl" data-k="${k}" aria-pressed="${NP.tpl===k}">${v[0]}</button>`).join('');
@@ -1546,7 +1514,7 @@ function renderNP(){
 }
 document.addEventListener('input',e=>{const t=e.target;if(!NP||!t.dataset?.nph)return;const h=NP.habs[+t.dataset.i];if(!h)return;const k=t.dataset.nph;if(k==='n')h.n=t.value;else if(k==='u')h.u=t.value;else if(k==='t')h.t[+t.dataset.p]=h.q?Math.max(0,+t.value||0):Math.min(7,Math.max(0,Math.round(+t.value)||0))});
 document.addEventListener('change',e=>{const t=e.target;if(!NP||t.dataset?.nph!=='q')return;const h=NP.habs[+t.dataset.i];if(!h)return;h.q=t.value==='q';if(!h.q)h.t=h.t.map(v=>Math.min(7,Math.round(v)||5));renderNP()});
-document.addEventListener('change',e=>{const t=e.target;if(!NP||!t.dataset?.npf)return;NP.feat[t.dataset.npf]=t.checked;if(t.dataset.npf==='coins'&&!t.checked)NP.feat.shop=false;NP.mode=Object.keys(MODES).find(k=>FEATS.every(([f])=>MODES[k][2][f]===!!NP.feat[f]))||'custom';renderNP()});
+document.addEventListener('change',e=>{const t=e.target;if(!NP||!t.dataset?.npf)return;NP.feat[t.dataset.npf]=t.checked;if(t.dataset.npf==='coins'&&!t.checked)NP.feat.shop=false;NP.mode=Object.keys(MODES).find(k=>FEATS.every(([f])=>(MODES[k][2][f]??true)===!!NP.feat[f]))||'custom';renderNP()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-np]');if(!b||!NP)return;const a=b.dataset.np;
  if(a==='col'){NP.color=b.dataset.v;renderNP()}
@@ -1555,7 +1523,7 @@ document.addEventListener('click',e=>{
  else if(a==='tpl'){NP.tpl=b.dataset.k;const [n,H]=TPL[NP.tpl];NP.habs=H.map(([x,t,u])=>({n:x,t:[t,t],q:!!u,u:u||''}));if(!$('#npName').value.trim()&&NP.tpl!=='branco')$('#npName').value=n;renderNP()}
  else if(a==='addhab'){if(NP.habs.length<10){NP.habs.push({n:'',t:[5,5],q:false,u:''});renderNP();const L=document.querySelectorAll('[data-nph=n]');L[L.length-1]?.focus()}}
  else if(a==='delhab'){if(NP.habs.length>1){NP.habs.splice(+b.dataset.i,1);renderNP()}}
- else if(a==='mode'){NP.mode=b.dataset.k;NP.feat={...MODES[NP.mode][2]};renderNP()}
+ else if(a==='mode'){NP.mode=b.dataset.k;NP.feat={...FEAT0,...MODES[NP.mode][2]};renderNP()}
  else if(a==='create')createProj();
 });
 function createProj(){
