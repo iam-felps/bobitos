@@ -36,9 +36,13 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--car
 <body>
 
 <style>
-header{background:var(--sage);color:var(--sageInk);border-bottom:3px solid var(--ink);padding:14px 0 16px}
+header{background:var(--sage);color:var(--sageInk);padding:14px 0 6px}
 header h1{font-size:clamp(32px,6vw,48px)}
-#secChecks{padding-top:20px}
+#secChecks{padding-top:18px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px max(18px,calc((100% - 1240px)/2 + 18px)) 0;border-bottom:3px solid var(--ink);background:var(--sage)}
+.tabs button{flex:none;border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-3px;background:var(--soft);color:var(--ink);font-size:16px;padding:8px 18px}
+.tabs button[aria-pressed=true]{background:var(--bg);border-bottom:3px solid var(--bg)}
+.tabs .new{background:none;border-style:dashed;color:var(--sageInk)}
 #secScore{padding-top:6px}
 .brand{display:flex;align-items:center;gap:14px}
 .brand img{width:clamp(56px,10vw,84px);height:auto;flex:none;border-radius:24%;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
@@ -82,6 +86,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
   </div>
  </div>
 </header>
+<nav class="tabs home" id="tabs" aria-label="Projetos"></nav>
 
 <style>
 .wnav{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
@@ -292,9 +297,16 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);borde
 footer{padding:20px 0 40px;font-size:14px}
 </style>
 <section id="cfgPage">
- <div class="cfgTop"><div class="wrap"><button type="button" data-act="home" class="back">‹ Voltar</button><h2>Configurações</h2></div></div>
- <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sec">Seções</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
+ <div class="cfgTop"><div class="wrap"><button type="button" data-act="home" class="back">‹ Voltar</button><h2>Configurações <span class="mut" style="font-size:.6em" id="cfgProj"></span></h2></div></div>
+ <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-pj">Projeto</a><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sec">Seções</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
  <div class="wrap set">
+   <div class="card" id="cfg-pj">
+    <h3>Projeto: <span id="cfgProj2"></span></h3><p class="note">As configurações marcadas "neste projeto" valem só para ele. Troque de projeto pelas abas no topo da página.</p>
+    <label for="pjName" class="lbl">Nome do projeto</label><input id="pjName" data-ch="pjname" maxlength="30">
+    <button type="button" data-act="newproj" style="width:100%;margin-top:10px">+ Novo projeto</button>
+    <button type="button" id="pjDel" style="width:100%;margin-top:8px;color:var(--coral)">Excluir este projeto</button>
+    <div id="pjAsk" hidden style="margin-top:10px;padding:10px;border:2px dashed var(--coral);border-radius:12px">Excluir o projeto e tirar dele todas as abas e dados da tela? Não dá para desfazer pela página. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="pjYes">Excluir</button><button type="button" id="pjNo">Cancelar</button></div></div>
+   </div>
    <div class="card" id="cfg-ap">
     <h3>Aparência</h3><p class="note">Só neste aparelho.</p>
     <span class="lbl">Tema</span>
@@ -308,7 +320,7 @@ footer{padding:20px 0 40px;font-size:14px}
     <label class="tgl"><input type="checkbox" data-pref="streak"> Mostrar sequências no placar</label>
    </div>
    <div class="card" id="cfg-sem">
-    <h3>Semana</h3><p class="note">Vale para os dois.</p>
+    <h3>Semana</h3><p class="note">Vale para os dois, neste projeto.</p>
     <label for="wsSel" class="lbl">A semana começa em</label>
     <select id="wsSel" data-ch="weekStart"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
     <p class="note" id="wsNote"></p>
@@ -316,10 +328,10 @@ footer{padding:20px 0 40px;font-size:14px}
     <select id="jkSel" data-ch="jokers"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
    </div>
    <div class="card" id="cfg-jog">
-    <h3>Jogadores</h3><p class="note">Vale para os dois.</p>
+    <h3>Jogadores</h3><p class="note">Vale para os dois, em todos os projetos.</p>
     <label for="n0" class="lbl">Jogador 1</label><input id="n0" data-ch="name" data-i="0" maxlength="30">
     <label for="n1" class="lbl">Jogador 2</label><input id="n1" data-ch="name" data-i="1" maxlength="30">
-    <h3 style="margin-top:18px">Hábitos e metas da semana</h3>
+    <h3 style="margin-top:18px">Hábitos e metas da semana</h3><p class="note">Neste projeto.</p>
     <p class="note">Quantas vezes por semana cada um precisa cumprir cada hábito. Para escapar da punição, é preciso bater todas as metas.</p>
     <div id="habEdit"></div>
     <button type="button" data-act="habadd">Adicionar hábito</button>
@@ -331,7 +343,7 @@ footer{padding:20px 0 40px;font-size:14px}
     <button type="button" data-act="punadd">Adicionar punição</button>
    </div>
    <div class="card" id="cfg-bob">
-    <h3>Bobitos</h3><p class="note">Vale para os dois.</p>
+    <h3>Bobitos</h3><p class="note">Vale para os dois, neste projeto. Cada projeto tem o próprio saldo.</p>
     <div class="nums">
      <label>Por hábito marcado<input id="bCheck" type="number" min="0" max="20" data-ch="coin" data-k="check"></label>
      <label>Semana com metas batidas<input id="bWeek" type="number" min="0" max="100" data-ch="coin" data-k="week"></label>
@@ -391,6 +403,10 @@ footer{padding:20px 0 40px;font-size:14px}
 #wRot{width:100%;height:100%;transform-origin:50% 50%;transition:transform 4.2s cubic-bezier(.12,.7,.08,1);will-change:transform}
 .ptr{z-index:1;position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--ink)}
 #wRes{font-family:"Baloo 2";font-size:24px;font-weight:800;line-height:1.15;min-height:1.2em}
+#npBox{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px}
+#npBox[hidden]{display:none}
+#npBox .card{width:min(460px,100%)}
+#npBox .lbl{display:block;font-weight:700;margin:12px 0 6px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;box-shadow:4px 4px 0 var(--acc)}
 #toast[hidden]{display:none}
 </style>
@@ -402,6 +418,15 @@ footer{padding:20px 0 40px;font-size:14px}
   <div id="wRes" aria-live="polite"></div>
   <div style="display:flex;gap:8px"><button id="wGo" class="spin">Girar</button><button id="wClose">Fechar</button></div>
  </div>
+</div>
+<div id="npBox" hidden role="dialog" aria-modal="true" aria-labelledby="npT">
+ <form class="card" id="npF">
+  <h3 id="npT" style="font-size:26px">Novo projeto</h3>
+  <p class="note">Cada projeto tem hábitos, metas, bobitos, tribunal, loja e mural próprios. Os jogadores e a sincronização são os mesmos.</p>
+  <label for="npName" class="lbl">Nome do projeto</label><input id="npName" maxlength="30" placeholder="Ex.: Estudos, Finanças, Casa">
+  <label for="npHab" class="lbl">Hábitos (um por linha)</label><textarea id="npHab" rows="3" maxlength="400" placeholder="Ex.: Estudei 1 hora&#10;Revisei os flashcards"></textarea>
+  <div style="display:flex;gap:8px;margin-top:14px"><button>Criar projeto</button><button type="button" id="npNo">Cancelar</button></div>
+ </form>
 </div>
 <div id="toast" role="status" hidden></div>
 
@@ -519,41 +544,67 @@ const MEDAL=(ok,i)=>{const c=['#9dbb94','#c7d9c0','#f28b82','#7f9f7a'][i%4];retu
 /* armazenamento: este aparelho + Gist do GitHub */
 const LKEY='bobitos-raw',TKEY='bobitos-sync',FILE='bobitos.json';
 const COLS=Object.keys(S);
-let RAW={cfg:null,...Object.fromEntries(COLS.map(c=>[c,{}]))};
+let PROJ='saude';try{PROJ=localStorage.getItem('bobitos-proj')||'saude'}catch(e){}
+const pfx=id=>id==='saude'?'':id+'.';
+const K=c=>pfx(PROJ)+c;
+const CK=()=>PROJ==='saude'?'cfg':PROJ+'.cfg';
+const isDocKey=k=>k==='cfg'||k==='meta'||k.endsWith('.cfg');
+let RAW={cfg:null,meta:null};
+const DEFP={habits:['Novo hábito'],targets:[[5],[5]],favors:[]};
+function projects(){const L=RAW.meta?.projects;return Array.isArray(L)&&L.length?L:[{id:'saude',name:'Saúde'}]}
+const projName=(id=PROJ)=>projects().find(p=>p.id===id)?.name||'Projeto';
 let SYNC=null,etag=null,lastRemote=null,dirty=false,syncing=false,again=false,syncT=null,lastOk=0;
 try{SYNC=JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){}
 function rebuild(){
- cfg=RAW.cfg?{...DEF,...RAW.cfg}:structuredClone(DEF);
- for(const c of COLS){const o={};for(const k in RAW[c]){const v=RAW[c][k];if(v&&!v._del)o[k]=v}S[c]=o}
+ if(!projects().some(p=>p.id===PROJ))PROJ=projects()[0].id;
+ const D=PROJ==='saude'?DEF:{...DEF,...DEFP},base=RAW[CK()];
+ cfg=base?{...D,...base}:structuredClone(D);
+ cfg.names=RAW.cfg?.names||DEF.names;
+ for(const c of COLS){const o={},src=RAW[K(c)]||{};for(const k in src){const v=src[k];if(v&&!v._del)o[k]=v}S[c]=o}
 }
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(RAW))}catch(e){}}
 function loadLocal(){
  try{
   const o=JSON.parse(localStorage.getItem(LKEY)||'null');
-  if(o){RAW={cfg:o.cfg||null,...Object.fromEntries(COLS.map(c=>[c,o[c]||{}]))}}
-  else{const old=JSON.parse(localStorage.getItem('bobitos-local')||'null');if(old){RAW.cfg=old.cfg?{...old.cfg,u:1}:null;for(const c of COLS)for(const k in old[c]||{})RAW[c][k]={...old[c][k],u:1}}}
+  if(o&&typeof o==='object'){RAW={cfg:null,meta:null,...o}}
+  else{const old=JSON.parse(localStorage.getItem('bobitos-local')||'null');if(old){RAW.cfg=old.cfg?{...old.cfg,u:1}:null;for(const c of COLS){RAW[c]={};for(const k in old[c]||{})RAW[c][k]={...old[c][k],u:1}}}}
  }catch(e){}
  rebuild();
 }
 let CLDB=null;const clq={};
 function clWrite(path,fn){clq[path]=(clq[path]||Promise.resolve()).then(fn).catch(e=>flash('Não salvou: '+(e?.message||e)))}
-function put(col,id,obj){
- const v={...obj,u:Date.now()};
- if(col==='cfg')RAW.cfg=v;else RAW[col][id]=v;
+function dbPath(key,id){
+ if(key==='cfg')return 'cfg/main';
+ if(key==='meta')return 'cfg/meta';
+ if(key.endsWith('.cfg'))return 'pjcfg/'+key.slice(0,-4);
+ const i=key.indexOf('.');
+ return (i<0?key:`pj_${key.slice(0,i)}_${key.slice(i+1)}`)+'/'+id;
+}
+function putKey(key,id,v){
+ if(isDocKey(key))RAW[key]=v;else(RAW[key]||(RAW[key]={}))[id]=v;
  rebuild();render();
- if(CLDB){const p=col==='cfg'?'cfg/main':col+'/'+id;clWrite(p,()=>CLDB.doc(p).set(v));return}
+ if(CLDB){const p=dbPath(key,id);clWrite(p,()=>CLDB.doc(p).set(v));return}
  saveLocal();dirty=true;schedule(1200);
 }
+function put(col,id,obj){putKey(col==='cfg'?CK():K(col),id,{...obj,u:Date.now()})}
 function del(col,id){
- if(CLDB){delete RAW[col][id];rebuild();render();clWrite(col+'/'+id,()=>CLDB.doc(col+'/'+id).delete());return}
- RAW[col][id]={id,_del:true,u:Date.now()};rebuild();render();saveLocal();dirty=true;schedule(1200);
+ const key=K(col);
+ if(CLDB){if(RAW[key])delete RAW[key][id];rebuild();render();const p=dbPath(key,id);clWrite(p,()=>CLDB.doc(p).delete());return}
+ (RAW[key]||(RAW[key]={}))[id]={id,_del:true,u:Date.now()};rebuild();render();saveLocal();dirty=true;schedule(1200);
 }
 function merge(a,b){
  const pick=(x,y)=>!x?y:!y?x:((y.u||0)>(x.u||0)?y:x);
- const m={cfg:pick(a?.cfg,b?.cfg)};
- for(const c of COLS){m[c]={};const ids=new Set([...Object.keys(a?.[c]||{}),...Object.keys(b?.[c]||{})]);for(const k of ids)m[c][k]=pick(a?.[c]?.[k],b?.[c]?.[k])}
+ const m={},keys=new Set([...Object.keys(a||{}),...Object.keys(b||{})]);
+ for(const k of keys){
+  if(isDocKey(k)){m[k]=pick(a?.[k],b?.[k])||null;continue}
+  m[k]={};const ids=new Set([...Object.keys(a?.[k]||{}),...Object.keys(b?.[k]||{})]);
+  for(const i of ids)m[k][i]=pick(a?.[k]?.[i],b?.[k]?.[i]);
+ }
  return m;
 }
+/* projetos */
+function setProj(id){PROJ=id;try{localStorage.setItem('bobitos-proj',id)}catch(e){}wkOff=0;selDay=ds(new Date());rebuild();if(CLDB)subProj(id);render()}
+function saveMeta(list){putKey('meta','',{projects:list,u:Date.now()})}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const H=()=>({Authorization:'Bearer '+SYNC.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 async function fetchRemote(){
@@ -656,7 +707,7 @@ function editCheck(p,d,fn){
 /* conquistas novas */
 function checkNew(){
  if(!loaded||me===null)return;
- const key='bobitos-ach-'+me,now=achs(me).filter(a=>a.ok).map(a=>a.n);
+ const key='bobitos-ach-'+me+(PROJ==='saude'?'':'-'+PROJ),now=achs(me).filter(a=>a.ok).map(a=>a.n);
  let seen=null;try{seen=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
  if(Array.isArray(seen)){const nw=now.filter(n=>!seen.includes(n));if(nw.length)toast('Conquista desbloqueada: '+nw.join(', '))}
  try{localStorage.setItem(key,JSON.stringify(now))}catch(e){}
@@ -664,6 +715,9 @@ function checkNew(){
 
 function render(){
  const now=new Date(),cws=wkStart(now),tds=ds(now),ws=viewWs();
+ $('#tabs').innerHTML=projects().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" data-ctx="proj" aria-pressed="${p.id===PROJ}">${esc(p.name)}</button>`).join('')+'<button type="button" class="new" data-act="newproj">+ Novo projeto</button>';
+ $('#cfgProj').textContent=projName();$('#cfgProj2').textContent=projName();
+ { const el=$('#pjName');if(el&&el!==document.activeElement)el.value=projName();$('#pjDel').disabled=projects().length<2; }
  $('#who').innerHTML='<span style="font-weight:700">Eu sou:</span>'+[0,1].map(p=>`<button data-act="me" data-p="${p}" aria-pressed="${me===p}">${esc(nm(p))}</button>`).join('');
  const sc=[0,1].map(p=>weekScore(p,cws));
  const lastTo=p=>Object.values(S.taunts).filter(t=>t.to===p).sort((a,b)=>(b.at||0)-(a.at||0))[0];
@@ -779,7 +833,10 @@ function renderCfg(){
  const B=SB();
  $('#rulesList').innerHTML=[`Cada hábito marcado rende <b>${coinCheck()} ${coinCheck()===1?'bobito':'bobitos'}</b>.`,`Bater todas as metas da semana rende <b>+${coinWeek()}</b>.`,`Sequências de dias com pelo menos um check: <b>+${B[0][1]}</b> aos 7 dias, <b>+${B[1][1]}</b> aos 14 e <b>+${B[2][1]}</b> aos 30.`,`O dia coringa conta como feito em todos os hábitos e mantém a sequência, mas não rende bobitos.`,`Comprar um favor desconta o preço na hora. Desfazer a compra devolve.`].map(t=>`<li>${t}</li>`).join('');
 }
-const cfgSave=next=>put('cfg','main',{...cfg,...next});
+function cfgSave(next){
+ if('names' in next){const g={...(RAW.cfg||{}),names:next.names,u:Date.now()};if(PROJ!=='saude'){putKey('cfg','',g);next={...next};delete next.names;if(!Object.keys(next).length)return}}
+ const cur={...cfg};delete cur.names;put('cfg','main',PROJ==='saude'?{...cfg,...next}:{...cur,...next});
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const allT=()=>[0,1].map(p=>cfg.habits.map((_,i)=>tgt(p,i)));
 const setTgt=(p,i,v)=>{const T=allT();T[p][i]=Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
@@ -791,6 +848,26 @@ const addHab=()=>{const T=allT();T.forEach(r=>r.push(5));cfgSave({habits:[...cfg
 const delHab=i=>{if(cfg.habits.length<2)return;const T=allT().map(r=>r.filter((_,j)=>j!==i));cfgSave({habits:cfg.habits.filter((_,j)=>j!==i),targets:T})};
 const sendTaunt=t=>{t=String(t).trim().slice(0,140);if(!t||me===null)return;const id=uid();put('taunts',id,{id,from:me,to:1-me,text:t,at:Date.now()})};
 const savePun=(w,p,fn)=>{const doc=S.weeks[w]||{id:w,pun:{}},P={...(doc.pun?.[p]||{})};fn(P);put('weeks',w,{...doc,id:w,pun:{...(doc.pun||{}),[p]:P}})};
+
+/* projetos: criar e excluir */
+$('#npNo').addEventListener('click',()=>{$('#npBox').hidden=true});
+$('#npBox').addEventListener('click',e=>{if(e.target.id==='npBox')$('#npBox').hidden=true});
+$('#npF').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=$('#npName').value.trim();if(!name){$('#npName').focus();return}
+ const habs=$('#npHab').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
+ const id='p'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
+ const ws0=WS0();
+ saveMeta([...projects(),{id,name}]);
+ setProj(id);
+ const H=habs.length?habs:['Novo hábito'];
+ put('cfg','main',{...DEFP,habits:H,targets:[H.map(()=>5),H.map(()=>5)],weekStart:ws0});
+ $('#npBox').hidden=true;toast(`Projeto "${name}" criado. Ajuste as metas nas configurações.`);
+ if(!habs.length)focusEl('he0');
+});
+$('#pjDel').addEventListener('click',()=>{$('#pjAsk').hidden=false});
+$('#pjNo').addEventListener('click',()=>{$('#pjAsk').hidden=true});
+$('#pjYes').addEventListener('click',()=>{$('#pjAsk').hidden=true;const L=projects().filter(p=>p.id!==PROJ);if(!L.length)return;const n=projName();saveMeta(L);setProj(L[0].id);go('');toast(`Projeto "${n}" excluído.`)});
 
 /* roleta */
 const WCOL=['#9dbb94','#e2ebdd','#f28b82','#7f9f7a','#c7d9c0','#f6b8b3','#b5cbad','#f4f1e8'];
@@ -830,6 +907,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#ctx'))return;
  const a=b.dataset.act,i=+b.dataset.i;
  if(a==='me')setMe(+b.dataset.p);
+ else if(a==='proj'){setProj(b.dataset.id)}
+ else if(a==='newproj'){$('#npBox').hidden=false;$('#npName').value='';$('#npHab').value='';setTimeout(()=>$('#npName').focus(),30)}
  else if(a==='selp'){selP=+b.dataset.p;render()}
  else if(a==='day'){selDay=b.dataset.d;render()}
  else if(a==='cell')pick(+b.dataset.p,b.dataset.d);
@@ -852,6 +931,7 @@ document.addEventListener('change',e=>{
  if(t.id==='note'){const p=+t.dataset.p,d=t.dataset.d;if(d)editCheck(p,d,n=>{n.note=t.value.trim()});return}
  if(!k)return;
  const i=+t.dataset.i;
+ if(k==='pjname'){const L=projects().map(p=>p.id===PROJ?{...p,name:t.value.trim()||p.name}:p);saveMeta(L);return}
  if(k==='weekStart'){const v=+t.value;cfgSave({weekStart:v});wkOff=0;selDay=ds(new Date());toast(`A semana agora começa ${v===0||v===6?'no':'na'} ${DNL[v]}.`);return}
  if(k==='jokers'){cfgSave({jokers:+t.value});return}
  if(k==='coin'){const v=Math.max(0,Math.round(+t.value)||0);cfgSave(t.dataset.k==='check'?{coinCheck:v}:{coinWeek:v});return}
@@ -933,6 +1013,10 @@ function menuFor(t){
   L.push({t:`Semana de ${fmt(d0)} a ${fmt(addD(d0,6))}`});
   [0,1].filter(p=>!weekScore(p,d0).met).forEach(p=>L.push({l:`Reabrir punição de ${nm(p)}`,f:()=>savePun(w,p,x=>{x.done=false})}));
   if(L.length===1)L.push({l:'Os dois cumpriram: nada para reabrir',dis:true});
+ }else if(k==='proj'){
+  const id=t.dataset.id,n=projName(id);
+  L.push({t:n},{l:'Abrir',dis:id===PROJ,f:()=>setProj(id)},{l:'Renomear',f:()=>{setProj(id);focusEl('pjName')}},{l:'+ Novo projeto',f:()=>{$('#npBox').hidden=false;setTimeout(()=>$('#npName').focus(),30)}});
+  if(projects().length>1)L.push({hr:1},{l:'Excluir projeto',d:1,f:()=>{setProj(id);go('config');setTimeout(()=>{$('#pjAsk').hidden=false;document.getElementById('cfg-pj').scrollIntoView()},80)}});
  }else if(k==='punitem'){
   const i=+t.dataset.i;
   L.push({t:'Punição da roleta'},{l:'Editar',f:()=>focusEl('pe'+i)},{l:'Duplicar',f:()=>{const L2=[...puns()];L2.splice(i+1,0,L2[i]);cfgSave({puns:L2})}});
@@ -966,6 +1050,7 @@ ctx.addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b||b.
 document.addEventListener('pointerdown',e=>{if(!ctx.hidden&&!ctx.contains(e.target))closeCtx()});
 document.addEventListener('keydown',e=>{
  if(!$('#wheelBox').hidden&&e.key==='Escape'){closeWheel();return}
+ if(!$('#npBox').hidden&&e.key==='Escape'){$('#npBox').hidden=true;return}
  if(ctx.hidden){
   if((e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))&&document.activeElement?.closest('[data-ctx]')){const t=document.activeElement.closest('[data-ctx]'),r=t.getBoundingClientRect();if(openCtx(t,r.left+12,r.bottom))e.preventDefault()}
   return;
@@ -1019,6 +1104,14 @@ const backup=()=>JSON.stringify({app:'bobitos',v:1,at:new Date().toISOString(),d
 $('#expBtn').addEventListener('click',()=>{try{const u=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=`bobitos-backup-${ds(new Date())}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Backup baixado.')}catch(e){toast('Não deu para baixar aqui. Use "Copiar backup".')}});
 $('#cpyBtn').addEventListener('click',async()=>{const t=backup(),o=$('#expOut');try{await navigator.clipboard.writeText(t);toast('Backup copiado.')}catch(e){o.hidden=false;o.value=t;o.select();toast('Selecionei o backup para você copiar.')}});
 
+/* assinaturas do Claude por projeto */
+let clErr=()=>{},clMark=()=>{};const subd=new Set();
+function subProj(id){
+ if(!CLDB||subd.has(id))return;subd.add(id);
+ if(id!=='saude')CLDB.doc('pjcfg/'+id).onSnapshot(x=>{RAW[id+'.cfg']=x.exists?x.data():null;rebuild();render()},clErr);
+ for(const c of COLS){const key=pfx(id)+c,path=id==='saude'?c:`pj_${id}_${c}`;
+  CLDB.collection(path).onSnapshot(x=>{const o={};for(const y of x.docs){const v=y.data();o[v.id??y.id]={...v,id:v.id??y.id}}RAW[key]=o;rebuild();if(id==='saude')clMark();render()},clErr)}
+}
 /* início: Claude ou GitHub/este aparelho */
 const CL=!!window.claude?.use;
 if(CL){
@@ -1028,10 +1121,11 @@ if(CL){
  window.claude.use('db').then(d=>{
   if(!d){clearTimeout(t0);CLDB=null;loadLocal();loaded=true;flash('Salvamento do Claude indisponível aqui. Os dados ficam só neste aparelho.');render();return}
   CLDB=d;clearTimeout(t0);
-  const need=1+COLS.length;let ready=0;const mark=()=>{if(++ready===need){loaded=true;flash('Sincronizado pelo Claude.')}};
-  const err=e=>flash('Erro ao sincronizar: '+(e?.message||e));
-  d.doc('cfg/main').onSnapshot(x=>{RAW.cfg=x.exists?x.data():null;rebuild();mark();render()},err);
-  for(const col of COLS)d.collection(col).onSnapshot(x=>{const o={};for(const y of x.docs){const v=y.data();o[v.id??y.id]={...v,id:v.id??y.id}}RAW[col]=o;rebuild();mark();render()},err);
+  const need=2+COLS.length;let ready=0;const mark=()=>{if(++ready===need){loaded=true;flash('Sincronizado pelo Claude.')}};
+  clErr=e=>flash('Erro ao sincronizar: '+(e?.message||e));clMark=mark;
+  d.doc('cfg/main').onSnapshot(x=>{RAW.cfg=x.exists?x.data():null;rebuild();mark();render()},clErr);
+  d.doc('cfg/meta').onSnapshot(x=>{RAW.meta=x.exists?x.data():null;for(const p of projects())subProj(p.id);rebuild();mark();render()},clErr);
+  subProj('saude');if(PROJ!=='saude')subProj(PROJ);
  }).catch(()=>{clearTimeout(t0);CLDB=null;loadLocal();loaded=true;render()});
 }else{
  loadLocal();renderSync();render();sync();
