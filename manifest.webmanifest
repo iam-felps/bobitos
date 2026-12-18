@@ -29,5 +29,44 @@
       "purpose": "maskable"
     }
   ],
-  "id": "./"
+  "id": "./",
+  "shortcuts": [
+    {
+      "name": "Hoje",
+      "short_name": "Hoje",
+      "description": "Checks de hoje em todos os projetos",
+      "url": "./?abrir=hoje",
+      "icons": [
+        {
+          "src": "icon-192.png?v=3",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Saúde",
+      "short_name": "Saúde",
+      "url": "./?abrir=saude",
+      "icons": [
+        {
+          "src": "icon-192.png?v=3",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Configurações",
+      "short_name": "Configurações",
+      "url": "./#config",
+      "icons": [
+        {
+          "src": "icon-192.png?v=3",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }
