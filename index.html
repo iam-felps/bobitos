@@ -1634,7 +1634,7 @@ addEventListener('pointermove',e=>{if(!hdrag)return;const t=document.elementFrom
 addEventListener('pointerup',()=>{if(!hdrag)return;const b=hdrag.box;hdrag=null;b.classList.remove('dragging');const O=[...document.querySelectorAll('#habEdit .hbox')].map(x=>+x.dataset.hi);if(JSON.stringify(O)!==JSON.stringify(HO()))cfgSave({hord:O})});
 
 /* sapinho */
-const FLV=[['Largado','Ele está sujo, cheio de mosquitos e triste. Marque um check hoje para começar a cuidar dele.'],['Desanimado','Está meio abatido. Uns checks seguidos já devolvem o brilho dele.'],['Tranquilo','Está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','Feliz e limpinho. A sequência está fazendo bem para ele.'],['Radiante','No auge! Brilhando de tanto cuidado. Não deixe a sequência cair.']];
+const FLV=[['Largado','Ele está sujo, emburrado e com uma mosca na cabeça. Marque um check hoje para começar a cuidar dele.'],['Desanimado','Está cochilando de tédio e babando. Uns checks seguidos acordam ele.'],['Tranquilo','Está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','Feliz, de linguinha de fora e com uma folhinha na cabeça. A sequência está fazendo bem para ele.'],['Radiante','Em festa! De chapeuzinho e braços para cima. Não deixe a sequência cair.']];
 function frogStats(){
  const who=me??selP,t=new Date(),td=ds(t);let pts=0,L=0,best=0,dT=0,lT=0,n=0;
  for(const p of visProj())ctxRun(p.id,()=>{
@@ -1648,40 +1648,64 @@ function frogStats(){
  return{who,lv,sc,ratio,best,dT,lT,n};
 }
 function frogSVG(lv,scene){
- const body=['#8d9660','#8fa766','#6fb45f','#55c25a','#3fd065'][lv],belly=['#c9c79c','#cfd6a7','#d7ecc6','#dff5d3','#e8fbe0'][lv],dark='#1f2a17';
- const ex=[34,66],ey=36;let g='';
- // background
+ const B=['#a7a978','#a9c389','#9cd68b','#86db84','#72e07e'][lv],O=['#5b5c3c','#557a45','#3f8a43','#2f8f3f','#22963d'][lv],BL=['#d8d6b3','#dfe9c8','#e3f5d6','#e2f8db','#e6fbe2'][lv],K='#2b2b2b',CH='#ff9fb4';
+ let g='';
  if(scene){
-  const sky=['#8c8f96','#a9b6c2','#bfe1f2','#a6dcff','#8fd3ff'][lv],water=['#6c7466','#6f8f86','#5fa6b5','#4db3d1','#3fb8e0'][lv];
+  const sky=['#9a9ca3','#b3c0cc','#c3e6f6','#aee0ff','#9ad8ff'][lv],water=['#757c6e','#76958d','#67aebb','#55b9d6','#45bfe4'][lv];
   g+=`<rect x="-30" width="160" height="100" fill="${sky}"/>`;
-  if(lv<=1)g+=`<g fill="#6d7079"><ellipse cx="28" cy="14" rx="16" ry="7"/><ellipse cx="40" cy="11" rx="12" ry="7"/></g>`+(lv===0?`<g stroke="#5b6c86" stroke-width="1.2" stroke-linecap="round"><path d="M22 23l-2 5M30 23l-2 5M38 22l-2 5M46 22l-2 5"/></g>`:'');
-  else g+=`<circle cx="82" cy="16" r="${6+lv}" fill="#ffd54a"/>`+(lv>=3?`<g stroke="#ffd54a" stroke-width="1.6" stroke-linecap="round"><path d="M82 3v3M95 16h-3M72 16h-3M91 7l-2 2M73 7l2 2"/></g>`:'')+`<ellipse cx="25" cy="14" rx="11" ry="5" fill="#fff" opacity=".85"/>`;
-  g+=`<rect x="-30" y="64" width="160" height="36" fill="${water}"/><path d="M-30 64q12-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0v3H-30z" fill="#fff" opacity=".25"/>`;
-  if(lv>=1)g+=`<ellipse cx="14" cy="82" rx="10" ry="3.5" fill="#3f8f45"/>`;
-  if(lv>=2)g+=`<ellipse cx="88" cy="76" rx="9" ry="3" fill="#3f8f45"/>`;
-  if(lv>=3)g+=`<g><circle cx="88" cy="73" r="2.6" fill="#ff9ccf"/><circle cx="14" cy="79" r="2.4" fill="#fff"/><circle cx="14" cy="79" r="1" fill="#ffd54a"/></g>`;
-  if(lv===0)g+=`<g fill="#5b5640" opacity=".55"><ellipse cx="70" cy="86" rx="8" ry="2"/><ellipse cx="22" cy="92" rx="6" ry="1.6"/></g>`;
-  g+=`<ellipse cx="50" cy="88" rx="30" ry="7" fill="#2f7d3a"/><path d="M50 88L74 84" stroke="${water}" stroke-width="2"/>`;
-  g+=`<g transform="translate(16 30) scale(.68)">`;
- }else g+=`<rect width="100" height="100" fill="${['#c9cfb0','#d3e2c0','#cdebc3','#c4f0c4','#bff5cc'][lv]}"/><g transform="translate(0 6)" class="bob">`;
- // frog
- g+=ex.map(x=>`<circle cx="${x}" cy="${ey}" r="13" fill="${body}" stroke="${dark}" stroke-width="2.5"/>`).join('');
- g+=`<ellipse cx="50" cy="62" rx="36" ry="27" fill="${body}" stroke="${dark}" stroke-width="2.5"/><ellipse cx="50" cy="72" rx="22" ry="13" fill="${belly}"/>`;
+  if(lv<=1)g+=`<g fill="#767983"><ellipse cx="22" cy="15" rx="15" ry="7"/><ellipse cx="34" cy="12" rx="11" ry="7"/></g>`+(lv===0?`<g stroke="#5f708a" stroke-width="1.2" stroke-linecap="round"><path d="M16 24l-2 5M24 24l-2 5M32 23l-2 5M40 23l-2 5"/></g>`:'');
+  else g+=`<circle cx="98" cy="16" r="${6+lv}" fill="#ffd54a"/>`+(lv>=3?`<g stroke="#ffd54a" stroke-width="1.6" stroke-linecap="round"><path d="M98 3v3M111 16h-3M88 16h-3M107 7l-2 2M89 7l2 2"/></g>`:'')+`<ellipse cx="10" cy="14" rx="11" ry="5" fill="#fff" opacity=".85"/>`;
+  g+=`<rect x="-30" y="66" width="160" height="34" fill="${water}"/><path d="M-30 66q12-4 25 0t25 0 25 0 25 0 25 0 25 0 25 0v3H-30z" fill="#fff" opacity=".25"/>`;
+  if(lv>=1)g+=`<ellipse cx="0" cy="84" rx="10" ry="3.5" fill="#3f8f45"/>`;
+  if(lv>=2)g+=`<ellipse cx="104" cy="80" rx="9" ry="3" fill="#3f8f45"/>`;
+  if(lv>=3)g+=`<circle cx="104" cy="77" r="2.6" fill="#ff9ccf"/><circle cx="0" cy="81" r="2.4" fill="#fff"/><circle cx="0" cy="81" r="1" fill="#ffd54a"/>`;
+  if(lv===0)g+=`<g fill="#5b5640" opacity=".5"><ellipse cx="86" cy="90" rx="8" ry="2"/><ellipse cx="8" cy="94" rx="6" ry="1.6"/></g>`;
+  g+=`<ellipse cx="50" cy="92" rx="32" ry="7" fill="#2f7d3a"/><path d="M50 92L76 88" stroke="${water}" stroke-width="2"/>`;
+  g+=`<g transform="translate(17 26) scale(.66)">`;
+ }else g+=`<rect width="100" height="100" fill="${['#d4d6bd','#dbe8cc','#d6f0cc','#cdf3cd','#c8f7d4'][lv]}"/><g transform="translate(0 2)" class="bob">`;
+ // squash when sad
+ const sq=lv===0?'translate(0 6) scale(1 .9)':'';
+ g+=`<g transform="${sq}">`;
+ // feet
+ g+=[34,66].map(x=>`<g fill="${B}" stroke="${O}" stroke-width="2"><ellipse cx="${x}" cy="90" rx="9" ry="4.5"/></g><g fill="${O}"><circle cx="${x-5}" cy="91" r="1"/><circle cx="${x}" cy="92" r="1"/><circle cx="${x+5}" cy="91" r="1"/></g>`).join('');
+ // body blob
+ g+=`<path d="M16 70C16 47 31 38 50 38S84 47 84 70C84 85 70 92 50 92S16 85 16 70Z" fill="${B}" stroke="${O}" stroke-width="2.4"/>`;
+ g+=`<ellipse cx="50" cy="75" rx="22" ry="13" fill="${BL}"/>`;
+ // spots
+ g+=`<g fill="${O}" opacity=".18"><circle cx="24" cy="60" r="3"/><circle cx="78" cy="64" r="2.4"/><circle cx="72" cy="52" r="1.6"/></g>`;
+ // arms
+ if(lv===4)g+=`<path d="M20 62q-9-8-6-18" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M20 62q-9-8-6-18" fill="none" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/><path d="M80 62q9-8 6-18" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M80 62q9-8 6-18" fill="none" stroke="${B}" stroke-width="2.6" stroke-linecap="round"/>`;
+ else g+=`<g fill="${B}" stroke="${O}" stroke-width="2"><ellipse cx="34" cy="76" rx="5" ry="3.6"/><ellipse cx="66" cy="76" rx="5" ry="3.6"/></g>`;
+ // eye bumps
+ const ex=[35,65],ey=40;
+ g+=ex.map(x=>`<circle cx="${x}" cy="${ey}" r="13" fill="${B}" stroke="${O}" stroke-width="2.4"/>`).join('');
+ // cover eye-bump lower strokes with body fill
+ g+=`<path d="M24 48Q50 40 76 48L76 54Q50 48 24 54Z" fill="${B}"/>`;
  for(const x of ex){
-  if(lv===0)g+=`<circle cx="${x}" cy="${ey+1}" r="8" fill="#fff" stroke="${dark}" stroke-width="2"/><path d="M${x-8} ${ey+1}a8 8 0 0 1 16 0v1h-16z" fill="${body}" stroke="${dark}" stroke-width="2"/><circle cx="${x}" cy="${ey+4}" r="2.2" fill="${dark}"/><path d="M${x-6} ${ey+11}q6 3 12 0" fill="none" stroke="#6b5b4a" stroke-width="1.6"/>`;
-  else if(lv===1)g+=`<circle cx="${x}" cy="${ey+1}" r="8" fill="#fff" stroke="${dark}" stroke-width="2"/><path d="M${x-8} ${ey}a8 8 0 0 1 16 0z" fill="${body}" stroke="${dark}" stroke-width="2"/><circle cx="${x}" cy="${ey+3}" r="2.6" fill="${dark}"/>`;
-  else g+=`<circle cx="${x}" cy="${ey+1}" r="8" fill="#fff" stroke="${dark}" stroke-width="2"/><circle cx="${x+1}" cy="${ey+1}" r="${lv>=3?3.6:3}" fill="${dark}"/><circle cx="${x+2.4}" cy="${ey-.6}" r="1.3" fill="#fff"/>`+(lv===4?`<circle cx="${x-1.5}" cy="${ey+3}" r=".8" fill="#fff"/>`:'');
+  if(lv===0)g+=`<circle cx="${x}" cy="${ey+1}" r="9.5" fill="#fff"/><circle cx="${x}" cy="${ey+4}" r="4.6" fill="${K}"/><path d="M${x-10} ${ey+1}a10 10 0 0 1 20 0z" fill="${B}" stroke="${O}" stroke-width="2"/><path d="M${x-6} ${ey+12}q6 3 12 0" fill="none" stroke="#7a6a52" stroke-width="1.6" stroke-linecap="round"/>`;
+  else if(lv===1)g+=`<path d="M${x-7} ${ey+2}q7 6 14 0" fill="none" stroke="${K}" stroke-width="2.6" stroke-linecap="round"/>`;
+  else if(lv===3)g+=`<path d="M${x-7} ${ey+4}q7-9 14 0" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`;
+  else g+=`<circle cx="${x}" cy="${ey+1}" r="9.5" fill="#fff"/><circle cx="${x+1}" cy="${ey+2}" r="${lv===4?6.4:5.6}" fill="${K}"/><circle cx="${x+3.4}" cy="${ey-.8}" r="2.2" fill="#fff"/><circle cx="${x-1.2}" cy="${ey+5}" r="1.1" fill="#fff"/>`+(lv===4?`<path d="M${x+3.4} ${ey-4}l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff"/>`:'');
  }
- const mouth=[`<path d="M38 70q12-8 24 0" fill="none" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/>`,`<path d="M40 69h20" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/>`,`<path d="M39 66q11 6 22 0" fill="none" stroke="${dark}" stroke-width="2.6" stroke-linecap="round"/>`,`<path d="M36 64q14 11 28 0" fill="none" stroke="${dark}" stroke-width="2.8" stroke-linecap="round"/>`,`<path d="M35 63q15 15 30 0z" fill="#7a1f2b" stroke="${dark}" stroke-width="2.4" stroke-linejoin="round"/><path d="M44 70q6 5 12 0q-6-3-12 0z" fill="#ff7a8a"/>`][lv];
- g+=mouth;
- if(lv>=3)g+=`<ellipse cx="27" cy="62" rx="5" ry="3" fill="#ff8aa0" opacity=".7"/><ellipse cx="73" cy="62" rx="5" ry="3" fill="#ff8aa0" opacity=".7"/>`;
- if(lv===0)g+=`<g fill="#6b5a3a" opacity=".75"><ellipse cx="30" cy="70" rx="4" ry="2.6"/><ellipse cx="66" cy="76" rx="5" ry="3"/><circle cx="58" cy="54" r="2"/></g><g stroke="#6b6b4a" stroke-width="1.3" fill="none" opacity=".7"><path d="M18 30q-3-4 0-8M84 28q3-4 0-8"/></g>`;
- if(lv===1)g+=`<path d="M82 46q3 5 0 8q-3-3 0-8z" fill="#8fd3ff" stroke="${dark}" stroke-width="1"/>`;
- if(lv===4)g+=`<path d="M38 22l5 6 7-9 7 9 5-6-2 9H40z" fill="#ffd54a" stroke="${dark}" stroke-width="1.8" stroke-linejoin="round"/>`;
- g+='</g>';
- if(lv===0)g+=[[16,22],[86,30]].map(([x,y])=>`<g><circle cx="${x}" cy="${y}" r="2.2" fill="#222"/><ellipse cx="${x-2}" cy="${y-2.6}" rx="2" ry="1.3" fill="#fff" opacity=".8"/><ellipse cx="${x+2}" cy="${y-2.6}" rx="2" ry="1.3" fill="#fff" opacity=".8"/></g>`).join('');
- if(lv===4&&!scene)g+=`<g fill="#ffd54a"><path d="M12 22l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/><path d="M88 60l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/></g>`;
- if(lv===4&&scene)g+=`<g fill="#fff"><path d="M30 34l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/><path d="M70 30l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z"/></g>`;
+ // cheeks
+ if(lv>=2)g+=`<ellipse cx="25" cy="62" rx="5.4" ry="3.4" fill="${CH}" opacity="${lv===2?.55:.85}"/><ellipse cx="75" cy="62" rx="5.4" ry="3.4" fill="${CH}" opacity="${lv===2?.55:.85}"/>`;
+ // mouths
+ g+=[
+  `<path d="M40 66q3-3 6 0t6 0 6 0" fill="none" stroke="${K}" stroke-width="2.2" stroke-linecap="round"/>`,
+  `<ellipse cx="50" cy="65" rx="4" ry="5" fill="#7a2a35" stroke="${K}" stroke-width="1.8"/>`,
+  `<path d="M42 62q4 4 8 0q4 4 8 0" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/>`,
+  `<path d="M41 61q9 7 18 0" fill="none" stroke="${K}" stroke-width="2.4" stroke-linecap="round"/><path d="M50 64q-5 0-5 5q0 4 5 4q5 0 5-4q0-5-5-5z" fill="#ff7f97" stroke="${K}" stroke-width="1.6"/><path d="M50 65v5" stroke="#d65a73" stroke-width="1.2"/>`,
+  `<path d="M38 59q12 18 24 0z" fill="#7a2a35" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/><path d="M44 66q6 5 12 0q-6-3-12 0z" fill="#ff7f97"/>`
+ ][lv];
+ // extras per level
+ if(lv===0)g+=`<g fill="#7a6a4a" opacity=".7"><ellipse cx="30" cy="80" rx="4.2" ry="2.6"/><ellipse cx="68" cy="84" rx="5" ry="2.8"/><circle cx="60" cy="54" r="1.8"/></g><g stroke="#77775a" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".75"><path d="M14 40q-3-4 0-8t0-8M88 42q3-4 0-8t0-8"/></g><g><circle cx="50" cy="32" r="2.4" fill="${K}"/><ellipse cx="47.6" cy="29.2" rx="2.4" ry="1.4" fill="#fff" opacity=".85" transform="rotate(-25 47.6 29.2)"/><ellipse cx="52.4" cy="29.2" rx="2.4" ry="1.4" fill="#fff" opacity=".85" transform="rotate(25 52.4 29.2)"/></g>`;
+ if(lv===1)g+=`<g fill="${K}" font-family="Arial,sans-serif" font-weight="700"><text x="80" y="30" font-size="10">z</text><text x="88" y="21" font-size="7">z</text></g><path d="M56 70q1 5 0 7" stroke="#9fd9ff" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+ if(lv===3)g+=`<g transform="translate(50 26)"><path d="M0 0q-9-9-2-16q9 3 2 16z" fill="#6fc45e" stroke="${O}" stroke-width="1.6"/><path d="M0 0q-3-7-2-14" stroke="${O}" stroke-width="1" fill="none"/></g>`;
+ if(lv===4)g+=`<g transform="translate(50 25)"><path d="M-8 2L0-16 8 2z" fill="#ff8fb0" stroke="${K}" stroke-width="1.6" stroke-linejoin="round"/><path d="M-5-4h10M-3-9h6" stroke="#ffd54a" stroke-width="2"/><circle cy="-17" r="2.6" fill="#ffd54a" stroke="${K}" stroke-width="1.2"/></g>`;
+ g+='</g></g>';
+ if(lv===0&&!scene)g+=`<g><circle cx="86" cy="24" r="2" fill="${K}"/><ellipse cx="84.2" cy="21.8" rx="2" ry="1.2" fill="#fff" opacity=".8"/><ellipse cx="87.8" cy="21.8" rx="2" ry="1.2" fill="#fff" opacity=".8"/><path d="M80 28q3 2 2 5" stroke="${K}" stroke-width=".8" fill="none" stroke-dasharray="1.5 1.5"/></g>`;
+ if(lv===0&&scene)g+=`<g><circle cx="88" cy="30" r="2.2" fill="${K}"/><ellipse cx="86" cy="27.6" rx="2" ry="1.3" fill="#fff" opacity=".8"/><ellipse cx="90" cy="27.6" rx="2" ry="1.3" fill="#fff" opacity=".8"/></g>`;
+ if(lv===4)g+=`<g fill="#ffd54a"><path d="M${scene?10:12} 30l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z"/><path d="M${scene?92:88} 58l1.2 2.8 2.8 1.2-2.8 1.2-1.2 2.8-1.2-2.8-2.8-1.2 2.8-1.2z"/></g>`;
  return `<svg viewBox="${scene?'-30 0 160 100':'0 0 100 100'}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g}</svg>`;
 }
 let FROGKEY='';
