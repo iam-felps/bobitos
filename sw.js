@@ -1,5 +1,5 @@
 // Guarda a página para abrir offline; os dados continuam sincronizando pelo GitHub.
-const CACHE='bobitos-v30';
+const CACHE='bobitos-v31';
 const SHELL=['./','./index.html','./logo.svg?v=3','./icon-192.png?v=3','./icon-512.png?v=3','./manifest.webmanifest?v=3'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

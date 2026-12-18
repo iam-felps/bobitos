@@ -486,7 +486,7 @@ footer{padding:20px 0 40px;font-size:14px}
     <label class="tgl"><input type="checkbox" data-pref="anim"> Animação da roleta</label>
     <label class="tgl"><input type="checkbox" data-pref="forecast"> Mostrar "Se a semana fechasse agora"</label>
     <label class="tgl"><input type="checkbox" data-pref="streak"> Mostrar sequências no placar</label>
-    <label class="tgl"><input type="checkbox" data-pref="frog"> Mostrar o sapinho</label>
+    <label class="tgl"><input type="checkbox" data-pref="frog"> Mostrar o Bobito, o sapinho mascote</label>
    </div>
    <div class="card" id="cfg-sem">
     <h3>Semana</h3><p class="note">Vale para os dois, neste projeto.</p>
@@ -1422,7 +1422,7 @@ setInterval(()=>{if(ctx.hidden&&$('#wheelBox').hidden)render()},60000);
 
 /* preferências deste aparelho */
 const ACC={sage:['Sálvia','#7f9f7a','#9dbb94','#a9c2a0','#5f7d5a','#e2ebdd','#2a3828'],oliva:['Oliva','#8a8f3c','#b8bd6a','#c9cb93','#6b6e2e','#eeefd9','#38391f'],mar:['Azul-petróleo','#3f7f86','#7fb7bd','#a3c7ca','#3d6a6f','#dcebec','#203839'],lavanda:['Lavanda','#8a7fb0','#b3a8d6','#c6bfe0','#5e5585','#ebe8f4','#2f2b40'],coral:['Coral','#c8665f','#f0948d','#f0b8b2','#8a4842','#f8e3e0','#40261f'],areia:['Areia','#a68a5b','#cdb48a','#d9c7a5','#6e5a3a','#f2ebde','#3a3024']};
-const PDEF={frog:true,frogState:'bubble',frogPos:null,start:'today',muralOpen:false,theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
+const PDEF={frog:true,frogState:'mini',frogPos:null,start:'today',muralOpen:false,theme:'auto',accent:'sage',size:'normal',anim:true,forecast:true,streak:true,show:{notes:true,ach:true,mural:true,shop:true}};
 let PREF=structuredClone(PDEF);
 try{const o=JSON.parse(localStorage.getItem('bobitos-prefs')||'null');if(o)PREF={...PDEF,...o,show:{...PDEF.show,...(o.show||{})}};else{const t=localStorage.getItem('bobitos-theme');if(t)PREF.theme=t}}catch(e){}
 function applyPrefs(){
@@ -1634,7 +1634,7 @@ addEventListener('pointermove',e=>{if(!hdrag)return;const t=document.elementFrom
 addEventListener('pointerup',()=>{if(!hdrag)return;const b=hdrag.box;hdrag=null;b.classList.remove('dragging');const O=[...document.querySelectorAll('#habEdit .hbox')].map(x=>+x.dataset.hi);if(JSON.stringify(O)!==JSON.stringify(HO()))cfgSave({hord:O})});
 
 /* sapinho */
-const FLV=[['Largado','Ele está sujo, emburrado e com uma mosca na cabeça. Marque um check hoje para começar a cuidar dele.'],['Desanimado','Está cochilando de tédio e babando. Uns checks seguidos acordam ele.'],['Tranquilo','Está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','Feliz, de linguinha de fora e com uma folhinha na cabeça. A sequência está fazendo bem para ele.'],['Radiante','Em festa! De chapeuzinho e braços para cima. Não deixe a sequência cair.']];
+const FLV=[['Largado','O Bobito está sujo, emburrado e com uma mosca na cabeça. Marque um check hoje para começar a cuidar dele.'],['Desanimado','Está cochilando de tédio e babando. Uns checks seguidos acordam ele.'],['Tranquilo','Está bem, mas pode ficar melhor. Continue a sequência!'],['Bem cuidado','Feliz, de linguinha de fora e com uma folhinha na cabeça. A sequência está fazendo bem para ele.'],['Radiante','Em festa! De chapeuzinho e braços para cima. Não deixe a sequência cair.']];
 function frogStats(){
  const who=me??selP,t=new Date(),td=ds(t);let pts=0,L=0,best=0,dT=0,lT=0,n=0;
  for(const p of visProj())ctxRun(p.id,()=>{
@@ -1713,12 +1713,11 @@ function renderFrog(force){
  const el=$('#frog');
  if(!PREF.frog||document.body.classList.contains('np')){el.hidden=true;return}
  el.hidden=false;
- const st=frogStats(),state=PREF.frogState||'bubble',key=JSON.stringify([state,st.lv,st.best,st.dT,st.lT,Math.round(st.ratio*100),me]);
+ const st=frogStats(),state=PREF.frogState==='open'?'open':'mini',key=JSON.stringify([state,st.lv,st.best,st.dT,st.lT,Math.round(st.ratio*100),me]);
  if(key!==FROGKEY||force){
   FROGKEY=key;const [lvN,tip]=FLV[st.lv];
-  if(state==='mini')el.innerHTML=`<button type="button" class="fm" data-frog="bubble" aria-label="Mostrar o sapinho"></button>`;
-  else if(state==='bubble')el.innerHTML=`<button type="button" class="fb" data-frog="open" aria-label="Sapinho: ${lvN}. Toque para abrir.">${frogSVG(st.lv,false)}</button>`;
-  else el.innerHTML=`<div class="fp" role="dialog" aria-label="Sapinho"><div class="fh" data-drag="1"><span>Sapinho${st.who!==null&&st.who!==undefined?' de '+esc(nm(st.who)):''}</span><button type="button" data-frog="mini" aria-label="Minimizar para bolinha" title="Minimizar">–</button><button type="button" data-frog="bubble" aria-label="Recolher" title="Recolher">×</button></div>${frogSVG(st.lv,true).replace('<svg ','<svg class="fs" ')}<div class="fi"><b class="lv">${lvN}</b><div class="flb"><i style="width:${Math.round(st.sc*100)}%"></i></div><div class="fr"><span>Maior sequência</span><b>${st.best} ${st.best===1?'dia':'dias'}</b></div><div class="fr"><span>Últimos 7 dias</span><b>${Math.round(st.ratio*100)}% dos checks</b></div><div class="fr"><span>Hoje</span><b>${st.dT} de ${st.lT}</b></div><div class="ftip">${tip}</div></div></div>`;
+  if(state==='mini')el.innerHTML=`<button type="button" class="fm" data-frog="open" aria-label="Abrir o Bobito (${lvN})" title="Bobito"></button>`;
+  else el.innerHTML=`<div class="fp" role="dialog" aria-label="Bobito"><div class="fh" data-drag="1"><span>Bobito</span><button type="button" data-frog="mini" aria-label="Minimizar o Bobito" title="Minimizar">–</button></div>${frogSVG(st.lv,true).replace('<svg ','<svg class="fs" ')}<div class="fi"><b class="lv">${lvN}</b><div class="flb"><i style="width:${Math.round(st.sc*100)}%"></i></div><div class="fr"><span>Maior sequência</span><b>${st.best} ${st.best===1?'dia':'dias'}</b></div><div class="fr"><span>Últimos 7 dias</span><b>${Math.round(st.ratio*100)}% dos checks</b></div><div class="fr"><span>Hoje</span><b>${st.dT} de ${st.lT}</b></div><div class="ftip">${tip}</div></div></div>`;
   requestAnimationFrame(()=>placeFrog());
  }
 }
@@ -1748,7 +1747,7 @@ function placeFrog(x,y){
  $('#frog').addEventListener('pointerup',end);
  $('#frog').addEventListener('pointercancel',()=>{fd=null;$('#frog').classList.remove('dragging')});
  $('#frog').addEventListener('click',e=>{const b=e.target.closest('.fh button[data-frog]');if(b)setFrog(b.dataset.frog)});
- $('#frog').addEventListener('keydown',e=>{const b=e.target.closest('[data-frog]');if(b&&(e.key==='Enter'||e.key===' ')&&!b.closest('.fh')){e.preventDefault();setFrog(b.dataset.frog)}if(e.key==='Escape'&&PREF.frogState==='open')setFrog('bubble')});
+ $('#frog').addEventListener('keydown',e=>{const b=e.target.closest('[data-frog]');if(b&&(e.key==='Enter'||e.key===' ')&&!b.closest('.fh')){e.preventDefault();setFrog(b.dataset.frog)}if(e.key==='Escape'&&PREF.frogState==='open')setFrog('mini')});
  addEventListener('resize',()=>placeFrog());
 }
 function setFrog(st){PREF.frogState=st;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}FROGKEY='';renderFrog(true);setTimeout(()=>$('#frog').querySelector('button')?.focus({preventScroll:true}),30)}
