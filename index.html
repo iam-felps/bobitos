@@ -275,12 +275,16 @@ body:not(.np) #npPage{display:none}
 body.np .home,body.np #cfgPage{display:none}
 .npw{display:grid;gap:18px;max-width:760px;padding-top:18px;padding-bottom:40px}
 .npw h3{font-size:22px}
+.npw .card>h3{margin-bottom:12px}
+.npw .card>h3+.note{margin-top:-6px}
+.npw .card>h3+.lbl{margin-top:0}
 .npw .lbl{display:block;font-weight:700;margin:14px 0 6px}
 .nhr{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 44px;gap:8px;align-items:end;margin-bottom:8px}
 .nhr label{font-size:13px;display:grid;gap:2px}
 .nhr button{min-width:44px;padding:0}
-.modes{display:grid;gap:10px}
-.mode{text-align:left;display:grid;gap:2px;padding:12px 14px;font-weight:500}
+.modes{display:grid;gap:12px}
+.npSub{font-size:18px!important;margin:24px 0 2px!important;padding-top:18px;border-top:1px solid var(--soft)}
+.mode{text-align:left;display:grid;gap:4px;padding:14px 16px;font-weight:500;line-height:1.35}
 .mode b{font-size:17px}
 .mode[aria-pressed=true]{background:var(--tint);outline:3px solid var(--acc);outline-offset:1px}
 .npEnd{display:grid;gap:4px}
@@ -322,7 +326,7 @@ footer{padding:20px 0 40px;font-size:14px}
   <div class="card"><h3>1. Nome</h3><label for="npName" class="lbl">Como vai se chamar?</label><input id="npName" maxlength="30" placeholder="Ex.: Estudos, Finanças, Casa"></div>
   <div class="card"><h3>2. Comece com um modelo</h3><p class="note">Preenche os hábitos e as metas. Dá para mudar tudo depois.</p><div class="pjl" id="npTpl"></div></div>
   <div class="card"><h3>3. Hábitos e metas</h3><p class="note">Quantas vezes por semana cada um precisa cumprir. Para hábitos diários, use 7.</p><div id="npHabs"></div><button type="button" data-np="addhab">Adicionar hábito</button></div>
-  <div class="card"><h3>4. Como vocês querem jogar?</h3><div class="modes" id="npModes"></div><h3 style="font-size:18px;margin-top:16px">Ajuste fino</h3><div id="npFeat"></div></div>
+  <div class="card"><h3>4. Como vocês querem jogar?</h3><div class="modes" id="npModes"></div><h3 class="npSub">Ajuste fino</h3><div id="npFeat"></div></div>
   <div class="card"><h3>5. Semana</h3>
    <label for="npWs" class="lbl">A semana começa em</label><select id="npWs"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
    <label for="npJk" class="lbl">Dias coringa por semana</label><select id="npJk"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
