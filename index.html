@@ -366,6 +366,9 @@ select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);borde
 .icos{display:flex;flex-wrap:wrap;gap:6px}
 .icos button{width:44px;height:44px;padding:0;font-size:22px}
 .icos button[aria-pressed=true]{background:var(--tint);outline:3px solid var(--ink);outline-offset:1px}
+.arow .ab{display:flex;gap:6px;flex-wrap:wrap}
+.arow .dng{color:var(--coral)}
+.arow.ask{border-color:var(--coral);flex-wrap:wrap}
 .arow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:2px dashed var(--ink);border-radius:12px;margin-top:8px}
 .pjl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -955,6 +958,7 @@ function render(){
 
 const FEATS=[['pun','Tribunal e punições','Quem não bate as metas recebe uma punição (roleta ou escolhida).'],['coins','Bobitos','Checks, semanas e sequências rendem moedas.'],['shop','Lojinha de favores','Gastar bobitos com favores. Precisa dos bobitos ligados.'],['mural','Mural de provocações','Recados e zoeiras entre vocês.'],['ach','Conquistas','Medalhas desbloqueáveis.'],['streak','Sequências','Contador de dias seguidos no placar.']];
 const ftHTML=(get,attr)=>FEATS.map(([k,n,d])=>`<label class="tgl ft"><input type="checkbox" ${attr}="${k}" ${get(k)?'checked':''} ${k==='shop'&&!get('coins')?'disabled':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('');
+let archAsk=null;
 function renderCfg(){
  setHTML($('#ftList'),ftHTML(F,'data-feat'));
  $('#pjList').innerHTML=visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" aria-pressed="${p.id===PROJ}">${esc(p.name)}</button>`).join('')+'<button type="button" data-act="newproj">+ Novo projeto</button>';
@@ -962,7 +966,7 @@ function renderCfg(){
  {const ss=$('#startSel');if(ss&&ss!==ae){const st=PREF.start||'last',L=visProj();ss.innerHTML=`<option value="last">Última aba usada</option><option value="today">Hoje</option>`+L.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');ss.value=st==='last'||st==='today'||L.some(p=>p.id===st)?st:'last'}}
  $('#pjCols').innerHTML=PCOL.map(c=>`<button type="button" data-act="pjc" data-v="${c}" aria-pressed="${pCol()===c}" aria-label="Cor ${c}" style="background:${c}"></button>`).join('');
  const ar=projects().filter(p=>p.arch&&canSee(p.id));
- $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>`<div class="arow"><span>${esc(p.name)}</span><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button></div>`).join(''):'';
+ $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>archAsk===p.id?`<div class="arow ask"><span>Excluir <b>${esc(p.name)}</b> de vez? Não dá para desfazer.</span><span class="ab"><button type="button" data-act="archdelok" data-id="${esc(p.id)}" class="dng">Excluir</button><button type="button" data-act="archdelno">Cancelar</button></span></div>`:`<div class="arow"><span>${esc(p.name)}</span><span class="ab"><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button><button type="button" data-act="archdel" data-id="${esc(p.id)}" class="dng">Excluir</button></span></div>`).join(''):'';
  const ws=$('#whoSel');ws.options[1].text='Só '+nm(0);ws.options[2].text='Só '+nm(1);setv('whoSel',cfg.who===0||cfg.who===1?String(cfg.who):'both');
  setv('wsSel',WS0());setv('jkSel',jokerMax());setv('bCheck',coinCheck());setv('bWeek',coinWeek());
  SB().forEach(([,v],i)=>setv('bS'+i,v));
@@ -1048,6 +1052,9 @@ document.addEventListener('click',e=>{
  else if(a==='tqd'||a==='tqu'){const pj=b.dataset.pj;ctxRun(pj,()=>{const st=qStep(me,i);editCheck(me,ds(new Date()),n=>{n.h[i]=Math.max(0,(+n.h[i]||0)+(a==='tqu'?st:-st))})});render()}
  else if(a==='qd'||a==='qu'){const st=qStep(selP,i);editCheck(selP,selDay,n=>{n.h[i]=Math.max(0,(+n.h[i]||0)+(a==='qu'?st:-st))})}
  else if(a==='ejoker')buyJoker();
+ else if(a==='archdel'){archAsk=b.dataset.id;renderCfg()}
+ else if(a==='archdelno'){archAsk=null;renderCfg()}
+ else if(a==='archdelok'){const id=b.dataset.id,n=projName(id);archAsk=null;saveMeta(projects().filter(p=>p.id!==id));toast(`Projeto "${n}" excluído.`)}
  else if(a==='unarch'){setMetaFor(b.dataset.id,{arch:false});toast(`Projeto "${projName(b.dataset.id)}" restaurado.`)}
  else if(a==='pjc'){setMetaFor(PROJ,{color:b.dataset.v})}
  else if(a==='pji'){setMetaFor(PROJ,{icon:b.dataset.v})}
