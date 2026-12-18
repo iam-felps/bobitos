@@ -43,7 +43,6 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .tabs button{border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);color:var(--ink);font-size:16px;padding:8px 18px}
 .tabs button[aria-pressed=true]{background:var(--bg);border-bottom:3px solid var(--bg)}
 .tabs button[data-act=proj]{box-shadow:inset 0 4px 0 var(--pc,transparent);touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.tabs .pi{margin-right:6px}
 .tabs .tday{font-weight:800}
 .tabs .dragging{opacity:.6;outline:3px dashed var(--ink)}
 .tabs .new{background:none;border-style:dashed;color:var(--sageInk)}
@@ -159,11 +158,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
 </section>
 <section class="home" id="secHist">
  <div class="wrap hst">
-  <details id="heatD" open><summary><h2>Calendário</h2><span class="mut" id="heatSum"></span><span class="chev" aria-hidden="true">▾</span></summary>
-   <div id="heat"></div>
-   <div class="hleg mut"><span>menos</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>mais</span><span style="margin-left:10px"><i class="jk"></i> coringa</span></div>
-  </details>
-  <details id="monD"><summary><h2>Resumo do mês</h2><span class="mut" id="monSum"></span><span class="chev" aria-hidden="true">▾</span></summary>
+  <details id="monD" open><summary><h2>Resumo do mês</h2><span class="mut" id="monSum"></span><span class="chev" aria-hidden="true">▾</span></summary>
    <div class="wnav" style="margin-top:14px"><button type="button" data-act="hmo" data-d="-1" aria-label="Mês anterior">‹</button><b id="monLab"></b><button type="button" data-act="hmo" data-d="1" id="monNext" aria-label="Próximo mês">›</button></div>
    <div class="mons" id="mon"></div>
   </details>
@@ -318,19 +313,6 @@ body:not(.tv) #todayPage,body.cfg #todayPage,body.np #todayPage{display:none}
 #heatD summary h2,#monD summary h2{margin:0;font-size:clamp(24px,4vw,32px)}
 #heatD .chev,#monD .chev{margin-left:auto;font-size:22px;transition:transform .2s}
 #heatD[open] .chev,#monD[open] .chev{transform:rotate(180deg)}
-#heat{display:grid;gap:16px;margin-top:16px}
-.hm h3{font-size:18px;margin-bottom:6px}
-.hmg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:3px}
-.hmg i,.hleg i{display:block;width:11px;height:11px;border-radius:3px;background:var(--soft)}
-.hmg i.l1,.hleg .l1{background:color-mix(in srgb,var(--acc) 30%,var(--soft))}
-.hmg i.l2,.hleg .l2{background:color-mix(in srgb,var(--acc) 55%,var(--soft))}
-.hmg i.l3,.hleg .l3{background:color-mix(in srgb,var(--acc) 80%,var(--soft))}
-.hmg i.l4,.hleg .l4{background:var(--acc)}
-.hmg i.jk,.hleg .jk{background:var(--jk);outline:1px dashed var(--ink);outline-offset:-1px}
-.hmg i.fu{opacity:0}
-.hmg i.td{outline:2px solid var(--coral);outline-offset:0}
-.hleg{display:flex;align-items:center;gap:4px;font-size:13px;margin-top:10px;flex-wrap:wrap}
-.hleg i{display:inline-block}
 .mons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
 .mons .card h3{font-size:22px;margin-bottom:8px}
 .ms{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
@@ -395,7 +377,7 @@ footer{padding:20px 0 40px;font-size:14px}
  <div class="wrap npw">
   <p class="note" style="font-size:16px">Cada projeto tem hábitos, metas, bobitos, tribunal, loja e mural próprios. Os jogadores e a sincronização são os mesmos em todos.</p>
   <div class="card"><h3>1. Nome</h3><label for="npName" class="lbl">Como vai se chamar?</label><input id="npName" maxlength="30" placeholder="Ex.: Estudos, Finanças, Casa"></div>
-  <div class="card"><h3>Cor e ícone da aba</h3><div class="sw" id="npCols"></div><div class="icos" id="npIcos" style="margin-top:12px"></div></div>
+  <div class="card"><h3>Cor da aba</h3><div class="sw" id="npCols"></div></div>
   <div class="card"><h3>Quem participa</h3><div class="pjl" id="npWho"></div></div>
   <div class="card"><h3>2. Comece com um modelo</h3><p class="note">Preenche os hábitos e as metas. Dá para mudar tudo depois.</p><div class="pjl" id="npTpl"></div></div>
   <div class="card"><h3>3. Hábitos e metas</h3><p class="note">Sim ou não: quantas vezes por semana (diário = 7). Quantidade: o total da semana, como 300 min ou 14 L.</p><div id="npHabs"></div><button type="button" data-np="addhab">Adicionar hábito</button></div>
@@ -416,7 +398,6 @@ footer{padding:20px 0 40px;font-size:14px}
     <span class="lbl">Escolher projeto</span><div class="pjl" id="pjList"></div>
     <label for="pjName" class="lbl">Nome do projeto</label><input id="pjName" data-ch="pjname" maxlength="30">
     <span class="lbl">Cor da aba</span><div class="sw" id="pjCols"></div>
-    <span class="lbl">Ícone</span><div class="icos" id="pjIcos"></div>
     <button type="button" id="pjArch" style="width:100%;margin-top:14px">Arquivar este projeto</button>
     <p class="note">Arquivar tira o projeto das abas, sem apagar nada. Dá para restaurar quando quiser.</p>
     <div id="pjArchList"></div>
@@ -846,7 +827,7 @@ function checkNew(){
 
 function render(){
  const now=new Date(),cws=wkStart(now),tds=ds(now),ws=viewWs();
- if(!drag?.on)$('#tabs').innerHTML=`<button type="button" class="tday" data-act="today" aria-pressed="${VIEW==='today'}">Hoje</button>`+visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" data-ctx="proj" aria-pressed="${VIEW!=='today'&&p.id===PROJ}" style="--pc:${esc(pCol(p.id))}"><span class="pi" aria-hidden="true">${esc(pIco(p.id))}</span>${esc(p.name)}</button>`).join('')+'<button type="button" class="new" data-act="newproj">+ Novo projeto</button>';
+ if(!drag?.on)$('#tabs').innerHTML=`<button type="button" class="tday" data-act="today" aria-pressed="${VIEW==='today'}">Hoje</button>`+visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" data-ctx="proj" aria-pressed="${VIEW!=='today'&&p.id===PROJ}" style="--pc:${esc(pCol(p.id))}">${esc(p.name)}</button>`).join('')+'<button type="button" class="new" data-act="newproj">+ Novo projeto</button>';
  document.body.classList.toggle('tv',VIEW==='today');
  if(VIEW==='today')renderToday();
  $('#cfgProj').textContent=projName();$('#cfgProj2').textContent=projName();
@@ -962,7 +943,7 @@ function render(){
  setHTML($('#habEdit'),cfg.habits.map((h,i)=>`<div class="hbox"><div class="hrow"><input id="he${i}" value="${esc(h)}" data-ch="habit" data-i="${i}" aria-label="Hábito ${i+1}" maxlength="60"><button type="button" data-act="habdel" data-i="${i}" aria-label="Remover hábito" ${cfg.habits.length<2?'disabled':''}>×</button></div>
   <div class="hq"><select data-ch="htype" data-i="${i}" aria-label="Tipo do hábito ${i+1}"><option value="b">Sim ou não</option><option value="q" ${isQ(i)?'selected':''}>Quantidade</option></select>${isQ(i)?`<input id="hu${i}" data-ch="hunit" data-i="${i}" value="${esc(unit(i))}" placeholder="Unidade: min, km, L" maxlength="12" aria-label="Unidade">`:''}</div>
   <div class="tg">${PL().map(p=>`<label for="t${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="t${p}_${i}" type="number" min="0" ${isQ(i)?'':'max="7"'} step="any" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}"> ${isQ(i)?esc(unit(i)||'no total'):'x'}/semana</span></label>`).join('')}</div></div>`).join(''));
- renderHeat();renderMonth();
+ renderMonth();
  setHTML($('#punEdit'),puns().map((t,i)=>`<div class="hrow" data-ctx="punitem" data-i="${i}"><input id="pe${i}" value="${esc(t)}" data-ch="punname" data-i="${i}" aria-label="Punição ${i+1}" maxlength="140"><button type="button" data-act="pundel" data-i="${i}" aria-label="Remover punição" ${puns().length<3?'disabled':''}>×</button></div>`).join(''));
  checkNew();
 }
@@ -971,12 +952,11 @@ const FEATS=[['pun','Tribunal e punições','Quem não bate as metas recebe uma 
 const ftHTML=(get,attr)=>FEATS.map(([k,n,d])=>`<label class="tgl ft"><input type="checkbox" ${attr}="${k}" ${get(k)?'checked':''} ${k==='shop'&&!get('coins')?'disabled':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('');
 function renderCfg(){
  setHTML($('#ftList'),ftHTML(F,'data-feat'));
- $('#pjList').innerHTML=visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" aria-pressed="${p.id===PROJ}">${esc(pIco(p.id))} ${esc(p.name)}</button>`).join('')+'<button type="button" data-act="newproj">+ Novo projeto</button>';
+ $('#pjList').innerHTML=visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" aria-pressed="${p.id===PROJ}">${esc(p.name)}</button>`).join('')+'<button type="button" data-act="newproj">+ Novo projeto</button>';
  const ae=document.activeElement,setv=(id,v)=>{const el=$('#'+id);if(el&&el!==ae)el.value=v};
  $('#pjCols').innerHTML=PCOL.map(c=>`<button type="button" data-act="pjc" data-v="${c}" aria-pressed="${pCol()===c}" aria-label="Cor ${c}" style="background:${c}"></button>`).join('');
- $('#pjIcos').innerHTML=PICO.map(c=>`<button type="button" data-act="pji" data-v="${c}" aria-pressed="${pIco()===c}">${c}</button>`).join('');
  const ar=projects().filter(p=>p.arch);
- $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>`<div class="arow"><span>${esc(pIco(p.id))} ${esc(p.name)}</span><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button></div>`).join(''):'';
+ $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>`<div class="arow"><span>${esc(p.name)}</span><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button></div>`).join(''):'';
  const ws=$('#whoSel');ws.options[1].text='Só '+nm(0);ws.options[2].text='Só '+nm(1);setv('whoSel',cfg.who===0||cfg.who===1?String(cfg.who):'both');
  setv('wsSel',WS0());setv('jkSel',jokerMax());setv('bCheck',coinCheck());setv('bWeek',coinWeek());
  SB().forEach(([,v],i)=>setv('bS'+i,v));
@@ -1273,7 +1253,7 @@ function renderToday(){
     if(isQ(i))return `<div class="hab q ${hv(c,i)>0?'on':''}"><span class="qn"><b>${esc(h)}</b><small>Semana: ${fN(ws.cnt[i])}/${fN(ws.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="tqd" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Menos">−</button><input type="number" min="0" step="any" inputmode="decimal" data-ch="tq" data-pj="${esc(p.id)}" data-i="${i}" value="${hv(c,i)||''}" placeholder="0" aria-label="${esc(h)}"><button type="button" data-act="tqu" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`;
     const on=hv(c,i)>0;return `<button class="hab" data-act="th" data-pj="${esc(p.id)}" data-i="${i}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span>${esc(h)}<span class="mut" style="margin-left:auto;font-size:13px;font-weight:500">${fN(ws.cnt[i])}/${fN(ws.T[i])}x</span></button>`}).join('');
    const oc=inP(o)?chk(o,td):null,odone=inP(o)?cfg.habits.filter((_,i)=>oc?.joker||hv(oc,i)>0).length:null;
-   return `<div class="card tdc" style="--pc:${esc(pCol(p.id))}"><h3><span aria-hidden="true">${esc(pIco(p.id))}</span>${esc(p.name)}</h3><div class="mut" style="font-size:14px">${ws.met?'Metas da semana batidas!':`Faltam ${ws.need} para as metas da semana`}${c?.joker?' · dia coringa':''}</div><div class="habs">${habs}</div>${odone!==null?`<div class="tdo mut">${esc(nm(o))} hoje: ${odone}/${cfg.habits.length}</div>`:''}<button type="button" data-act="proj" data-id="${esc(p.id)}" style="margin-top:12px;width:100%">Abrir ${esc(p.name)}</button></div>`;
+   return `<div class="card tdc" style="--pc:${esc(pCol(p.id))}"><h3>${esc(p.name)}</h3><div class="mut" style="font-size:14px">${ws.met?'Metas da semana batidas!':`Faltam ${ws.need} para as metas da semana`}${c?.joker?' · dia coringa':''}</div><div class="habs">${habs}</div>${odone!==null?`<div class="tdo mut">${esc(nm(o))} hoje: ${odone}/${cfg.habits.length}</div>`:''}<button type="button" data-act="proj" data-id="${esc(p.id)}" style="margin-top:12px;width:100%">Abrir ${esc(p.name)}</button></div>`;
   });
   if(html)cards.push(html);
  }
@@ -1281,27 +1261,6 @@ function renderToday(){
  setHTML($('#tdList'),cards.join(''));
 }
 
-/* calendário de calor */
-function renderHeat(){
- const box=$('#heat');if(!box||$('#secHist').hidden)return;
- const today=new Date(),tds=ds(today),L=cfg.habits.length||1;
- const W=Math.max(13,Math.min(53,Math.floor(((box.clientWidth||760)+3)/14)));
- const start=addD(wkStart(today),-7*(W-1));
- let act=0;
- box.innerHTML=PL().map(p=>{
-  let cells='';
-  for(let w=0;w<W;w++)for(let d=0;d<7;d++){
-   const day=addD(start,w*7+d),s=ds(day);
-   if(s>tds){cells+='<i class="fu"></i>';continue}
-   const c=chk(p,s);let cls='l0',tip='nada';
-   if(c?.joker){cls='jk';tip='coringa'}
-   else if(c){const n=cfg.habits.filter((_,i)=>hv(c,i)>0).length;if(n){const f=n/L;cls=f>=1?'l4':f>=.75?'l3':f>=.5?'l2':'l1';tip=`${n} de ${L}`;if(p===me||PL().length===1)act++}}
-   cells+=`<i class="${cls} ${s===tds?'td':''}" title="${DN[day.getDay()]} ${fmt(day)}: ${tip}"></i>`;
-  }
-  return `<div class="hm"><h3>${esc(nm(p))}</h3><div class="hmg" role="img" aria-label="Calendário de ${esc(nm(p))}">${cells}</div></div>`;
- }).join('');
- $('#heatSum').textContent=`Últimas ${W} semanas`;
-}
 
 /* resumo do mês */
 let moOff=0;
@@ -1334,8 +1293,6 @@ function renderMonth(){
   </div></div>`}).join('');
  $('#monSum').textContent=`${MES[m0.getMonth()]}`;
 }
-addEventListener('resize',()=>{clearTimeout(window.__hr);window.__hr=setTimeout(renderHeat,200)});
-$('#heatD').addEventListener('toggle',renderHeat);
 
 /* arrastar abas */
 let drag=null,dragMoved=false;
@@ -1364,7 +1321,6 @@ function renderNP(){
  $('#npTpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button type="button" data-np="tpl" data-k="${k}" aria-pressed="${NP.tpl===k}">${v[0]}</button>`).join('');
  const WP=NP.who==='both'?[0,1]:[NP.who];
  $('#npCols').innerHTML=PCOL.map(c=>`<button type="button" data-np="col" data-v="${c}" aria-pressed="${NP.color===c}" aria-label="Cor ${c}" style="background:${c}"></button>`).join('');
- $('#npIcos').innerHTML=PICO.map(c=>`<button type="button" data-np="ico" data-v="${c}" aria-pressed="${NP.icon===c}">${c}</button>`).join('');
  $('#npWho').innerHTML=[['both','Os dois'],[0,'Só '+nm(0)],[1,'Só '+nm(1)]].map(([v,l])=>`<button type="button" data-np="who" data-v="${v}" aria-pressed="${NP.who===v}">${esc(l)}</button>`).join('');
  $('#npHabs').innerHTML=NP.habs.map((h,i)=>`<div class="nhb"><div class="nhr1"><label>Hábito ${i+1}<input data-nph="n" data-i="${i}" value="${esc(h.n)}" maxlength="60" placeholder="Ex.: Fiz exercício"></label><button type="button" data-np="delhab" data-i="${i}" aria-label="Remover hábito" ${NP.habs.length<2?'disabled':''}>×</button></div>
   <div class="nhr2"><label>Tipo<select data-nph="q" data-i="${i}"><option value="b">Sim ou não</option><option value="q" ${h.q?'selected':''}>Quantidade</option></select></label>${h.q?`<label>Unidade<input data-nph="u" data-i="${i}" value="${esc(h.u)}" maxlength="12" placeholder="min, km, L"></label>`:''}${WP.map(p=>`<label>${esc(nm(p))}${h.q?' (total)':' (x/sem.)'}<input type="number" min="0" ${h.q?'':'max="7"'} step="any" data-nph="t" data-p="${p}" data-i="${i}" value="${h.t[p]}" aria-label="Meta de ${esc(nm(p))}"></label>`).join('')}</div></div>`).join('');
@@ -1392,7 +1348,7 @@ function createProj(){
  if(!H.length){err('Coloque pelo menos um hábito.');document.querySelector('[data-nph=n]')?.focus();return}
  const id='p'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
  const ws0=+$('#npWs').value,jk=+$('#npJk').value,feat={...NP.feat};
- saveMeta([...projects(),{id,name,color:NP.color,icon:NP.icon}]);
+ saveMeta([...projects(),{id,name,color:NP.color}]);
  setProj(id);
  put('cfg','main',{habits:H.map(h=>h.n.trim()),hq:H.map(h=>h.q?{unit:h.u.trim()}:null),who:NP.who,targets:[H.map(h=>h.t[0]),H.map(h=>h.t[1])],weekStart:ws0,jokers:jk,feat,favors:feat.shop?structuredClone(DEF.favors):[],puns:[...DEF.puns]});
  NP=null;go('');toast(`Projeto "${name}" criado!`);
