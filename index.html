@@ -275,6 +275,7 @@ footer{padding:20px 0 40px;font-size:14px}
      <p style="font-size:15px;margin:6px 0">Este aparelho está sincronizado. Mande o token abaixo para a Amanda colar em "Já tenho um token de sincronização". Trate-o como uma senha.</p>
      <label for="tokOut">Token de sincronização</label><input id="tokOut" readonly spellcheck="false">
      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" id="tokCopy">Copiar token</button><button type="button" id="tokShow">Mostrar</button><button type="button" id="syncNow">Sincronizar agora</button><button type="button" id="tokLeave">Desconectar</button></div>
+     <form id="renF" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--soft)"><label for="renIn">Renovar token</label><p class="mut" style="font-size:14px;margin:0 0 6px">Quando o token do GitHub vencer: cole aqui o <b>ghp_</b> novo e continue no mesmo gist. Em quem recebeu a chave, cole aqui a nova <b>bobitos-</b>.</p><input id="renIn" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_... ou bobitos-..."><button style="margin-top:8px;width:100%">Renovar</button></form>
      <div id="leaveAsk" hidden style="margin-top:10px;padding:10px;border:2px dashed var(--coral);border-radius:12px">Desconectar este aparelho? Os dados no GitHub continuam lá, e dá para entrar de novo com o token. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="leaveYes">Desconectar</button><button type="button" id="leaveNo">Cancelar</button></div></div>
     </div>
    </div>
@@ -468,7 +469,7 @@ async function fetchRemote(){
  const h=H();if(etag&&lastRemote)h['If-None-Match']=etag;
  const r=await fetch('https://api.github.com/gists/'+encodeURIComponent(SYNC.g),{headers:h,cache:'no-store'});
  if(r.status===304)return lastRemote;
- if(r.status===401)throw new Error('token inválido ou expirado');
+ if(r.status===401)throw new Error('token inválido ou expirado. Renove em Regras e ajustes, Sincronização');
  if(r.status===404)throw new Error('gist não encontrado (confira o token de sincronização)');
  if(!r.ok)throw new Error('GitHub respondeu '+r.status);
  etag=r.headers.get('ETag');
@@ -519,6 +520,22 @@ function joinSync(tok){
  if(!o){toast('Token de sincronização inválido. Ele começa com "bobitos-".');return}
  SYNC=o;try{localStorage.setItem(TKEY,JSON.stringify(SYNC))}catch(e){}
  etag=null;lastRemote=null;renderSync();sync();
+}
+async function renewSync(v){
+ v=String(v||'').trim();if(!v||!SYNC)return;
+ let next;
+ if(v.startsWith('bobitos-')){next=decTok(v);if(!next){toast('Chave bobitos- inválida. Confira se colou inteira.');return}}
+ else next={g:SYNC.g,t:v};
+ flash('Conferindo o token…');
+ let r;try{r=await fetch('https://api.github.com/gists/'+encodeURIComponent(next.g),{headers:{Authorization:'Bearer '+next.t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'})}catch(e){flash('Sem conexão para conferir o token. Tente de novo.');return}
+ if(r.status===401){flash('Esse token não funcionou. Confira se copiou inteiro e se ele tem a permissão "gist".');return}
+ if(r.status===404){flash(v.startsWith('bobitos-')?'Não encontrei o gist dessa chave.':'Esse token não enxerga o gist do Bobitos. Ele precisa ser da mesma conta do GitHub que criou a sincronização.');return}
+ if(!r.ok){flash('O GitHub respondeu '+r.status+'. Tente de novo em instantes.');return}
+ const changed=next.g!==SYNC.g;
+ SYNC=next;try{localStorage.setItem(TKEY,JSON.stringify(SYNC))}catch(e){}
+ etag=null;lastRemote=null;renderSync();
+ toast(v.startsWith('bobitos-')?(changed?'Conectado ao gist da nova chave.':'Chave atualizada.'):'Token renovado! Copie a nova chave bobitos- e mande para a Amanda.');
+ sync();
 }
 function leaveSync(){SYNC=null;etag=null;lastRemote=null;try{localStorage.removeItem(TKEY)}catch(e){}renderSync();flash('Desconectado. Os dados ficam só neste aparelho.')}
 let showTok=false;
@@ -844,6 +861,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 setInterval(()=>{if(SYNC&&!document.hidden)sync()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC)sync()});
 $('#patF').addEventListener('submit',e=>{e.preventDefault();createSync($('#patIn').value).catch(x=>flash('Erro: '+(x?.message||x)));$('#patIn').value=''});
+$('#renF').addEventListener('submit',e=>{e.preventDefault();renewSync($('#renIn').value);$('#renIn').value=''});
 $('#joinF').addEventListener('submit',e=>{e.preventDefault();joinSync($('#joinIn').value);$('#joinIn').value=''});
 $('#tokShow').addEventListener('click',()=>{showTok=!showTok;renderSync()});
 $('#tokCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(encTok(SYNC));toast('Token copiado. Mande para a Amanda por mensagem.')}catch(e){showTok=true;renderSync();$('#tokOut').select();toast('Não consegui copiar sozinho: selecionei o token para você copiar.')}});
