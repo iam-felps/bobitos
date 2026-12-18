@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bobitos</title>
+<script>try{const t=localStorage.getItem("bobitos-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +37,12 @@ header h1{font-size:clamp(44px,9vw,76px)}
 .who button{background:var(--card);color:var(--ink);border-color:var(--ink)}
 .who button[aria-pressed=true]{background:var(--sageInk);color:var(--sage)}
 #sync{font-size:13px;margin-top:6px}
+.hdr{display:grid;gap:10px;justify-items:end}
+@media(max-width:600px){.hdr{justify-items:start}}
+.thm{display:flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card)}
+.thm button{border:0;border-radius:0;min-height:40px;padding:6px 12px;font-size:14px;color:var(--ink);background:none}
+.thm button+button{border-left:2px solid var(--ink)}
+.thm button[aria-pressed=true]{background:var(--sageInk);color:var(--sage)}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:24px}
 .score .card{color:var(--ink)}
 .pname{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -59,9 +66,8 @@ header h1{font-size:clamp(44px,9vw,76px)}
    <div>
     <h1>Bobitos</h1>
     <div id="sync">Carregando…</div>
-    <div id="syncBanner" hidden style="margin-top:8px"><button type="button" id="bannerGo">Configurar sincronização com a Amanda</button></div>
    </div>
-   <div class="who" id="who"></div>
+   <div class="hdr"><div class="who" id="who"></div><div class="thm" role="group" aria-label="Tema"><button type="button" data-th="light">Claro</button><button type="button" data-th="dark">Escuro</button><button type="button" data-th="auto">Automático</button></div></div>
   </div>
   <div class="score" id="score"></div>
   <div class="verd" id="forecast"></div>
@@ -512,7 +518,6 @@ function renderSync(){
  const on=!!SYNC;
  $('#syncOff').hidden=on;$('#syncOn').hidden=!on;
  if(on){const t=encTok(SYNC);$('#tokOut').value=showTok?t:'•'.repeat(28);$('#tokShow').textContent=showTok?'Esconder':'Mostrar';}
- $('#syncBanner').hidden=on;
 }
 function fit(t){t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 addEventListener('input',e=>{if(e.target.matches?.('.fav textarea'))fit(e.target)});
@@ -822,6 +827,10 @@ addEventListener('resize',closeCtx);
 render();
 setInterval(()=>{if(ctx.hidden&&$('#wheelBox').hidden)render()},60000);
 
+const applyTh=t=>{if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.th===(t||'auto'))))};
+let th='auto';try{th=localStorage.getItem('bobitos-theme')||'auto'}catch(e){}
+applyTh(th);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b)return;th=b.dataset.th;try{localStorage.setItem('bobitos-theme',th)}catch(x){}applyTh(th)});
 loadLocal();renderSync();render();sync();
 setInterval(()=>{if(SYNC&&!document.hidden)sync()},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SYNC)sync()});
@@ -833,7 +842,6 @@ $('#tokLeave').addEventListener('click',()=>{$('#leaveAsk').hidden=false});
 $('#leaveNo').addEventListener('click',()=>{$('#leaveAsk').hidden=true});
 $('#leaveYes').addEventListener('click',()=>{$('#leaveAsk').hidden=true;leaveSync()});
 $('#syncNow').addEventListener('click',()=>sync());
-$('#bannerGo').addEventListener('click',()=>{$('#syncCard').scrollIntoView({behavior:'smooth',block:'center'})});
 }
 </script>
 </body>
