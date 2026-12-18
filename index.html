@@ -1727,7 +1727,7 @@ function renderFrog(force){
 function placeFrog(x,y){
  const el=$('#frog');if(el.hidden)return;
  const W=innerWidth,H=innerHeight,r=el.getBoundingClientRect(),w=r.width||64,h=r.height||64;
- let p=PREF.frogPos;if(x!==undefined)p={x,y};if(!p)p={x:16,y:H-h-24};
+ let p=PREF.frogPos;if(x!==undefined)p={x,y};if(!p)p={x:W-w-16,y:H-h-24};
  const nx=Math.max(6,Math.min(W-w-6,p.x)),ny=Math.max(6,Math.min(H-h-6,p.y));
  el.style.left=nx+'px';el.style.top=ny+'px';return{x:nx,y:ny};
 }
