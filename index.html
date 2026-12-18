@@ -175,6 +175,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
     <label><span id="ahTL">Meta (x/semana)</span><input id="ahT" type="number" min="0" step="any" inputmode="decimal" value="5"></label>
     <div class="ahA"><button>Adicionar</button><button type="button" id="ahNo">Cancelar</button></div>
    </form>
+   <div class="habs" id="jkRow"></div>
    <div id="noteWrap"><label class="notel" for="note">Nota do dia (opcional)</label>
    <textarea id="note" rows="2" maxlength="300" placeholder="Ex.: treinei 20 min de caminhada, jantar de aniversário"></textarea></div>
   </div>
@@ -1027,9 +1028,9 @@ function render(){
  setHTML($('#habs'),HO().map(i=>{const h=cfg.habits[i],dis=c?.joker||ro?'disabled':'';
   if(!sched(i,selDay))return `<div class="hab off" data-ctx="hab" data-i="${i}"><span class="box">–</span>${esc(h)}<small class="mut" style="margin-left:auto">folga hoje</small></div>`;
   if(isQ(i)){const v=c?.joker?'':(hv(c,i)||'');return `<div class="hab q ${dn(selP,c,i)&&!c?.joker?'on':''}" data-ctx="hab" data-i="${i}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(selP,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(wsc.cnt[i])}/${fN(wsc.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="qd" data-i="${i}" ${dis} aria-label="Menos">−</button><input id="q${i}" type="number" min="0" step="any" inputmode="decimal" data-ch="qv" data-i="${i}" value="${v}" placeholder="0" ${dis} aria-label="${esc(h)}"><button type="button" data-act="qu" data-i="${i}" ${dis} aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`}
-  const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
-  +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa ativo · tocar para tirar':'Usar dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`
-  +(canE?`<button class="hab ej" data-act="ejoker" ${balance(selP)<EJ?'disabled':''}><span class="box">+★</span>${balance(selP)<EJ?`Coringa de emergência: faltam ${EJ-balance(selP)} bobitos`:`Comprar coringa de emergência · ${EJ} bobitos`}</button>`:''));
+  const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join(''));
+ $('#jkRow').innerHTML=`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa ativo · tocar para tirar':'Usar dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`
+  +(canE?`<button class="hab ej" data-act="ejoker" ${balance(selP)<EJ?'disabled':''}><span class="box">+★</span>${balance(selP)<EJ?`Coringa de emergência: faltam ${EJ-balance(selP)} bobitos`:`Comprar coringa de emergência · ${EJ} bobitos`}</button>`:'');
  const nt=$('#note');
  if(nt!==document.activeElement){nt.value=c?.note||'';nt.dataset.p=selP;nt.dataset.d=selDay}
  nt.readOnly=ro;nt.placeholder=ro?'Sem nota':'Ex.: treinei 20 min de caminhada, jantar de aniversário';
