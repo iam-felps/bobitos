@@ -117,6 +117,14 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .cell.pz{background:repeating-linear-gradient(45deg,var(--soft) 0 6px,var(--card) 6px 12px);color:var(--mut)}
 .cell.rest{color:var(--mut)}
 .hab.off{opacity:.55;cursor:default}
+.ahBtn{width:100%;margin-top:8px;background:none;border-style:dashed;font-weight:600;color:var(--mut)}
+.ahBtn:hover{color:var(--ink);background:var(--soft)}
+.ahF{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px;padding:10px;border:2px dashed var(--ink);border-radius:12px;align-items:end}
+.ahF[hidden]{display:none}
+.ahF label{display:grid;gap:3px;font-size:13px;font-weight:600}
+.ahF .ahN{grid-column:1/-1}
+.ahF .ahA{grid-column:1/-1;display:flex;gap:8px}
+.ahF .ahA button:first-child{background:var(--acc);color:var(--accTxt)}
 .chb{margin:0 0 10px;font-weight:700;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .chb .bar{flex-basis:100%;margin:4px 0 0;height:14px}
 #secEnd{padding:18px 0 0}
@@ -158,6 +166,14 @@ header h1{font-size:clamp(32px,6vw,48px)}
    <p id="pzMsg" class="pzm" hidden></p>
    <div class="days" id="days"></div>
    <div class="habs" id="habs"></div>
+   <button type="button" class="ahBtn" id="ahOpen" aria-expanded="false" aria-controls="ahF">+ Adicionar hábito</button>
+   <form id="ahF" class="ahF" hidden aria-label="Novo hábito">
+    <label class="ahN">Nome<input id="ahName" maxlength="60" placeholder="Ex.: Caminhei, Li 20 páginas" autocomplete="off"></label>
+    <label>Tipo<select id="ahType"><option value="b">Sim ou não</option><option value="q">Quantidade</option></select></label>
+    <label id="ahUL" hidden>Unidade<input id="ahUnit" maxlength="12" placeholder="min, km, L"></label>
+    <label><span id="ahTL">Meta (x/semana)</span><input id="ahT" type="number" min="0" step="any" inputmode="decimal" value="5"></label>
+    <div class="ahA"><button>Adicionar</button><button type="button" id="ahNo">Cancelar</button></div>
+   </form>
    <div id="noteWrap"><label class="notel" for="note">Nota do dia (opcional)</label>
    <textarea id="note" rows="2" maxlength="300" placeholder="Ex.: treinei 20 min de caminhada, jantar de aniversário"></textarea></div>
   </div>
@@ -1466,6 +1482,19 @@ addEventListener('pointerup',()=>{
 addEventListener('pointercancel',()=>{if(drag?.el)drag.el.classList.remove('dragging');drag=null;render()});
 
 $('#pzF').addEventListener('submit',e=>{e.preventDefault();const w=$('#pzWho').value,f=$('#pzFrom').value,t=$('#pzTo').value;if(!f||!t){toast('Escolha as datas da pausa.');return}if(t<f){toast('A data final precisa ser depois da inicial.');return}cfgSave({pauses:[...PAUSES(),{p:w==='both'?'both':+w,from:f,to:t,why:$('#pzWhy').value.trim().slice(0,60)}]});$('#pzFrom').value='';$('#pzTo').value='';$('#pzWhy').value='';toast('Pausa adicionada.')});
+/* adicionar hábito na checklist */
+function ahToggle(open){$('#ahF').hidden=!open;$('#ahOpen').hidden=open;$('#ahOpen').setAttribute('aria-expanded',String(open));if(open){$('#ahName').value='';$('#ahType').value='b';$('#ahUnit').value='';$('#ahT').value='5';$('#ahT').max='7';$('#ahUL').hidden=true;$('#ahTL').textContent='Meta (x/semana)';setTimeout(()=>$('#ahName').focus(),20)}else $('#ahOpen').focus()}
+$('#ahOpen').addEventListener('click',()=>ahToggle(true));
+$('#ahNo').addEventListener('click',()=>ahToggle(false));
+$('#ahF').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ahToggle(false)}});
+$('#ahType').addEventListener('change',()=>{const q=$('#ahType').value==='q';$('#ahUL').hidden=!q;$('#ahTL').textContent=q?'Meta (total/semana)':'Meta (x/semana)';$('#ahT').value=q?'60':'5';if(q)$('#ahT').removeAttribute('max');else $('#ahT').max='7'});
+$('#ahF').addEventListener('submit',e=>{
+ e.preventDefault();const name=$('#ahName').value.trim();if(!name){$('#ahName').focus();toast('Dê um nome ao hábito.');return}
+ const q=$('#ahType').value==='q',v=Math.max(0,+String($('#ahT').value).replace(',','.')||0),t=q?v:Math.min(7,Math.round(v)||5);
+ const T=allT();T.forEach(r=>r.push(t));
+ cfgSave({habits:[...cfg.habits,name],targets:T,hq:[...HQ(),q?{unit:$('#ahUnit').value.trim().slice(0,12)}:null],hdays:[...cfg.habits.map((_,i)=>hDays(i)),null],hord:[...HO(),cfg.habits.length]});
+ ahToggle(false);toast(`Hábito "${name}" adicionado.`);
+});
 /* desfazer */
 let undoT=null,UNDO=null;
 function showUndo(u,label){UNDO=u;$('#undoTxt').textContent=label;$('#undo').hidden=false;document.body.classList.add('hasundo');clearTimeout(undoT);undoT=setTimeout(hideUndo,6000)}
