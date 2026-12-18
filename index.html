@@ -171,6 +171,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
     <label class="ahN">Nome<input id="ahName" maxlength="60" placeholder="Ex.: Caminhei, Li 20 páginas" autocomplete="off"></label>
     <label>Tipo<select id="ahType"><option value="b">Sim ou não</option><option value="q">Quantidade</option></select></label>
     <label id="ahUL" hidden>Unidade<input id="ahUnit" maxlength="12" placeholder="min, km, L"></label>
+    <label id="ahPL" hidden>Meta<select id="ahPer"><option value="d">Por dia</option><option value="w">Por semana (total)</option></select></label>
     <label><span id="ahTL">Meta (x/semana)</span><input id="ahT" type="number" min="0" step="any" inputmode="decimal" value="5"></label>
     <div class="ahA"><button>Adicionar</button><button type="button" id="ahNo">Cancelar</button></div>
    </form>
@@ -325,6 +326,8 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .tg input{width:84px}
 .hq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin-bottom:6px}
 .hq select{min-height:40px;padding:6px 8px}
+.hq select[data-ch=hper]{grid-column:1/-1}
+.tg label span+span{margin-top:4px}
 .hd{display:grid;place-items:center;width:28px;flex:none;cursor:grab;color:var(--mut);font-weight:800;touch-action:none;user-select:none}
 .hbox.dragging{opacity:.6;outline:3px dashed var(--ink);border-radius:12px}
 .dayc{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:8px}
@@ -474,9 +477,9 @@ footer{padding:20px 0 40px;font-size:14px}
     <div class="seg" role="group" aria-label="Tema"><button type="button" data-pref="theme" data-v="light">Claro</button><button type="button" data-pref="theme" data-v="dark">Escuro</button><button type="button" data-pref="theme" data-v="auto">Automático</button></div>
     <span class="lbl">Cor de destaque</span>
     <div class="sw" id="swatches" role="group" aria-label="Cor de destaque"></div>
-    <label for="startSel" class="lbl">Depois de 30 minutos sem usar, abrir em</label>
+    <label for="startSel" class="lbl">Depois de 5 minutos sem usar, abrir em</label>
     <select id="startSel"></select>
-    <p class="note">Se você fechar o app e voltar antes de 30 minutos, ele continua onde parou.</p>
+    <p class="note">Se você fechar o app e voltar antes de 5 minutos, ele continua onde parou.</p>
     <span class="lbl">Tamanho do texto</span>
     <div class="seg" role="group" aria-label="Tamanho do texto"><button type="button" data-pref="size" data-v="normal">Normal</button><button type="button" data-pref="size" data-v="big">Grande</button><button type="button" data-pref="size" data-v="huge">Maior</button></div>
     <label class="tgl"><input type="checkbox" data-pref="anim"> Animação da roleta</label>
@@ -685,20 +688,23 @@ const HQ=()=>cfg.habits.map((_,i)=>cfg.hq?.[i]||null);
 const PL=()=>{const w=cfg.who;return w===0||w===1?[w]:[0,1]};
 const inP=p=>PL().includes(p);
 const fN=n=>String(Math.round(n*10)/10).replace('.',',');
-const tLab=i=>isQ(i)?(unit(i)?' '+unit(i):''):'x';
+const isQD=i=>isQ(i)&&cfg.hq?.[i]?.per==='d';
+const dqv=(p,i)=>{const v=cfg.dq?.[p]?.[i];return v!==undefined&&v!==null&&v!==''&&Number.isFinite(+v)?Math.max(0,+v):1};
+const tLab=i=>isQD(i)?' dias':isQ(i)?(unit(i)?' '+unit(i):''):'x';
 const hv=(c,i)=>isQ(i)?(+c?.h?.[i]||0):(c?.h?.[i]?1:0);
+const dn=(p,c,i)=>isQD(i)?(hv(c,i)>0&&hv(c,i)>=dqv(p,i)):hv(c,i)>0;
 const HO=()=>{const n=cfg.habits.length,o=(Array.isArray(cfg.hord)?cfg.hord:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<n);for(let i=0;i<n;i++)if(!o.includes(i))o.push(i);return [...new Set(o)]};
 const hDays=i=>{const d=cfg.hdays?.[i];return Array.isArray(d)&&d.length&&d.length<7?d:null};
 const sched=(i,date)=>{const d=hDays(i);return !d||d.includes(pd(date).getDay())};
 const PAUSES=()=>Array.isArray(cfg.pauses)?cfg.pauses:[];
 const pauseOf=(p,date)=>PAUSES().find(x=>x&&(x.p==='both'||x.p===p)&&x.from<=date&&date<=x.to);
 const markAll=n=>cfg.habits.map((_,i)=>isQ(i)?(n.h[i]||0):true);
-const qStep=(p,i)=>{const d=tgt(p,i)/7/2;return [1,2,5,10,15,30,50,100].filter(x=>x<=Math.max(1,d)).pop()||1};
+const qStep=(p,i)=>{const d=isQD(i)?dqv(p,i)/2:tgt(p,i)/7/2;return [1,2,5,10,15,30,50,100].filter(x=>x<=Math.max(1,d)).pop()||1};
 const PCOL=['#7f9f7a','#3f7f86','#8a7fb0','#c8665f','#a68a5b','#c99a1a','#4a6fa5','#b05c8a'];
 const PICO=['💪','📚','💰','🏠','🧘','❤️','🎯','🎨','🌱','⭐','🍎','💧','🏃','🎵','✍️','🧠'];
 
 /* contas */
-const tgt=(p,i)=>{if(!isQ(i)&&hDays(i))return hDays(i).length;const v=cfg.targets?.[p]?.[i];return v!==undefined&&v!==null&&v!==''&&Number.isFinite(+v)?Math.min(isQ(i)?99999:7,Math.max(0,+v)):5};
+const tgt=(p,i)=>{if((!isQ(i)||isQD(i))&&hDays(i))return hDays(i).length;const v=cfg.targets?.[p]?.[i];return v!==undefined&&v!==null&&v!==''&&Number.isFinite(+v)?Math.min(isQ(i)&&!isQD(i)?99999:7,Math.max(0,+v)):(isQD(i)?7:5)};
 const chk=(p,d)=>S.checks[d+'_'+p];
 const active=c=>!!c&&(c.joker||(c.h||[]).some(Boolean));
 const full=c=>!!c&&!c.joker&&cfg.habits.every((_,i)=>c.h?.[i]);
@@ -707,16 +713,16 @@ function dayPts(p,date){
  if(pauseOf(p,date))return{pts:L,L,joker:false,pause:true};
  if(!c)return{pts:0,L,joker:false};
  if(c.joker)return{pts:L,L,joker:true};
- return{pts:idx.reduce((a,i)=>a+(hv(c,i)>0?1:0),0),L,joker:false};
+ return{pts:idx.reduce((a,i)=>a+(dn(p,c,i)?1:0),0),L,joker:false};
 }
 function weekScore(p,ws){
  let j=0;const cnt=cfg.habits.map(()=>0),T=cfg.habits.map((_,k)=>tgt(p,k));
  for(let i=0;i<7;i++){
   const day=ds(addD(ws,i)),c=chk(p,day),pz=pauseOf(p,day);if(!c&&!pz)continue;
-  const fill=()=>cnt.forEach((_,k)=>{if(sched(k,day))cnt[k]+=isQ(k)?Math.ceil(T[k]/(hDays(k)?.length||7)):1});
+  const fill=()=>cnt.forEach((_,k)=>{if(sched(k,day))cnt[k]+=isQ(k)&&!isQD(k)?Math.ceil(T[k]/(hDays(k)?.length||7)):1});
   if(pz){fill();continue}
   if(c.joker){j++;fill();continue}
-  cfg.habits.forEach((_,k)=>{if(sched(k,day))cnt[k]+=hv(c,k)});
+  cfg.habits.forEach((_,k)=>{if(sched(k,day))cnt[k]+=isQD(k)?(dn(p,c,k)?1:0):hv(c,k)});
  }
  const got=cnt.reduce((a,n,k)=>a+Math.min(n,T[k]),0),need0=T.reduce((a,b)=>a+b,0);
  return{cnt,T,jokers:j,pct:need0?got/need0*100:100,met:cnt.every((n,k)=>n>=T[k]),need:need0-got};
@@ -1009,7 +1015,7 @@ function render(){
  const pzd=pauseOf(selP,selDay);$('#pzMsg').hidden=!pzd;if(pzd)$('#pzMsg').textContent=`Pausa${pzd.p==='both'?' dos dois':' de '+nm(pzd.p)} de ${fmt(pd(pzd.from))} a ${fmt(pd(pzd.to))}${pzd.why?' · '+pzd.why:''}. Esses dias não contam como falha nem quebram a sequência.`;
  setHTML($('#habs'),HO().map(i=>{const h=cfg.habits[i],dis=c?.joker||ro?'disabled':'';
   if(!sched(i,selDay))return `<div class="hab off" data-ctx="hab" data-i="${i}"><span class="box">–</span>${esc(h)}<small class="mut" style="margin-left:auto">folga hoje</small></div>`;
-  if(isQ(i)){const v=c?.joker?'':(hv(c,i)||'');return `<div class="hab q ${hv(c,i)>0&&!c?.joker?'on':''}" data-ctx="hab" data-i="${i}"><span class="qn"><b>${esc(h)}</b><small>Semana: ${fN(wsc.cnt[i])}/${fN(wsc.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="qd" data-i="${i}" ${dis} aria-label="Menos">−</button><input id="q${i}" type="number" min="0" step="any" inputmode="decimal" data-ch="qv" data-i="${i}" value="${v}" placeholder="0" ${dis} aria-label="${esc(h)}"><button type="button" data-act="qu" data-i="${i}" ${dis} aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`}
+  if(isQ(i)){const v=c?.joker?'':(hv(c,i)||'');return `<div class="hab q ${dn(selP,c,i)&&!c?.joker?'on':''}" data-ctx="hab" data-i="${i}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(selP,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(wsc.cnt[i])}/${fN(wsc.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="qd" data-i="${i}" ${dis} aria-label="Menos">−</button><input id="q${i}" type="number" min="0" step="any" inputmode="decimal" data-ch="qv" data-i="${i}" value="${v}" placeholder="0" ${dis} aria-label="${esc(h)}"><button type="button" data-act="qu" data-i="${i}" ${dis} aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`}
   const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button>`}).join('')
   +`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa (toque para tirar)':'Usar o dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`
   +(canE?`<button class="hab ej" data-act="ejoker" ${balance(selP)<EJ?'disabled':''}><span class="box">+★</span>${balance(selP)<EJ?`Coringa de emergência: faltam ${EJ-balance(selP)} bobitos`:`Comprar coringa de emergência · ${EJ} bobitos`}</button>`:''));
@@ -1089,8 +1095,8 @@ function render(){
  renderCfg();
  for(const p of [0,1]){const el=$('#n'+p);if(el!==document.activeElement)el.value=nm(p)}
  {const O=HO();setHTML($('#habEdit'),O.map((i,pos)=>{const h=cfg.habits[i],hd=hDays(i);return `<div class="hbox" data-hi="${i}"><div class="hrow"><span class="hd" title="Arraste para reordenar" aria-hidden="true">⋮⋮</span><input id="he${i}" value="${esc(h)}" data-ch="habit" data-i="${i}" aria-label="Hábito ${pos+1}" maxlength="60"><button type="button" data-act="habdel" data-i="${i}" aria-label="Remover hábito" ${cfg.habits.length<2?'disabled':''}>×</button></div>
-  <div class="hq"><select data-ch="htype" data-i="${i}" aria-label="Tipo do hábito ${i+1}"><option value="b">Sim ou não</option><option value="q" ${isQ(i)?'selected':''}>Quantidade</option></select>${isQ(i)?`<input id="hu${i}" data-ch="hunit" data-i="${i}" value="${esc(unit(i))}" placeholder="Unidade: min, km, L" maxlength="12" aria-label="Unidade">`:''}</div>
-  <div class="tg">${PL().map(p=>`<label for="t${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="t${p}_${i}" type="number" min="0" ${isQ(i)?'':'max="7"'} step="any" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}" ${!isQ(i)&&hd?'disabled':''}> ${isQ(i)?esc(unit(i)||'no total'):'x'}/semana</span></label>`).join('')}</div>
+  <div class="hq"><select data-ch="htype" data-i="${i}" aria-label="Tipo do hábito ${i+1}"><option value="b">Sim ou não</option><option value="q" ${isQ(i)?'selected':''}>Quantidade</option></select>${isQ(i)?`<input id="hu${i}" data-ch="hunit" data-i="${i}" value="${esc(unit(i))}" placeholder="Unidade: min, km, L" maxlength="12" aria-label="Unidade"><select data-ch="hper" data-i="${i}" aria-label="Período da meta"><option value="w">Meta por semana (total)</option><option value="d" ${isQD(i)?'selected':''}>Meta por dia</option></select>`:''}</div>
+  <div class="tg">${PL().map(p=>isQD(i)?`<label for="dq${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="dq${p}_${i}" type="number" min="0" step="any" data-ch="dq" data-p="${p}" data-i="${i}" value="${dqv(p,i)}"> ${esc(unit(i)||'')}/dia</span><span><input id="t${p}_${i}" type="number" min="0" max="7" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}" ${hd?'disabled':''}> dias/semana</span></label>`:`<label for="t${p}_${i}" data-ctx="goal" data-p="${p}" data-i="${i}">${esc(nm(p))}<span><input id="t${p}_${i}" type="number" min="0" ${isQ(i)?'':'max="7"'} step="any" data-ch="target" data-p="${p}" data-i="${i}" value="${tgt(p,i)}" ${!isQ(i)&&hd?'disabled':''}> ${isQ(i)?esc(unit(i)||'no total'):'x'}/semana</span></label>`).join('')}</div>
   <div class="dayc"><span class="mut">Dias:</span>${[0,1,2,3,4,5,6].map(k=>{const d=(WS0()+k)%7;return `<button type="button" data-act="hday" data-i="${i}" data-v="${d}" aria-pressed="${!!hd&&hd.includes(d)}">${DN[d]}</button>`}).join('')}<small class="mut">${hd?(isQ(i)?'Só conta nesses dias':'Meta: '+hd.length+'x, nos dias marcados'):'Qualquer dia'}</small></div></div>`}).join(''))}
  renderMonth();renderTL();
  setHTML($('#punEdit'),puns().map((t,i)=>`<div class="hrow" data-ctx="punitem" data-i="${i}"><input id="pe${i}" value="${esc(t)}" data-ch="punname" data-i="${i}" aria-label="Punição ${i+1}" maxlength="140"><button type="button" data-act="pundel" data-i="${i}" aria-label="Remover punição" ${puns().length<3?'disabled':''}>×</button></div>`).join(''));
@@ -1124,13 +1130,13 @@ function cfgSave(next){
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const allT=()=>[0,1].map(p=>cfg.habits.map((_,i)=>tgt(p,i)));
-const setTgt=(p,i,v)=>{const T=allT();T[p][i]=isQ(i)?Math.max(0,Math.round((+v||0)*10)/10):Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
+const setTgt=(p,i,v)=>{const T=allT();T[p][i]=isQ(i)&&!isQD(i)?Math.max(0,Math.round((+v||0)*10)/10):Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
 const setMe=p=>{me=p;selP=p;try{localStorage.setItem('bobitos-me',String(p))}catch(x){}rebuild();render()};
 const buy=i=>{const f=cfg.favors[i];if(!f||me===null)return;const id=uid();put('spends',id,{id,p:me,name:f.name,price:+f.price||0,at:ds(new Date()),done:false})};
 const focusEl=id=>{const el=document.getElementById(id);if(!el)return;const dt=el.closest('details');if(dt&&!dt.open)dt.open=true;const inCfg=!!el.closest('#cfgPage');if(inCfg!==document.body.classList.contains('cfg'))go(inCfg?'config':'');setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{el.focus();el.select?.()},250)},60)};
 const pick=(p,d)=>{selP=p;selDay=d;render()};
 const addHab=()=>{const T=allT();T.forEach(r=>r.push(5));cfgSave({habits:[...cfg.habits,'Novo hábito'],targets:T,hq:[...HQ(),null],hdays:[...cfg.habits.map((_,i)=>hDays(i)),null],hord:[...HO(),cfg.habits.length]});focusEl('he'+(cfg.habits.length-1))};
-const delHab=i=>{if(cfg.habits.length<2)return;const T=allT().map(r=>r.filter((_,j)=>j!==i));cfgSave({habits:cfg.habits.filter((_,j)=>j!==i),targets:T,hq:HQ().filter((_,j)=>j!==i),hdays:cfg.habits.map((_,j)=>hDays(j)).filter((_,j)=>j!==i),hord:HO().filter(j=>j!==i).map(j=>j>i?j-1:j)})};
+const delHab=i=>{if(cfg.habits.length<2)return;const T=allT().map(r=>r.filter((_,j)=>j!==i));cfgSave({dq:[0,1].map(p=>cfg.habits.map((_,j)=>dqv(p,j)).filter((_,j)=>j!==i)),habits:cfg.habits.filter((_,j)=>j!==i),targets:T,hq:HQ().filter((_,j)=>j!==i),hdays:cfg.habits.map((_,j)=>hDays(j)).filter((_,j)=>j!==i),hord:HO().filter(j=>j!==i).map(j=>j>i?j-1:j)})};
 function buyJoker(){
  if(me===null||selP!==me)return;
  if(balance(me)<EJ){toast(`Faltam ${EJ-balance(me)} bobitos para o coringa de emergência.`);return}
@@ -1239,6 +1245,10 @@ document.addEventListener('change',e=>{
  if(k==='tq'){const pj=t.dataset.pj,v=Math.max(0,+String(t.value).replace(',','.')||0);ctxRun(pj,()=>editCheck(me,ds(new Date()),n=>{n.h[i]=v;n.joker=false}));render();return}
  if(k==='who'){const v=t.value==='both'?'both':+t.value;if(v!=='both'&&me!==null&&v!==me){const n=projName(),others=projects().filter(p=>p.id!==PROJ&&!p.arch&&(()=>{const w=projWho(p.id);return !(w===0||w===1)||w===me})());if(!others.length){toast('Este é o único projeto que você vê. Crie outro antes de passá-lo só para '+nm(v)+'.');renderCfg();return}cfgSave({who:v});rebuild();render();go('');toast(`"${n}" agora é só de ${nm(v)} e saiu das suas abas.`);return}cfgSave({who:v});return}
  if(k==='htype'){const q=HQ();q[i]=t.value==='q'?{unit:q[i]?.unit||''}:null;const T=allT();if(t.value==='b')T.forEach(r=>{r[i]=Math.min(7,Math.round(r[i])||5)});cfgSave({hq:q,targets:T});return}
+ if(k==='hper'){const q=HQ();const d=t.value==='d';q[i]={...(q[i]||{unit:''}),per:d?'d':'w'};const T=allT(),DQ=[0,1].map(p=>cfg.habits.map((_,j)=>dqv(p,j)));
+  [0,1].forEach(p=>{if(d){DQ[p][i]=Math.max(1,Math.round(T[p][i]/7*10)/10);T[p][i]=hDays(i)?.length||7}else{T[p][i]=Math.round(DQ[p][i]*(T[p][i]||7)*10)/10}});
+  cfgSave({hq:q,targets:T,dq:DQ});return}
+ if(k==='dq'){const DQ=[0,1].map(p=>cfg.habits.map((_,j)=>dqv(p,j)));DQ[+t.dataset.p][i]=Math.max(0,Math.round((+String(t.value).replace(',','.')||0)*100)/100);cfgSave({dq:DQ});return}
  if(k==='hunit'){const q=HQ();q[i]={...(q[i]||{}),unit:t.value.trim().slice(0,12)};cfgSave({hq:q});return}
  if(k==='pjname'){const L=projects().map(p=>p.id===PROJ?{...p,name:t.value.trim()||p.name}:p);saveMeta(L);return}
  if(k==='weekStart'){const v=+t.value;cfgSave({weekStart:v});wkOff=0;selDay=ds(new Date());toast(`A semana agora começa ${v===0||v===6?'no':'na'} ${DNL[v]}.`);return}
@@ -1400,7 +1410,7 @@ function savePrefs(){try{localStorage.setItem('bobitos-prefs',JSON.stringify(PRE
 document.addEventListener('click',e=>{const b=e.target.closest('button[data-pref]');if(!b)return;PREF[b.dataset.pref]=b.dataset.v;savePrefs()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('input[type=checkbox][data-pref]'))return;if(t.dataset.pref==='show')PREF.show[t.dataset.k]=t.checked;else PREF[t.dataset.pref]=t.checked;savePrefs()});
 if(!PREF.startSet)PREF.start='today';
-const AWAY=30*60*1000;
+const AWAY=5*60*1000;
 const lastSeen=()=>{try{return +localStorage.getItem('bobitos-seen')||0}catch(e){return 0}};
 const markSeen=()=>{try{localStorage.setItem('bobitos-seen',String(Date.now()))}catch(e){}};
 function applyStart(){const st=PREF.start||'today';if(st==='today')VIEW='today';else if(st!=='last'){VIEW='proj';PROJ=st}}
@@ -1409,7 +1419,7 @@ markSeen();setInterval(()=>{if(!document.hidden)markSeen()},60000);
 addEventListener('pagehide',markSeen);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){markSeen();return}if(Date.now()-lastSeen()>=AWAY){applyStart();if(VIEW==='proj')setProj(PROJ);else{try{localStorage.setItem('bobitos-view','today')}catch(e){}render()}if(document.body.classList.contains('cfg')||document.body.classList.contains('np'))go('');scrollTo(0,0)}markSeen()});
 {const q=new URLSearchParams(location.search).get('abrir');if(q){if(q==='hoje')VIEW='today';else{VIEW='proj';PROJ=q}try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}}}
-$('#startSel').addEventListener('change',e=>{PREF.start=e.target.value;PREF.startSet=true;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}toast(e.target.value==='last'?'Depois de 30 minutos, o app volta na última aba usada.':e.target.value==='today'?'Depois de 30 minutos, o app abre na visão Hoje.':`Depois de 30 minutos, o app abre em "${projName(e.target.value)}".`)});
+$('#startSel').addEventListener('change',e=>{PREF.start=e.target.value;PREF.startSet=true;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(x){}toast(e.target.value==='last'?'Depois de 5 minutos, o app volta na última aba usada.':e.target.value==='today'?'Depois de 5 minutos, o app abre na visão Hoje.':`Depois de 5 minutos, o app abre em "${projName(e.target.value)}".`)});
 applyPrefs();
 $('#muralD').addEventListener('toggle',()=>{const o=$('#muralD').open;if(o!==!!PREF.muralOpen){PREF.muralOpen=o;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(e){}}});
 
@@ -1423,12 +1433,12 @@ function renderToday(){
   const html=ctxRun(p.id,()=>{
    if(!inP(me))return '';
    const c=chk(me,td),ws=weekScore(me,wkStart(d0)),o=1-me,pz=pauseOf(me,td),HS=HO().filter(i=>sched(i,td));
-   if(!pz)HS.forEach(i=>{tot++;if(c?.joker||hv(c,i)>0)done++});
+   if(!pz)HS.forEach(i=>{tot++;if(c?.joker||dn(me,c,i))done++});
    const habs=pz?`<div class="pzm">Em pausa${pz.why?': '+esc(pz.why):''} até ${fmt(pd(pz.to))}.</div>`:!HS.length?'<div class="mut">Nenhum hábito hoje. Folga!</div>':HS.map(i=>{const h=cfg.habits[i];
     if(c?.joker)return `<div class="hab" aria-disabled="true"><span class="box">★</span>${esc(h)}</div>`;
-    if(isQ(i))return `<div class="hab q ${hv(c,i)>0?'on':''}"><span class="qn"><b>${esc(h)}</b><small>Semana: ${fN(ws.cnt[i])}/${fN(ws.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="tqd" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Menos">−</button><input type="number" min="0" step="any" inputmode="decimal" data-ch="tq" data-pj="${esc(p.id)}" data-i="${i}" value="${hv(c,i)||''}" placeholder="0" aria-label="${esc(h)}"><button type="button" data-act="tqu" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`;
+    if(isQ(i))return `<div class="hab q ${dn(me,c,i)?'on':''}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(me,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(ws.cnt[i])}/${fN(ws.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="tqd" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Menos">−</button><input type="number" min="0" step="any" inputmode="decimal" data-ch="tq" data-pj="${esc(p.id)}" data-i="${i}" value="${hv(c,i)||''}" placeholder="0" aria-label="${esc(h)}"><button type="button" data-act="tqu" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`;
     const on=hv(c,i)>0;return `<button class="hab" data-act="th" data-pj="${esc(p.id)}" data-i="${i}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span>${esc(h)}<span class="mut" style="margin-left:auto;font-size:13px;font-weight:500">${fN(ws.cnt[i])}/${fN(ws.T[i])}x</span></button>`}).join('');
-   const oc=inP(o)?chk(o,td):null,odone=inP(o)?HO().filter(i=>sched(i,td)&&(oc?.joker||hv(oc,i)>0)).length:null,oL=HO().filter(i=>sched(i,td)).length;
+   const oc=inP(o)?chk(o,td):null,odone=inP(o)?HO().filter(i=>sched(i,td)&&(oc?.joker||dn(o,oc,i))).length:null,oL=HO().filter(i=>sched(i,td)).length;
    return `<div class="card tdc" style="--pc:${esc(pCol(p.id))}"><h3>${esc(p.name)}</h3><div class="mut" style="font-size:14px">${ws.met?'Metas da semana batidas!':`Faltam ${ws.need} para as metas da semana`}${c?.joker?' · dia coringa':''}</div><div class="habs">${habs}</div>${odone!==null?`<div class="tdo mut">${esc(nm(o))} hoje: ${pauseOf(o,td)?'em pausa':odone+'/'+oL}</div>`:''}<button type="button" data-act="proj" data-id="${esc(p.id)}" style="margin-top:12px;width:100%">Abrir ${esc(p.name)}</button></div>`;
   });
   if(html)cards.push(html);
@@ -1451,9 +1461,9 @@ function renderMonth(){
  box.innerHTML=PL().map(p=>{
   if(!days.length)return `<div class="card"><h3>${esc(nm(p))}</h3><p class="mut">Mês ainda não começou.</p></div>`;
   let checks=0,activeD=0,run=0,best=0;const wd=Array(7).fill(0),wn=Array(7).fill(0),hs=cfg.habits.map(()=>0);
-  for(const d of days){const c=chk(p,ds(d)),n=c?.joker?cfg.habits.length:cfg.habits.filter((_,i)=>hv(c,i)>0).length;
+  for(const d of days){const c=chk(p,ds(d)),n=c?.joker?cfg.habits.length:cfg.habits.filter((_,i)=>dn(p,c,i)).length;
    wd[d.getDay()]+=n;wn[d.getDay()]++;if(n){activeD++;run++;best=Math.max(best,run)}else run=0;
-   if(c&&!c.joker){checks+=cfg.habits.filter((_,i)=>hv(c,i)>0).length;cfg.habits.forEach((_,i)=>{hs[i]+=hv(c,i)})}}
+   if(c&&!c.joker){checks+=cfg.habits.filter((_,i)=>dn(p,c,i)).length;cfg.habits.forEach((_,i)=>{hs[i]+=isQD(i)?(dn(p,c,i)?1:0):hv(c,i)})}}
   const ratio=cfg.habits.map((_,i)=>{const exp=tgt(p,i)/7*days.length;return exp?hs[i]/exp:1});
   const worst=ratio.length?ratio.indexOf(Math.min(...ratio)):-1;
   const avg=wd.map((v,i)=>wn[i]?v/wn[i]:null),cand=avg.map((v,i)=>[v,i]).filter(x=>x[0]!==null);
@@ -1489,16 +1499,18 @@ addEventListener('pointercancel',()=>{if(drag?.el)drag.el.classList.remove('drag
 
 $('#pzF').addEventListener('submit',e=>{e.preventDefault();const w=$('#pzWho').value,f=$('#pzFrom').value,t=$('#pzTo').value;if(!f||!t){toast('Escolha as datas da pausa.');return}if(t<f){toast('A data final precisa ser depois da inicial.');return}cfgSave({pauses:[...PAUSES(),{p:w==='both'?'both':+w,from:f,to:t,why:$('#pzWhy').value.trim().slice(0,60)}]});$('#pzFrom').value='';$('#pzTo').value='';$('#pzWhy').value='';toast('Pausa adicionada.')});
 /* adicionar hábito na checklist */
-function ahToggle(open){$('#ahF').hidden=!open;$('#ahOpen').hidden=open;$('#ahOpen').setAttribute('aria-expanded',String(open));if(open){$('#ahName').value='';$('#ahType').value='b';$('#ahUnit').value='';$('#ahT').value='5';$('#ahT').max='7';$('#ahUL').hidden=true;$('#ahTL').textContent='Meta (x/semana)';setTimeout(()=>$('#ahName').focus(),20)}else $('#ahOpen').focus()}
+function ahToggle(open){$('#ahF').hidden=!open;$('#ahOpen').hidden=open;$('#ahOpen').setAttribute('aria-expanded',String(open));if(open){$('#ahName').value='';$('#ahType').value='b';$('#ahUnit').value='';$('#ahT').value='5';$('#ahT').max='7';$('#ahUL').hidden=true;$('#ahPL').hidden=true;$('#ahPer').value='d';$('#ahTL').textContent='Meta (x/semana)';setTimeout(()=>$('#ahName').focus(),20)}else $('#ahOpen').focus()}
 $('#ahOpen').addEventListener('click',()=>ahToggle(true));
 $('#ahNo').addEventListener('click',()=>ahToggle(false));
 $('#ahF').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();ahToggle(false)}});
-$('#ahType').addEventListener('change',()=>{const q=$('#ahType').value==='q';$('#ahUL').hidden=!q;$('#ahTL').textContent=q?'Meta (total/semana)':'Meta (x/semana)';$('#ahT').value=q?'60':'5';if(q)$('#ahT').removeAttribute('max');else $('#ahT').max='7'});
+const ahLab=()=>{const q=$('#ahType').value==='q',d=$('#ahPer').value==='d';$('#ahUL').hidden=!q;$('#ahPL').hidden=!q;$('#ahTL').textContent=!q?'Meta (x/semana)':d?'Quanto por dia':'Total por semana';if(q)$('#ahT').removeAttribute('max');else $('#ahT').max='7'};
+$('#ahType').addEventListener('change',()=>{const q=$('#ahType').value==='q';$('#ahT').value=q?($('#ahPer').value==='d'?'2':'60'):'5';ahLab()});
+$('#ahPer').addEventListener('change',()=>{$('#ahT').value=$('#ahPer').value==='d'?'2':'60';ahLab()});
 $('#ahF').addEventListener('submit',e=>{
  e.preventDefault();const name=$('#ahName').value.trim();if(!name){$('#ahName').focus();toast('Dê um nome ao hábito.');return}
- const q=$('#ahType').value==='q',v=Math.max(0,+String($('#ahT').value).replace(',','.')||0),t=q?v:Math.min(7,Math.round(v)||5);
- const T=allT();T.forEach(r=>r.push(t));
- cfgSave({habits:[...cfg.habits,name],targets:T,hq:[...HQ(),q?{unit:$('#ahUnit').value.trim().slice(0,12)}:null],hdays:[...cfg.habits.map((_,i)=>hDays(i)),null],hord:[...HO(),cfg.habits.length]});
+ const q=$('#ahType').value==='q',qd=q&&$('#ahPer').value==='d',v=Math.max(0,+String($('#ahT').value).replace(',','.')||0),t=qd?7:q?v:Math.min(7,Math.round(v)||5);
+ const T=allT();T.forEach(r=>r.push(t));const DQ=[0,1].map(p=>[...cfg.habits.map((_,j)=>dqv(p,j)),qd?v:1]);
+ cfgSave({dq:DQ,habits:[...cfg.habits,name],targets:T,hq:[...HQ(),q?{unit:$('#ahUnit').value.trim().slice(0,12),per:qd?'d':'w'}:null],hdays:[...cfg.habits.map((_,i)=>hDays(i)),null],hord:[...HO(),cfg.habits.length]});
  ahToggle(false);toast(`Hábito "${name}" adicionado.`);
 });
 /* desfazer */
@@ -1595,12 +1607,12 @@ function renderNP(){
  $('#npCols').innerHTML=PCOL.map(c=>`<button type="button" data-np="col" data-v="${c}" aria-pressed="${NP.color===c}" aria-label="Cor ${c}" style="background:${c}"></button>`).join('');
  $('#npWho').innerHTML=[['both','Os dois'],[0,'Só '+nm(0)],[1,'Só '+nm(1)]].map(([v,l])=>`<button type="button" data-np="who" data-v="${v}" aria-pressed="${NP.who===v}">${esc(l)}</button>`).join('');
  $('#npHabs').innerHTML=NP.habs.map((h,i)=>`<div class="nhb"><div class="nhr1"><label>Hábito ${i+1}<input data-nph="n" data-i="${i}" value="${esc(h.n)}" maxlength="60" placeholder="Ex.: Fiz exercício"></label><button type="button" data-np="delhab" data-i="${i}" aria-label="Remover hábito" ${NP.habs.length<2?'disabled':''}>×</button></div>
-  <div class="nhr2"><label>Tipo<select data-nph="q" data-i="${i}"><option value="b">Sim ou não</option><option value="q" ${h.q?'selected':''}>Quantidade</option></select></label>${h.q?`<label>Unidade<input data-nph="u" data-i="${i}" value="${esc(h.u)}" maxlength="12" placeholder="min, km, L"></label>`:''}${WP.map(p=>`<label>${esc(nm(p))}${h.q?' (total)':' (x/sem.)'}<input type="number" min="0" ${h.q?'':'max="7"'} step="any" data-nph="t" data-p="${p}" data-i="${i}" value="${h.t[p]}" aria-label="Meta de ${esc(nm(p))}"></label>`).join('')}</div></div>`).join('');
+  <div class="nhr2"><label>Tipo<select data-nph="q" data-i="${i}"><option value="b">Sim ou não</option><option value="q" ${h.q?'selected':''}>Quantidade</option></select></label>${h.q?`<label>Unidade<input data-nph="u" data-i="${i}" value="${esc(h.u)}" maxlength="12" placeholder="min, km, L"></label><label>Meta<select data-nph="per" data-i="${i}"><option value="w">Por semana</option><option value="d" ${h.per==='d'?'selected':''}>Por dia</option></select></label>`:''}${WP.map(p=>`<label>${esc(nm(p))}${h.q?(h.per==='d'?' (por dia)':' (total/sem.)'):' (x/sem.)'}<input type="number" min="0" ${h.q?'':'max="7"'} step="any" data-nph="t" data-p="${p}" data-i="${i}" value="${h.t[p]}" aria-label="Meta de ${esc(nm(p))}"></label>`).join('')}</div></div>`).join('');
  $('#npModes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button type="button" class="mode" data-np="mode" data-k="${k}" aria-pressed="${NP.mode===k}"><b>${v[0]}</b><span class="mut">${v[1]}</span></button>`).join('');
  $('#npFeat').innerHTML=ftHTML(k=>NP.feat[k],'data-npf');
 }
 document.addEventListener('input',e=>{const t=e.target;if(!NP||!t.dataset?.nph)return;const h=NP.habs[+t.dataset.i];if(!h)return;const k=t.dataset.nph;if(k==='n')h.n=t.value;else if(k==='u')h.u=t.value;else if(k==='t')h.t[+t.dataset.p]=h.q?Math.max(0,+t.value||0):Math.min(7,Math.max(0,Math.round(+t.value)||0))});
-document.addEventListener('change',e=>{const t=e.target;if(!NP||t.dataset?.nph!=='q')return;const h=NP.habs[+t.dataset.i];if(!h)return;h.q=t.value==='q';if(!h.q)h.t=h.t.map(v=>Math.min(7,Math.round(v)||5));renderNP()});
+document.addEventListener('change',e=>{const t=e.target;if(NP&&t.dataset?.nph==='per'){const h=NP.habs[+t.dataset.i];if(h){h.per=t.value;h.t=h.t.map(()=>t.value==='d'?2:60);renderNP()}return}if(!NP||t.dataset?.nph!=='q')return;const h=NP.habs[+t.dataset.i];if(!h)return;h.q=t.value==='q';if(!h.q)h.t=h.t.map(v=>Math.min(7,Math.round(v)||5));renderNP()});
 document.addEventListener('change',e=>{const t=e.target;if(!NP||!t.dataset?.npf)return;NP.feat[t.dataset.npf]=t.checked;if(t.dataset.npf==='coins'&&!t.checked)NP.feat.shop=false;NP.mode=Object.keys(MODES).find(k=>FEATS.every(([f])=>(MODES[k][2][f]??true)===!!NP.feat[f]))||'custom';renderNP()});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-np]');if(!b||!NP)return;const a=b.dataset.np;
@@ -1622,7 +1634,7 @@ function createProj(){
  const ws0=+$('#npWs').value,jk=+$('#npJk').value,feat={...NP.feat},dur=+$('#npDur').value||0,pst=ds(new Date()),pen=dur?ds(addD(new Date(),dur-1)):null;
  saveMeta([...projects(),{id,name,color:NP.color}]);
  setProj(id);
- put('cfg','main',{habits:H.map(h=>h.n.trim()),hq:H.map(h=>h.q?{unit:h.u.trim()}:null),who:NP.who,targets:[H.map(h=>h.t[0]),H.map(h=>h.t[1])],weekStart:ws0,jokers:jk,feat,start:dur?pst:null,end:pen,favors:feat.shop?structuredClone(DEF.favors):[],puns:[...DEF.puns]});
+ put('cfg','main',{habits:H.map(h=>h.n.trim()),hq:H.map(h=>h.q?{unit:h.u.trim(),per:h.per==='d'?'d':'w'}:null),dq:[0,1].map(p=>H.map(h=>h.q&&h.per==='d'?h.t[p]:1)),who:NP.who,targets:[0,1].map(p=>H.map(h=>h.q&&h.per==='d'?7:h.t[p])),weekStart:ws0,jokers:jk,feat,start:dur?pst:null,end:pen,favors:feat.shop?structuredClone(DEF.favors):[],puns:[...DEF.puns]});
  NP=null;go('');toast(`Projeto "${name}" criado!`);
 }
 
