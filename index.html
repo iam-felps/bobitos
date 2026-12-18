@@ -407,6 +407,7 @@ footer{padding:20px 0 40px;font-size:14px}
    <div class="card" id="cfg-ft">
     <h3>Recursos deste projeto</h3><p class="note">Vale para os dois, neste projeto. Desligue o que não fizer sentido.</p>
     <label for="whoSel" class="lbl" style="margin-top:4px">Quem participa</label>
+    <p class="note" style="margin:0 0 6px">Projetos individuais só aparecem para o dono, no aparelho em que ele escolheu "Eu sou".</p>
     <select id="whoSel" data-ch="who"><option value="both">Os dois</option><option value="0">Só o jogador 1</option><option value="1">Só o jogador 2</option></select>
     <div id="ftList"></div>
    </div>
@@ -658,7 +659,9 @@ let RAW={cfg:null,meta:null};
 const DEFP={habits:['Novo hábito'],targets:[[5],[5]],favors:[]};
 function projects(){const L=RAW.meta?.projects;return Array.isArray(L)&&L.length?L:[{id:'saude',name:'Saúde'}]}
 const projName=(id=PROJ)=>projects().find(p=>p.id===id)?.name||'Projeto';
-const visProj=()=>{const L=projects().filter(p=>!p.arch);return L.length?L:projects().slice(0,1)};
+const projWho=id=>(id==='saude'?RAW.cfg:RAW[id+'.cfg'])?.who;
+const canSee=id=>{const w=projWho(id);return !(w===0||w===1)||w===me};
+const visProj=()=>{const L=projects().filter(p=>!p.arch&&canSee(p.id));return L.length?L:(projects().filter(p=>canSee(p.id)).slice(0,1).length?projects().filter(p=>canSee(p.id)).slice(0,1):projects().slice(0,1))};
 const pMeta=(id=PROJ)=>projects().find(p=>p.id===id)||{id,name:'Projeto'};
 const pCol=(id=PROJ)=>pMeta(id).color||(id==='saude'?PCOL[0]:PCOL[1]);
 const pIco=(id=PROJ)=>pMeta(id).icon||(id==='saude'?'💪':'⭐');
@@ -666,7 +669,7 @@ const setMetaFor=(id,patch)=>saveMeta(projects().map(p=>p.id===id?{...p,...patch
 let SYNC=null,etag=null,lastRemote=null,dirty=false,syncing=false,again=false,syncT=null,lastOk=0;
 try{SYNC=JSON.parse(localStorage.getItem(TKEY)||'null')}catch(e){}
 function rebuild(){
- if(!projects().some(p=>p.id===PROJ))PROJ=visProj()[0].id;
+ if(!visProj().some(p=>p.id===PROJ)&&!(projects().find(p=>p.id===PROJ)?.arch&&canSee(PROJ)))PROJ=visProj()[0].id;
  const D=PROJ==='saude'?DEF:{...DEF,...DEFP},base=RAW[CK()];
  cfg=base?{...D,...base}:structuredClone(D);
  cfg.names=RAW.cfg?.names||DEF.names;
@@ -955,7 +958,7 @@ function renderCfg(){
  $('#pjList').innerHTML=visProj().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" aria-pressed="${p.id===PROJ}">${esc(p.name)}</button>`).join('')+'<button type="button" data-act="newproj">+ Novo projeto</button>';
  const ae=document.activeElement,setv=(id,v)=>{const el=$('#'+id);if(el&&el!==ae)el.value=v};
  $('#pjCols').innerHTML=PCOL.map(c=>`<button type="button" data-act="pjc" data-v="${c}" aria-pressed="${pCol()===c}" aria-label="Cor ${c}" style="background:${c}"></button>`).join('');
- const ar=projects().filter(p=>p.arch);
+ const ar=projects().filter(p=>p.arch&&canSee(p.id));
  $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>`<div class="arow"><span>${esc(p.name)}</span><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button></div>`).join(''):'';
  const ws=$('#whoSel');ws.options[1].text='Só '+nm(0);ws.options[2].text='Só '+nm(1);setv('whoSel',cfg.who===0||cfg.who===1?String(cfg.who):'both');
  setv('wsSel',WS0());setv('jkSel',jokerMax());setv('bCheck',coinCheck());setv('bWeek',coinWeek());
@@ -971,7 +974,7 @@ function cfgSave(next){
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const allT=()=>[0,1].map(p=>cfg.habits.map((_,i)=>tgt(p,i)));
 const setTgt=(p,i,v)=>{const T=allT();T[p][i]=isQ(i)?Math.max(0,Math.round((+v||0)*10)/10):Math.min(7,Math.max(0,Math.round(+v)||0));cfgSave({targets:T})};
-const setMe=p=>{me=p;selP=p;try{localStorage.setItem('bobitos-me',String(p))}catch(x){}render()};
+const setMe=p=>{me=p;selP=p;try{localStorage.setItem('bobitos-me',String(p))}catch(x){}rebuild();render()};
 const buy=i=>{const f=cfg.favors[i];if(!f||me===null)return;const id=uid();put('spends',id,{id,p:me,name:f.name,price:+f.price||0,at:ds(new Date()),done:false})};
 const focusEl=id=>{const el=document.getElementById(id);if(!el)return;const dt=el.closest('details');if(dt&&!dt.open)dt.open=true;const inCfg=!!el.closest('#cfgPage');if(inCfg!==document.body.classList.contains('cfg'))go(inCfg?'config':'');setTimeout(()=>{el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{el.focus();el.select?.()},250)},60)};
 const pick=(p,d)=>{selP=p;selDay=d;render()};
@@ -1072,7 +1075,7 @@ document.addEventListener('change',e=>{
  const i=+t.dataset.i;
  if(k==='qv'){editCheck(selP,selDay,n=>{n.h[i]=Math.max(0,+String(t.value).replace(',','.')||0);n.joker=false});return}
  if(k==='tq'){const pj=t.dataset.pj,v=Math.max(0,+String(t.value).replace(',','.')||0);ctxRun(pj,()=>editCheck(me,ds(new Date()),n=>{n.h[i]=v;n.joker=false}));render();return}
- if(k==='who'){cfgSave({who:t.value==='both'?'both':+t.value});return}
+ if(k==='who'){const v=t.value==='both'?'both':+t.value;if(v!=='both'&&me!==null&&v!==me){const n=projName(),others=projects().filter(p=>p.id!==PROJ&&!p.arch&&(()=>{const w=projWho(p.id);return !(w===0||w===1)||w===me})());if(!others.length){toast('Este é o único projeto que você vê. Crie outro antes de passá-lo só para '+nm(v)+'.');renderCfg();return}cfgSave({who:v});rebuild();render();go('');toast(`"${n}" agora é só de ${nm(v)} e saiu das suas abas.`);return}cfgSave({who:v});return}
  if(k==='htype'){const q=HQ();q[i]=t.value==='q'?{unit:q[i]?.unit||''}:null;const T=allT();if(t.value==='b')T.forEach(r=>{r[i]=Math.min(7,Math.round(r[i])||5)});cfgSave({hq:q,targets:T});return}
  if(k==='hunit'){const q=HQ();q[i]={...(q[i]||{}),unit:t.value.trim().slice(0,12)};cfgSave({hq:q});return}
  if(k==='pjname'){const L=projects().map(p=>p.id===PROJ?{...p,name:t.value.trim()||p.name}:p);saveMeta(L);return}
