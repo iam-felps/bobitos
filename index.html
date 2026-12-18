@@ -39,8 +39,8 @@ input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--car
 header{background:var(--sage);color:var(--sageInk);padding:14px 0 6px}
 header h1{font-size:clamp(32px,6vw,48px)}
 #secChecks{padding-top:18px}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px max(18px,calc((100% - 1240px)/2 + 18px)) 0;border-bottom:3px solid var(--ink);background:var(--sage)}
-.tabs button{flex:none;border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-3px;background:var(--soft);color:var(--ink);font-size:16px;padding:8px 18px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(18px,calc((100% - 1240px)/2 + 18px)) 0;border-bottom:3px solid var(--ink);background:var(--sage)}
+.tabs button{border-bottom:0;border-radius:12px 12px 0 0;margin-bottom:-3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--soft);color:var(--ink);font-size:16px;padding:8px 18px}
 .tabs button[aria-pressed=true]{background:var(--bg);border-bottom:3px solid var(--bg)}
 .tabs .new{background:none;border-style:dashed;color:var(--sageInk)}
 #secScore{padding-top:6px}
@@ -172,7 +172,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .done{display:flex;align-items:center;gap:8px;font-weight:700}
 .done input{width:22px;height:22px;accent-color:var(--acc)}
 </style>
-<section class="home" style="background:var(--soft);border-block:3px solid var(--ink)">
+<section class="home" id="secCourt" style="background:var(--soft);border-block:3px solid var(--ink)">
  <div class="wrap">
   <h2>Tribunal das semanas</h2>
   <p style="margin-top:-6px">Quem não bate as metas da semana recebe uma punição para a semana seguinte: o outro escolhe qual é, ou o punido arrisca a <b>roleta da desgraça</b>. Quem cumpriu define os detalhes (o toque, as músicas, a foto). Se os dois falharem, os dois giram.</p>
@@ -271,6 +271,20 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .rules{padding-left:20px;margin:14px 0 0}
 body:not(.cfg) #cfgPage{display:none}
 body.cfg .home{display:none}
+body:not(.np) #npPage{display:none}
+body.np .home,body.np #cfgPage{display:none}
+.npw{display:grid;gap:18px;max-width:760px;padding-top:18px;padding-bottom:40px}
+.npw h3{font-size:22px}
+.npw .lbl{display:block;font-weight:700;margin:14px 0 6px}
+.nhr{display:grid;grid-template-columns:minmax(0,1fr) 74px 74px 44px;gap:8px;align-items:end;margin-bottom:8px}
+.nhr label{font-size:13px;display:grid;gap:2px}
+.nhr button{min-width:44px;padding:0}
+.modes{display:grid;gap:10px}
+.mode{text-align:left;display:grid;gap:2px;padding:12px 14px;font-weight:500}
+.mode b{font-size:17px}
+.mode[aria-pressed=true]{background:var(--tint);outline:3px solid var(--acc);outline-offset:1px}
+.npEnd{display:grid;gap:4px}
+.npGo{min-height:56px;font-size:19px;background:var(--acc);color:var(--accTxt)}
 #cfgPage{padding:0 0 40px}
 .cfgTop{background:var(--sage);color:var(--sageInk);border-bottom:3px solid var(--ink);padding:18px 0}
 .cfgTop .wrap{display:flex;align-items:center;gap:14px}
@@ -291,21 +305,45 @@ body.cfg .home{display:none}
 .sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
 .tgl{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:500;min-height:32px;cursor:pointer}
 .tgl input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.ft{align-items:flex-start}
+.ft span{display:grid;gap:1px}
+.ft small{color:var(--mut);font-size:13px;font-weight:400}
 select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:9px 11px;width:100%;min-height:44px}
+.pjl{display:flex;flex-wrap:wrap;gap:8px}
+.pjl button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .nums label{display:grid;gap:4px;font-size:14px;font-weight:500}
 footer{padding:20px 0 40px;font-size:14px}
 </style>
+<section id="npPage">
+ <div class="cfgTop"><div class="wrap"><button type="button" data-act="home" class="back">‹ Cancelar</button><h2>Montar projeto</h2></div></div>
+ <div class="wrap npw">
+  <p class="note" style="font-size:16px">Cada projeto tem hábitos, metas, bobitos, tribunal, loja e mural próprios. Os jogadores e a sincronização são os mesmos em todos.</p>
+  <div class="card"><h3>1. Nome</h3><label for="npName" class="lbl">Como vai se chamar?</label><input id="npName" maxlength="30" placeholder="Ex.: Estudos, Finanças, Casa"></div>
+  <div class="card"><h3>2. Comece com um modelo</h3><p class="note">Preenche os hábitos e as metas. Dá para mudar tudo depois.</p><div class="pjl" id="npTpl"></div></div>
+  <div class="card"><h3>3. Hábitos e metas</h3><p class="note">Quantas vezes por semana cada um precisa cumprir. Para hábitos diários, use 7.</p><div id="npHabs"></div><button type="button" data-np="addhab">Adicionar hábito</button></div>
+  <div class="card"><h3>4. Como vocês querem jogar?</h3><div class="modes" id="npModes"></div><h3 style="font-size:18px;margin-top:16px">Ajuste fino</h3><div id="npFeat"></div></div>
+  <div class="card"><h3>5. Semana</h3>
+   <label for="npWs" class="lbl">A semana começa em</label><select id="npWs"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+   <label for="npJk" class="lbl">Dias coringa por semana</label><select id="npJk"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
+  </div>
+  <div class="npEnd"><p id="npErr" class="risk" hidden style="font-weight:700;margin:0 0 10px"></p><button type="button" class="npGo" data-np="create">Criar projeto</button></div>
+ </div>
+</section>
 <section id="cfgPage">
  <div class="cfgTop"><div class="wrap"><button type="button" data-act="home" class="back">‹ Voltar</button><h2>Configurações <span class="mut" style="font-size:.6em" id="cfgProj"></span></h2></div></div>
- <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-pj">Projeto</a><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sec">Seções</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
+ <nav class="cfgNav wrap scroll" aria-label="Seções das configurações"><a href="#cfg-pj">Projeto</a><a href="#cfg-ft">Recursos</a><a href="#cfg-ap">Aparência</a><a href="#cfg-sem">Semana</a><a href="#cfg-jog">Jogadores e metas</a><a href="#cfg-rol">Roleta</a><a href="#cfg-bob">Bobitos</a><a href="#cfg-sec">Seções</a><a href="#cfg-sync">Sincronização</a><a href="#cfg-dad">Dados</a></nav>
  <div class="wrap set">
    <div class="card" id="cfg-pj">
     <h3>Projeto: <span id="cfgProj2"></span></h3><p class="note">As configurações marcadas "neste projeto" valem só para ele. Troque de projeto pelas abas no topo da página.</p>
+    <span class="lbl">Escolher projeto</span><div class="pjl" id="pjList"></div>
     <label for="pjName" class="lbl">Nome do projeto</label><input id="pjName" data-ch="pjname" maxlength="30">
-    <button type="button" data-act="newproj" style="width:100%;margin-top:10px">+ Novo projeto</button>
     <button type="button" id="pjDel" style="width:100%;margin-top:8px;color:var(--coral)">Excluir este projeto</button>
     <div id="pjAsk" hidden style="margin-top:10px;padding:10px;border:2px dashed var(--coral);border-radius:12px">Excluir o projeto e tirar dele todas as abas e dados da tela? Não dá para desfazer pela página. <div style="display:flex;gap:8px;margin-top:8px"><button type="button" id="pjYes">Excluir</button><button type="button" id="pjNo">Cancelar</button></div></div>
+   </div>
+   <div class="card" id="cfg-ft">
+    <h3>Recursos deste projeto</h3><p class="note">Vale para os dois, neste projeto. Desligue o que não fizer sentido.</p>
+    <div id="ftList"></div>
    </div>
    <div class="card" id="cfg-ap">
     <h3>Aparência</h3><p class="note">Só neste aparelho.</p>
@@ -403,10 +441,6 @@ footer{padding:20px 0 40px;font-size:14px}
 #wRot{width:100%;height:100%;transform-origin:50% 50%;transition:transform 4.2s cubic-bezier(.12,.7,.08,1);will-change:transform}
 .ptr{z-index:1;position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:26px solid var(--ink)}
 #wRes{font-family:"Baloo 2";font-size:24px;font-weight:800;line-height:1.15;min-height:1.2em}
-#npBox{position:fixed;inset:0;z-index:60;background:rgb(0 0 0 / .55);display:grid;place-items:center;padding:16px}
-#npBox[hidden]{display:none}
-#npBox .card{width:min(460px,100%)}
-#npBox .lbl{display:block;font-weight:700;margin:12px 0 6px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:70;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;max-width:92vw;box-shadow:4px 4px 0 var(--acc)}
 #toast[hidden]{display:none}
 </style>
@@ -418,15 +452,6 @@ footer{padding:20px 0 40px;font-size:14px}
   <div id="wRes" aria-live="polite"></div>
   <div style="display:flex;gap:8px"><button id="wGo" class="spin">Girar</button><button id="wClose">Fechar</button></div>
  </div>
-</div>
-<div id="npBox" hidden role="dialog" aria-modal="true" aria-labelledby="npT">
- <form class="card" id="npF">
-  <h3 id="npT" style="font-size:26px">Novo projeto</h3>
-  <p class="note">Cada projeto tem hábitos, metas, bobitos, tribunal, loja e mural próprios. Os jogadores e a sincronização são os mesmos.</p>
-  <label for="npName" class="lbl">Nome do projeto</label><input id="npName" maxlength="30" placeholder="Ex.: Estudos, Finanças, Casa">
-  <label for="npHab" class="lbl">Hábitos (um por linha)</label><textarea id="npHab" rows="3" maxlength="400" placeholder="Ex.: Estudei 1 hora&#10;Revisei os flashcards"></textarea>
-  <div style="display:flex;gap:8px;margin-top:14px"><button>Criar projeto</button><button type="button" id="npNo">Cancelar</button></div>
- </form>
 </div>
 <div id="toast" role="status" hidden></div>
 
@@ -444,6 +469,8 @@ const DEF={names:['Filipe','Amanda'],habits:['Fiz exercício','Comi dentro do co
 const PRESETS=['Vi que hoje não teve exercício 👀','O sofá mandou lembranças','Tô na frente, hein','Já escolhi as músicas da sua punição','Bora, preguiça!','Orgulho de você hoje'];
 const SB=()=>{const v=Array.isArray(cfg.sb)?cfg.sb:[3,5,15];return [[7,+v[0]||0],[14,+v[1]||0],[30,+v[2]||0]]};
 const num=(v,d)=>{const n=+v;return v!==undefined&&v!==null&&v!==''&&Number.isFinite(n)?n:d};
+const FEAT0={pun:true,coins:true,shop:true,mural:true,ach:true,streak:true};
+const F=k=>{const f=cfg?.feat;return f&&k in f?!!f[k]:FEAT0[k]};
 const coinCheck=()=>num(cfg.coinCheck,1),coinWeek=()=>num(cfg.coinWeek,5),jokerMax=()=>num(cfg.jokers,1);
 let cfg=structuredClone(DEF);
 const S={checks:{},weeks:{},spends:{},taunts:{}};
@@ -723,17 +750,17 @@ function render(){
  const lastTo=p=>Object.values(S.taunts).filter(t=>t.to===p).sort((a,b)=>(b.at||0)-(a.at||0))[0];
  $('#score').innerHTML=[0,1].map(p=>{
   const s=sc[p],st=streak(p),lt=lastTo(p);
-  const msg=s.met?'Já escapou da punição. Agora é lucro em bobitos.':`Faltam ${s.need} ${s.need===1?'check':'checks'} para escapar da punição.`;
+  const msg=F('pun')?(s.met?(F('coins')?'Já escapou da punição. Agora é lucro em bobitos.':'Já escapou da punição.'):`Faltam ${s.need} ${s.need===1?'check':'checks'} para escapar da punição.`):(s.met?'Metas da semana batidas!':`Faltam ${s.need} ${s.need===1?'check':'checks'} para bater as metas da semana.`);
   const next=SB().find(([m,v])=>m>st.n&&v>0);
-  const stTxt=st.risk?`Sequência de ${st.n} ${st.n===1?'dia':'dias'} quebra à meia-noite se não marcar nada hoje!`:st.n?`Sequência de ${st.n} ${st.n===1?'dia':'dias'}${next?` · +${next[1]} bobitos aos ${next[0]}`:''}`:'Sem sequência ainda. Marque um check hoje.';
-  return `<div class="card" data-ctx="player" data-p="${p}"><div class="pname"><h3>${esc(nm(p))}</h3><span class="bal">${COIN} ${balance(p)}</span></div>
+  const stTxt=st.risk?`Sequência de ${st.n} ${st.n===1?'dia':'dias'} quebra à meia-noite se não marcar nada hoje!`:st.n?`Sequência de ${st.n} ${st.n===1?'dia':'dias'}${next&&F('coins')?` · +${next[1]} bobitos aos ${next[0]}`:''}`:'Sem sequência ainda. Marque um check hoje.';
+  return `<div class="card" data-ctx="player" data-p="${p}"><div class="pname"><h3>${esc(nm(p))}</h3>${F('coins')?`<span class="bal">${COIN} ${balance(p)}</span>`:''}</div>
   <div class="bar" role="img" aria-label="${Math.round(s.pct)}% das metas da semana"><i style="width:${Math.min(100,s.pct)}%"></i></div>
   <div class="gl">${cfg.habits.map((h,k)=>`<div class="${s.cnt[k]>=s.T[k]?'ok':''}" data-ctx="goal" data-p="${p}" data-i="${k}"><span>${esc(h)}</span><b>${s.cnt[k]}/${s.T[k]}x</b></div>`).join('')}</div>
   <div class="mut" style="margin-top:6px">${msg}</div>
-  <div class="stk ${st.risk?'risk':''}" ${PREF.streak?'':'hidden'}>${FLAME(st.risk?'#f28b82':st.n?'#ffb02e':'#cccccc')}<span>${esc(stTxt)}</span></div>
+  <div class="stk ${st.risk?'risk':''}" ${PREF.streak&&F('streak')?'':'hidden'}>${FLAME(st.risk?'#f28b82':st.n?'#ffb02e':'#cccccc')}<span>${esc(stTxt)}</span></div>
   ${lt?`<div class="msg" data-ctx="taunt" data-id="${esc(lt.id)}"><b>${esc(nm(lt.from))}:</b> ${esc(lt.text)}</div>`:''}</div>`}).join('');
  const f=[sc[0].met,sc[1].met];
- $('#forecast').hidden=!PREF.forecast;
+ $('#forecast').hidden=!PREF.forecast||!F('pun');
  $('#forecast').textContent='Se a semana fechasse agora: '+(f[0]&&f[1]?`os dois escapam e ganham +${coinWeek()} bobitos.`:!f[0]&&!f[1]?'os dois seriam punidos.':`${nm(f[0]?1:0)} seria punido(a).`);
 
  /* checks do dia */
@@ -766,7 +793,7 @@ function render(){
  $('#grid').innerHTML=g;
  notes.sort((a,b)=>a.d-b.d||a.p-b.p);
  $('#noteWrap').hidden=!PREF.show.notes;$('#notes').hidden=!PREF.show.notes;
- $('#secAch').hidden=!PREF.show.ach;$('#colMural').hidden=!PREF.show.mural;$('#colShop').hidden=!PREF.show.shop;$('#secSocial').hidden=!PREF.show.mural&&!PREF.show.shop;
+ {const sa=PREF.show.ach&&F('ach'),sm=PREF.show.mural&&F('mural'),sh=PREF.show.shop&&F('shop')&&F('coins');$('#secAch').hidden=!sa;$('#colMural').hidden=!sm;$('#colShop').hidden=!sh;$('#secSocial').hidden=!sm&&!sh;$('#secCourt').hidden=!F('pun');$('#cfg-rol').hidden=!F('pun');$('#cfg-bob').hidden=!F('coins');}
  $('#notes').innerHTML=notes.map(n=>`<div data-ctx="cell" data-p="${n.p}" data-d="${ds(n.d)}"><b>${DN[n.d.getDay()]} ${fmt(n.d)} · ${esc(nm(n.p))}:</b> ${esc(n.t)}</div>`).join('');
 
  /* tribunal */
@@ -825,7 +852,11 @@ function render(){
  checkNew();
 }
 
+const FEATS=[['pun','Tribunal e punições','Quem não bate as metas recebe uma punição (roleta ou escolhida).'],['coins','Bobitos','Checks, semanas e sequências rendem moedas.'],['shop','Lojinha de favores','Gastar bobitos com favores. Precisa dos bobitos ligados.'],['mural','Mural de provocações','Recados e zoeiras entre vocês.'],['ach','Conquistas','Medalhas desbloqueáveis.'],['streak','Sequências','Contador de dias seguidos no placar.']];
+const ftHTML=(get,attr)=>FEATS.map(([k,n,d])=>`<label class="tgl ft"><input type="checkbox" ${attr}="${k}" ${get(k)?'checked':''} ${k==='shop'&&!get('coins')?'disabled':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('');
 function renderCfg(){
+ setHTML($('#ftList'),ftHTML(F,'data-feat'));
+ $('#pjList').innerHTML=projects().map(p=>`<button type="button" data-act="proj" data-id="${esc(p.id)}" aria-pressed="${p.id===PROJ}">${esc(p.name)}</button>`).join('')+'<button type="button" data-act="newproj">+ Novo projeto</button>';
  const ae=document.activeElement,setv=(id,v)=>{const el=$('#'+id);if(el&&el!==ae)el.value=v};
  setv('wsSel',WS0());setv('jkSel',jokerMax());setv('bCheck',coinCheck());setv('bWeek',coinWeek());
  SB().forEach(([,v],i)=>setv('bS'+i,v));
@@ -850,21 +881,6 @@ const sendTaunt=t=>{t=String(t).trim().slice(0,140);if(!t||me===null)return;cons
 const savePun=(w,p,fn)=>{const doc=S.weeks[w]||{id:w,pun:{}},P={...(doc.pun?.[p]||{})};fn(P);put('weeks',w,{...doc,id:w,pun:{...(doc.pun||{}),[p]:P}})};
 
 /* projetos: criar e excluir */
-$('#npNo').addEventListener('click',()=>{$('#npBox').hidden=true});
-$('#npBox').addEventListener('click',e=>{if(e.target.id==='npBox')$('#npBox').hidden=true});
-$('#npF').addEventListener('submit',e=>{
- e.preventDefault();
- const name=$('#npName').value.trim();if(!name){$('#npName').focus();return}
- const habs=$('#npHab').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8);
- const id='p'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
- const ws0=WS0();
- saveMeta([...projects(),{id,name}]);
- setProj(id);
- const H=habs.length?habs:['Novo hábito'];
- put('cfg','main',{...DEFP,habits:H,targets:[H.map(()=>5),H.map(()=>5)],weekStart:ws0});
- $('#npBox').hidden=true;toast(`Projeto "${name}" criado. Ajuste as metas nas configurações.`);
- if(!habs.length)focusEl('he0');
-});
 $('#pjDel').addEventListener('click',()=>{$('#pjAsk').hidden=false});
 $('#pjNo').addEventListener('click',()=>{$('#pjAsk').hidden=true});
 $('#pjYes').addEventListener('click',()=>{$('#pjAsk').hidden=true;const L=projects().filter(p=>p.id!==PROJ);if(!L.length)return;const n=projName();saveMeta(L);setProj(L[0].id);go('');toast(`Projeto "${n}" excluído.`)});
@@ -908,7 +924,7 @@ document.addEventListener('click',e=>{
  const a=b.dataset.act,i=+b.dataset.i;
  if(a==='me')setMe(+b.dataset.p);
  else if(a==='proj'){setProj(b.dataset.id)}
- else if(a==='newproj'){$('#npBox').hidden=false;$('#npName').value='';$('#npHab').value='';setTimeout(()=>$('#npName').focus(),30)}
+ else if(a==='newproj')openNew();
  else if(a==='selp'){selP=+b.dataset.p;render()}
  else if(a==='day'){selDay=b.dataset.d;render()}
  else if(a==='cell')pick(+b.dataset.p,b.dataset.d);
@@ -928,6 +944,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target,k=t.dataset?.ch;
+ if(t.dataset?.feat){const f={...FEAT0,...(cfg.feat||{})};f[t.dataset.feat]=t.checked;if(t.dataset.feat==='coins'&&!t.checked)f.shop=false;cfgSave({feat:f});return}
  if(t.id==='note'){const p=+t.dataset.p,d=t.dataset.d;if(d)editCheck(p,d,n=>{n.note=t.value.trim()});return}
  if(!k)return;
  const i=+t.dataset.i;
@@ -1015,7 +1032,7 @@ function menuFor(t){
   if(L.length===1)L.push({l:'Os dois cumpriram: nada para reabrir',dis:true});
  }else if(k==='proj'){
   const id=t.dataset.id,n=projName(id);
-  L.push({t:n},{l:'Abrir',dis:id===PROJ,f:()=>setProj(id)},{l:'Renomear',f:()=>{setProj(id);focusEl('pjName')}},{l:'+ Novo projeto',f:()=>{$('#npBox').hidden=false;setTimeout(()=>$('#npName').focus(),30)}});
+  L.push({t:n},{l:'Abrir',dis:id===PROJ,f:()=>setProj(id)},{l:'Renomear',f:()=>{setProj(id);focusEl('pjName')}},{l:'+ Novo projeto',f:()=>openNew()});
   if(projects().length>1)L.push({hr:1},{l:'Excluir projeto',d:1,f:()=>{setProj(id);go('config');setTimeout(()=>{$('#pjAsk').hidden=false;document.getElementById('cfg-pj').scrollIntoView()},80)}});
  }else if(k==='punitem'){
   const i=+t.dataset.i;
@@ -1050,7 +1067,6 @@ ctx.addEventListener('click',e=>{const b=e.target.closest('[data-ci]');if(!b||b.
 document.addEventListener('pointerdown',e=>{if(!ctx.hidden&&!ctx.contains(e.target))closeCtx()});
 document.addEventListener('keydown',e=>{
  if(!$('#wheelBox').hidden&&e.key==='Escape'){closeWheel();return}
- if(!$('#npBox').hidden&&e.key==='Escape'){$('#npBox').hidden=true;return}
  if(ctx.hidden){
   if((e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10'))&&document.activeElement?.closest('[data-ctx]')){const t=document.activeElement.closest('[data-ctx]'),r=t.getBoundingClientRect();if(openCtx(t,r.left+12,r.bottom))e.preventDefault()}
   return;
@@ -1093,9 +1109,44 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('input[t
 applyPrefs();
 $('#muralD').addEventListener('toggle',()=>{const o=$('#muralD').open;if(o!==!!PREF.muralOpen){PREF.muralOpen=o;try{localStorage.setItem('bobitos-prefs',JSON.stringify(PREF))}catch(e){}}});
 
+/* montar projeto */
+const TPL={saude:['Saúde',[['Fiz exercício',4],['Comi dentro do combinado',6]]],estudos:['Estudos',[['Estudei pelo menos 1 hora',5],['Revisei os flashcards',5]]],financas:['Finanças',[['Não fiz compra por impulso',6],['Anotei os gastos do dia',5]]],casa:['Casa',[['Arrumei algo da casa',4],['Cozinhei em casa',4]]],bem:['Bem-estar',[['Dormi 7 horas',5],['Bebi 2 litros de água',5],['Desliguei as telas antes de dormir',4]]],branco:['Em branco',[['',5]]]};
+const MODES={full:['Jogo completo','Bobitos, tribunal com punições, lojinha de favores, mural e conquistas.',{pun:true,coins:true,shop:true,mural:true,ach:true,streak:true}],coins:['Só bobitos','Ganha bobitos e troca por favores, sem punições.',{pun:false,coins:true,shop:true,mural:true,ach:true,streak:true}],reg:['Só registro','Marcar os hábitos e acompanhar as metas, sem moeda, punições nem loja.',{pun:false,coins:false,shop:false,mural:false,ach:true,streak:true}]};
+let NP=null;
+function openNew(){NP={tpl:'branco',habs:[{n:'',t:[5,5]}],mode:'full',feat:{...MODES.full[2]}};$('#npName').value='';$('#npWs').value=String(WS0());$('#npJk').value=String(jokerMax());$('#npErr').hidden=true;go('novo');renderNP();setTimeout(()=>$('#npName').focus(),60)}
+function renderNP(){
+ if(!NP)return;
+ $('#npTpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button type="button" data-np="tpl" data-k="${k}" aria-pressed="${NP.tpl===k}">${v[0]}</button>`).join('');
+ $('#npHabs').innerHTML=NP.habs.map((h,i)=>`<div class="nhr"><label>Hábito ${i+1}<input data-nph="n" data-i="${i}" value="${esc(h.n)}" maxlength="60" placeholder="Ex.: Fiz exercício"></label>${[0,1].map(p=>`<label>${esc(nm(p))}<input type="number" min="0" max="7" data-nph="t" data-p="${p}" data-i="${i}" value="${h.t[p]}" aria-label="Meta de ${esc(nm(p))}"></label>`).join('')}<button type="button" data-np="delhab" data-i="${i}" aria-label="Remover hábito" ${NP.habs.length<2?'disabled':''}>×</button></div>`).join('');
+ $('#npModes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button type="button" class="mode" data-np="mode" data-k="${k}" aria-pressed="${NP.mode===k}"><b>${v[0]}</b><span class="mut">${v[1]}</span></button>`).join('');
+ $('#npFeat').innerHTML=ftHTML(k=>NP.feat[k],'data-npf');
+}
+document.addEventListener('input',e=>{const t=e.target;if(!NP||!t.dataset?.nph)return;const h=NP.habs[+t.dataset.i];if(!h)return;if(t.dataset.nph==='n')h.n=t.value;else h.t[+t.dataset.p]=Math.min(7,Math.max(0,Math.round(+t.value)||0))});
+document.addEventListener('change',e=>{const t=e.target;if(!NP||!t.dataset?.npf)return;NP.feat[t.dataset.npf]=t.checked;if(t.dataset.npf==='coins'&&!t.checked)NP.feat.shop=false;NP.mode=Object.keys(MODES).find(k=>FEATS.every(([f])=>MODES[k][2][f]===!!NP.feat[f]))||'custom';renderNP()});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-np]');if(!b||!NP)return;const a=b.dataset.np;
+ if(a==='tpl'){NP.tpl=b.dataset.k;const [n,H]=TPL[NP.tpl];NP.habs=H.map(([x,t])=>({n:x,t:[t,t]}));if(!$('#npName').value.trim()&&NP.tpl!=='branco')$('#npName').value=n;renderNP()}
+ else if(a==='addhab'){if(NP.habs.length<10){NP.habs.push({n:'',t:[5,5]});renderNP();const L=document.querySelectorAll('[data-nph=n]');L[L.length-1]?.focus()}}
+ else if(a==='delhab'){if(NP.habs.length>1){NP.habs.splice(+b.dataset.i,1);renderNP()}}
+ else if(a==='mode'){NP.mode=b.dataset.k;NP.feat={...MODES[NP.mode][2]};renderNP()}
+ else if(a==='create')createProj();
+});
+function createProj(){
+ const name=$('#npName').value.trim(),H=NP.habs.filter(h=>h.n.trim());
+ const err=t=>{$('#npErr').textContent=t;$('#npErr').hidden=false};
+ if(!name){err('Dê um nome ao projeto.');$('#npName').focus();return}
+ if(!H.length){err('Coloque pelo menos um hábito.');document.querySelector('[data-nph=n]')?.focus();return}
+ const id='p'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
+ const ws0=+$('#npWs').value,jk=+$('#npJk').value,feat={...NP.feat};
+ saveMeta([...projects(),{id,name}]);
+ setProj(id);
+ put('cfg','main',{habits:H.map(h=>h.n.trim()),targets:[H.map(h=>h.t[0]),H.map(h=>h.t[1])],weekStart:ws0,jokers:jk,feat,favors:feat.shop?structuredClone(DEF.favors):[],puns:[...DEF.puns]});
+ NP=null;go('');toast(`Projeto "${name}" criado!`);
+}
+
 /* páginas */
 function go(h){if(h)location.hash=h;else history.replaceState(null,'',location.pathname+location.search);route()}
-function route(){const c=location.hash==='#config'||location.hash.startsWith('#cfg-');const was=document.body.classList.contains('cfg');document.body.classList.toggle('cfg',c);closeCtx();if(c&&location.hash.startsWith('#cfg-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();else if(c!==was)scrollTo(0,0)}
+function route(){const n=location.hash==='#novo'&&!!NP;document.body.classList.toggle('np',n);if(location.hash==='#novo'&&!NP)history.replaceState(null,'',location.pathname+location.search);const c=location.hash==='#config'||location.hash.startsWith('#cfg-');const was=document.body.classList.contains('cfg');document.body.classList.toggle('cfg',c);closeCtx();if(c&&location.hash.startsWith('#cfg-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();else if(c!==was)scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=cfg],[data-act=home]');if(!b)return;go(b.dataset.act==='cfg'?'config':'')});
 
