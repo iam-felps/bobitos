@@ -56,7 +56,19 @@ header h1{font-size:clamp(32px,6vw,48px)}
 #sync{font-size:13px;margin-top:6px}
 .hdr{display:grid;gap:10px;justify-items:end}
 .gear{display:inline-flex;align-items:center;gap:8px;background:var(--card);color:var(--ink)}
-@media(max-width:600px){.hdr{justify-items:start}}
+/* cabeçalho compacto: escolha de usuário sempre à direita do título */
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:10px;flex-wrap:nowrap}
+.top h1{white-space:nowrap;grid-column:1;grid-row:1;align-self:center}
+.top>div:first-child{display:contents}
+.top #sync{grid-column:1/-1;grid-row:2;margin-top:-4px}
+.top .hdr{grid-column:2;grid-row:1}
+.hdr{display:flex;align-items:center;gap:8px;justify-items:unset}
+.who{flex-wrap:nowrap;gap:0;border-radius:999px;background:var(--card);padding:3px;box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.who button{min-height:32px;padding:4px 12px;border:0;border-radius:999px;background:none;font-size:14px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:44px}
+.who button[aria-pressed=true]{background:var(--sageInk);color:var(--sage)}
+.gear{min-height:38px;width:38px;padding:0;justify-content:center;border-radius:50%;border:0;box-shadow:0 1px 3px rgb(0 0 0 / .12)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:360px){.who button{padding:4px 9px;font-size:13px;max-width:78px}}
 .thm{display:flex;border:2px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--card)}
 .thm button{border:0;border-radius:0;min-height:40px;padding:6px 12px;font-size:14px;color:var(--ink);background:none}
 .thm button+button{border-left:2px solid var(--edge)}
@@ -85,7 +97,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
     <h1>Bobitos</h1>
     <div id="sync">Carregando…</div>
    </div>
-   <div class="hdr"><div class="who" id="who"></div><button type="button" class="gear" data-act="cfg"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>Configurações</button></div>
+   <div class="hdr"><div class="who" id="who" role="group" aria-label="Eu sou"><button type="button" disabled>&nbsp;</button><button type="button" disabled>&nbsp;</button></div><button type="button" class="gear" data-act="cfg" title="Configurações" aria-label="Configurações"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(0 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(45 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(90 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(135 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(180 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(225 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(270 12 12)"/><rect x="10.3" y="1.2" width="3.4" height="5" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="6" fill="none" stroke="currentColor" stroke-width="3.2"/></svg><span class="sr">Configurações</span></button></div>
   </div>
  </div>
 </header>
@@ -1139,7 +1151,7 @@ function render(){
  if(VIEW==='today')renderToday();
  $('#cfgProj').textContent=projName();$('#cfgProj2').textContent=projName();
  { const el=$('#pjName');if(el&&el!==document.activeElement)el.value=projName();$('#pjDel').disabled=projects().length<2;$('#pjArch').disabled=visProj().length<2||!!pMeta().arch; }
- $('#who').innerHTML='<span style="font-weight:700">Eu sou:</span>'+[0,1].map(p=>`<button data-act="me" data-p="${p}" aria-pressed="${me===p}">${esc(nm(p))}</button>`).join('');
+ $('#who').innerHTML='<span class="sr">Eu sou:</span>'+[0,1].map(p=>`<button data-act="me" data-p="${p}" aria-pressed="${me===p}" title="Eu sou ${esc(nm(p))}">${esc(nm(p))}</button>`).join('');
  const P=PL();if(!inP(selP))selP=P[0];
  const sc=[0,1].map(p=>weekScore(p,cws));
  const lastTo=p=>Object.values(S.taunts).filter(t=>t.to===p).sort((a,b)=>(b.at||0)-(a.at||0))[0];
