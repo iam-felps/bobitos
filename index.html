@@ -484,7 +484,7 @@ footer{padding:20px 0 40px;font-size:14px}
     <span class="lbl">Tamanho do texto</span>
     <div class="seg" role="group" aria-label="Tamanho do texto"><button type="button" data-pref="size" data-v="normal">Normal</button><button type="button" data-pref="size" data-v="big">Grande</button><button type="button" data-pref="size" data-v="huge">Maior</button></div>
     <label class="tgl"><input type="checkbox" data-pref="sound"> Sons discretos ao tocar nas coisas</label>
-    <label class="tgl"><input type="checkbox" data-pref="anim"> Animação da roleta</label>
+    <label class="tgl"><input type="checkbox" data-pref="anim"> Animações (transições suaves e roleta girando)</label>
     <label class="tgl"><input type="checkbox" data-pref="forecast"> Mostrar "Se a semana fechasse agora"</label>
     <label class="tgl"><input type="checkbox" data-pref="streak"> Mostrar sequências no placar</label>
     <label class="tgl"><input type="checkbox" data-pref="frog"> Mostrar o Bobito e a Bobita, o casal de sapinhos</label>
@@ -653,6 +653,32 @@ footer{padding:10px 0 24px}
 <style>
 @media (prefers-reduced-motion:no-preference){body.swl #tabs~:not(#frog):not(#ctx):not(#wheelBox):not(#toast):not(#undo){animation:swl .26s ease-out}body.swr #tabs~:not(#frog):not(#ctx):not(#wheelBox):not(#toast):not(#undo){animation:swr .26s ease-out}}
 @keyframes swl{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}
+
+/* animações suaves (desligam com "Animações" nas configurações ou com movimento reduzido no aparelho) */
+@media (prefers-reduced-motion:no-preference){
+body:not(.noanim) button,body:not(.noanim) .card,body:not(.noanim) input,body:not(.noanim) textarea,body:not(.noanim) select{transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .16s ease,opacity .2s ease}
+body:not(.noanim) button:not(:disabled):active{transform:scale(.96)}
+body:not(.noanim) .popa{animation:popa .34s cubic-bezier(.3,1.6,.5,1)}
+body:not(.noanim) .hab[aria-pressed=true].popa .box,body:not(.noanim) [aria-pressed=true].popa .box{animation:boxpop .42s cubic-bezier(.3,1.8,.5,1)}
+body.vfade:not(.noanim) #tabs~:not(#frog):not(#ctx):not(#wheelBox):not(#toast):not(#undo){animation:vfade .28s ease-out}
+body.boot:not(.noanim) .card{animation:vfade .42s ease-out both}
+body.boot:not(.noanim) .card:nth-child(2){animation-delay:.04s}body.boot:not(.noanim) .card:nth-child(3){animation-delay:.08s}body.boot:not(.noanim) .card:nth-child(n+4){animation-delay:.12s}
+body:not(.noanim) #toast:not([hidden]),body:not(.noanim) #undo:not([hidden]){animation:rise .26s cubic-bezier(.2,1.2,.4,1)}
+body:not(.noanim) details[open]>:not(summary){animation:vfade .26s ease-out}
+body:not(.noanim) #wheelBox:not([hidden]){animation:fadein .2s ease-out}
+body:not(.noanim) #wheelBox:not([hidden]) .card{animation:zoomin .28s cubic-bezier(.2,1.3,.4,1)}
+body:not(.noanim) #ctx:not([hidden]){animation:zoomin .16s ease-out;transform-origin:top left}
+body:not(.noanim) #frog .fp{animation:zoomin .26s cubic-bezier(.2,1.3,.4,1);transform-origin:bottom center}
+body:not(.noanim) #frog .fb{animation:popa .3s cubic-bezier(.3,1.6,.5,1)}
+body:not(.noanim) #frog .fsay:not([hidden]){animation:zoomin .22s cubic-bezier(.2,1.6,.4,1);transform-origin:bottom center}
+@media (hover:hover){body:not(.noanim) button:not(:disabled):hover{box-shadow:0 2px 8px rgb(0 0 0 / .12)}}
+}
+@keyframes popa{0%{transform:scale(1)}35%{transform:scale(.93)}70%{transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes boxpop{0%{transform:scale(.4) rotate(-12deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes vfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes zoomin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 body{touch-action:pan-y pinch-zoom}.days,.cfgNav,.gwrap,table,#frog,#wheelBox{touch-action:auto}
 #frog{position:fixed;z-index:45;left:0;top:0;touch-action:none;user-select:none;-webkit-user-select:none}
 #frog[hidden]{display:none}
@@ -1007,6 +1033,9 @@ function snd(k){
  const S2={up:()=>{tone(660,0,.08);tone(990,.06,.12)},down:()=>tone(520,0,.11,.04,'sine',360),coin:()=>{tone(988,0,.07,.04,'triangle');tone(1319,.06,.18,.04,'triangle')},pop:()=>tone(420,0,.09,.05,'sine',760),close:()=>tone(700,0,.08,.04,'sine',380),croak:()=>{tone(190,0,.08,.08,'triangle',120);tone(210,.11,.1,.08,'triangle',130)},tick:()=>tone(1400,0,.025,.02,'square'),tada:()=>{tone(523,0,.1);tone(659,.09,.1);tone(784,.18,.22)},tap:()=>tone(880,0,.035,.025)};
  (S2[k]||S2.tap)();
 }
+function vfade(){document.body.classList.remove('vfade');void document.body.offsetWidth;document.body.classList.add('vfade');clearTimeout(vfade.t);vfade.t=setTimeout(()=>document.body.classList.remove('vfade'),320)}
+let POPK=null;
+function popAfter(b){const d={...b.dataset};POPK=d;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(POPK!==d)return;POPK=null;const L=[...document.querySelectorAll(`[data-act="${CSS.escape(d.act||'')}"]`)].filter(el=>Object.keys(d).every(k=>el.dataset[k]===d[k]));const el=L[0];if(!el)return;el.classList.remove('popa');void el.offsetWidth;el.classList.add('popa');setTimeout(()=>el.classList.remove('popa'),450)}))}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
 function setHTML(el,html){
  const a=document.activeElement;
@@ -1262,6 +1291,7 @@ $('#wheelBox').addEventListener('click',e=>{if(e.target.id==='wheelBox')closeWhe
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled||b.closest('#ctx'))return;
  if(!['hab','cell','qd','qu','tqd','tqu','joker','ejoker','buy','spin','today'].includes(b.dataset.act))snd('tap');
+ popAfter(b);if(b.dataset.act==='proj'||b.dataset.act==='today')vfade();
  const a=b.dataset.act,i=+b.dataset.i;
  if(a==='me')setMe(+b.dataset.p);
  else if(a==='proj'){if(dragMoved)return;setProj(b.dataset.id)}
@@ -1465,6 +1495,7 @@ function applyPrefs(){
  r.style.setProperty('--accTxt','#141414');
  r.style.setProperty('--sageInk','light-dark(#141414,#f4f4f4)');
  document.body.style.zoom={normal:'',big:'1.1',huge:'1.22'}[PREF.size]||'';
+ document.body.classList.toggle('noanim',!PREF.anim);
  document.querySelectorAll('[data-pref]').forEach(el=>{
   const k=el.dataset.pref;
   if(el.type==='checkbox')el.checked=!!PREF[k];
@@ -1893,8 +1924,9 @@ function createProj(){
  addEventListener('touchend',fin,{passive:true});addEventListener('touchcancel',fin,{passive:true});
 }
 function go(h){if(h)location.hash=h;else history.replaceState(null,'',location.pathname+location.search);route()}
-function route(){const n=location.hash==='#novo'&&!!NP;document.body.classList.toggle('np',n);if(location.hash==='#novo'&&!NP)history.replaceState(null,'',location.pathname+location.search);const c=location.hash==='#config'||location.hash.startsWith('#cfg-');const was=document.body.classList.contains('cfg');document.body.classList.toggle('cfg',c);closeCtx();if(c&&location.hash.startsWith('#cfg-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();else if(c!==was)scrollTo(0,0)}
+function route(){const n=location.hash==='#novo'&&!!NP;document.body.classList.toggle('np',n);if(location.hash==='#novo'&&!NP)history.replaceState(null,'',location.pathname+location.search);const c=location.hash==='#config'||location.hash.startsWith('#cfg-');const was=document.body.classList.contains('cfg');document.body.classList.toggle('cfg',c);if(c!==was)vfade();closeCtx();if(c&&location.hash.startsWith('#cfg-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();else if(c!==was)scrollTo(0,0)}
 addEventListener('hashchange',()=>{route();renderFrog()});route();
+document.body.classList.add('boot');setTimeout(()=>document.body.classList.remove('boot'),900);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=cfg],[data-act=home]');if(!b)return;go(b.dataset.act==='cfg'?'config':'')});
 
 /* backup */
