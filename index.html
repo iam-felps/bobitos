@@ -651,6 +651,9 @@ footer{padding:10px 0 24px}
 </style>
 <style>textarea{resize:vertical;max-width:100%;min-width:0}#note{display:block;width:100%;max-height:40vh}</style>
 <style>
+@media (prefers-reduced-motion:no-preference){body.swl #tabs~:not(#frog):not(#ctx):not(#wheelBox):not(#toast):not(#undo){animation:swl .26s ease-out}body.swr #tabs~:not(#frog):not(#ctx):not(#wheelBox):not(#toast):not(#undo){animation:swr .26s ease-out}}
+@keyframes swl{from{opacity:.3;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.3;transform:translateX(-28px)}to{opacity:1;transform:none}}
+body{touch-action:pan-y pinch-zoom}.days,.cfgNav,.gwrap,table,#frog,#wheelBox{touch-action:auto}
 #frog{position:fixed;z-index:45;left:0;top:0;touch-action:none;user-select:none;-webkit-user-select:none}
 #frog[hidden]{display:none}
 #frog .fb{display:block;width:64px;height:64px;padding:0;border-radius:50%;border:0;background:var(--card);box-shadow:0 6px 18px rgb(0 0 0 / .28);cursor:grab;position:relative;min-height:0}
@@ -1874,6 +1877,21 @@ function createProj(){
 }
 
 /* páginas */
+/* deslizar o dedo para trocar de aba (Hoje e projetos) */
+{let sw=null;
+ const blocked=t=>t.closest('input,textarea,select,#frog,#tabs,#ctx,#wheelBox,#undo,.hd,[data-noswipe],[role=dialog]')||(()=>{for(let e=t;e&&e!==document.body;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==='auto'||o==='scroll')return true}}return false})();
+ addEventListener('touchstart',e=>{sw=null;if(e.touches.length!==1||document.body.classList.contains('cfg')||document.body.classList.contains('np')||!$('#wheelBox').hidden)return;const t=e.touches[0];if(blocked(e.target))return;if(t.clientX<18||t.clientX>innerWidth-18)return;sw={x:t.clientX,y:t.clientY,lx:t.clientX,ly:t.clientY,at:Date.now()}},{passive:true});
+ addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0];if(t){sw.lx=t.clientX;sw.ly=t.clientY}},{passive:true});
+ const fin=e=>{if(!sw)return;const t=e.changedTouches?.[0];if(t){sw.lx=t.clientX;sw.ly=t.clientY}const dx=sw.lx-sw.x,dy=sw.ly-sw.y,dt=Date.now()-sw.at;sw=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8||dt>700||getSelection()?.toString())return;
+  const L=['today',...visProj().map(p=>p.id)],cur=VIEW==='today'?0:Math.max(0,L.indexOf(PROJ)),n=cur+(dx<0?1:-1);
+  if(n<0||n>=L.length)return;
+  snd('tap');document.body.classList.remove('swl','swr');void document.body.offsetWidth;document.body.classList.add(dx<0?'swl':'swr');setTimeout(()=>document.body.classList.remove('swl','swr'),300);
+  if(L[n]==='today'){VIEW='today';try{localStorage.setItem('bobitos-view','today')}catch(x){}render()}else setProj(L[n]);
+  scrollTo(0,0);
+ };
+ addEventListener('touchend',fin,{passive:true});addEventListener('touchcancel',fin,{passive:true});
+}
 function go(h){if(h)location.hash=h;else history.replaceState(null,'',location.pathname+location.search);route()}
 function route(){const n=location.hash==='#novo'&&!!NP;document.body.classList.toggle('np',n);if(location.hash==='#novo'&&!NP)history.replaceState(null,'',location.pathname+location.search);const c=location.hash==='#config'||location.hash.startsWith('#cfg-');const was=document.body.classList.contains('cfg');document.body.classList.toggle('cfg',c);closeCtx();if(c&&location.hash.startsWith('#cfg-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();else if(c!==was)scrollTo(0,0)}
 addEventListener('hashchange',()=>{route();renderFrog()});route();
