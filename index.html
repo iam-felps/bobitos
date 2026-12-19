@@ -509,6 +509,14 @@ footer{padding:20px 0 40px;font-size:14px}
     <p class="note" id="wsNote"></p>
     <label for="jkSel" class="lbl">Dias coringa por semana</label>
     <select id="jkSel" data-ch="jokers"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
+    <label for="dokSel" class="lbl">Um dia conta como bem-sucedido quando tem</label>
+    <select id="dokSel" data-ch="dayOk"><option value="one">Pelo menos 1 check</option><option value="all">Todos os checks do dia</option></select>
+    <p class="note">Vale para as sequências, as conquistas de sequência, o resumo do mês e a punição por dias. Coringa e pausa sempre contam.</p>
+    <label for="pbSel" class="lbl">A punição é calculada</label>
+    <select id="pbSel" data-ch="punBy"><option value="goals">Pelas metas da semana</option><option value="days">Pelos dias bem-sucedidos</option></select>
+    <label for="pmSel" class="lbl">Mínimo para escapar da punição</label>
+    <select id="pmSel" data-ch="punMin"><option value="100">100% (nenhuma falha)</option><option value="95">95% (até 5% de falhas)</option><option value="90">90% (até 10% de falhas)</option><option value="85">85% (até 15% de falhas)</option><option value="80">80% (até 20% de falhas)</option><option value="75">75% (até 25% de falhas)</option><option value="70">70% (até 30% de falhas)</option><option value="60">60% (até 40% de falhas)</option><option value="50">50% (até 50% de falhas)</option></select>
+    <p class="note" id="pmNote"></p>
     <h3 style="margin-top:18px">Desafio com prazo</h3><p class="note">Deixe em branco para um projeto sem fim. Com prazo, o projeto mostra a contagem e, no fim, a tela de encerramento.</p>
     <div class="nums"><label>Começa em<input type="date" id="pStart" data-ch="pstart"></label><label>Termina em<input type="date" id="pEnd" data-ch="pend"></label></div>
     <button type="button" data-act="pclear" style="margin-top:8px">Tirar o prazo</button>
@@ -857,6 +865,7 @@ function dayPts(p,date){
  if(c.joker)return{pts:L,L,joker:true};
  return{pts:idx.reduce((a,i)=>a+(dn(p,c,i)?1:0),0),L,joker:false};
 }
+const punMin=()=>{const v=+cfg.punMin;return v>=1&&v<=100?v:100};
 function weekScore(p,ws){
  let j=0;const cnt=cfg.habits.map(()=>0),T=cfg.habits.map((_,k)=>tgt(p,k));
  for(let i=0;i<7;i++){
@@ -866,8 +875,11 @@ function weekScore(p,ws){
   if(c.joker){j++;fill();continue}
   cfg.habits.forEach((_,k)=>{if(sched(k,day))cnt[k]+=isQD(k)?(dn(p,c,k)?1:0):hv(c,k)});
  }
- const got=cnt.reduce((a,n,k)=>a+Math.min(n,T[k]),0),need0=T.reduce((a,b)=>a+b,0);
- return{cnt,T,jokers:j,pct:need0?got/need0*100:100,met:cnt.every((n,k)=>n>=T[k]),need:need0-got};
+ const got=cnt.reduce((a,n,k)=>a+Math.min(n,T[k]),0),need0=T.reduce((a,b)=>a+b,0),mn=punMin();
+ if(cfg.punBy==='days'){let tot=0,ok=0;for(let i=0;i<7;i++){const day=ds(addD(ws,i));if(pauseOf(p,day))continue;const r=dayPts(p,day);if(!r.L)continue;tot++;if(dayGood(p,day))ok++}
+  const req=Math.ceil(tot*mn/100);return{cnt,T,jokers:j,pct:tot?ok/tot*100:100,met:ok>=req,need:Math.max(0,req-ok),min:mn,days:true,ok,tot}}
+ const req=mn>=100?need0:Math.ceil(need0*mn/100);
+ return{cnt,T,jokers:j,pct:need0?got/need0*100:100,met:mn>=100?cnt.every((n,k)=>n>=T[k]):got>=req,need:Math.max(0,req-got),min:mn};
 }
 function closedWeeks(){
  const cur=ds(wkStart(new Date())),set=new Set();
@@ -877,13 +889,15 @@ function closedWeeks(){
 }
 function pausedDays(p){const out=[],t=ds(new Date());for(const x of PAUSES()){if(!x||!(x.p==='both'||x.p===p)||!x.from||!x.to)continue;for(let d=pd(x.from);ds(d)<=x.to&&ds(d)<=t;d=addD(d,1))out.push(ds(d))}return out}
 function runs(p){
- const days=[...new Set([...Object.values(S.checks).filter(c=>c.p===p&&active(c)&&c.date).map(c=>c.date),...pausedDays(p)])].sort();
+ const days=[...new Set([...Object.values(S.checks).filter(c=>c.p===p&&c.date&&dayGood(p,c.date)).map(c=>c.date),...pausedDays(p)])].sort();
  const R=[];let prev=null,L=0;
  for(const d of days){if(prev&&ds(addD(pd(prev),1))===d)L++;else{if(L)R.push(L);L=1}prev=d}
  if(L)R.push(L);return R;
 }
+const dayMode=()=>cfg.dayOk==='all'?'all':'one';
+function dayGood(p,d){const c=chk(p,d);if(pauseOf(p,d))return true;if(!active(c))return false;if(c.joker||dayMode()==='one')return true;const r=dayPts(p,d);return r.L>0?r.pts>=r.L:true}
 function streak(p){
- const t=new Date(),ok=x=>active(chk(p,ds(x)))||!!pauseOf(p,ds(x)),on=ok(t);
+ const t=new Date(),ok=x=>dayGood(p,ds(x)),on=ok(t);
  let d=on?t:addD(t,-1),n=0;
  while(ok(d)&&n<4000){n++;d=addD(d,-1)}
  return{n,on,risk:!on&&n>0};
@@ -1157,9 +1171,9 @@ function render(){
  const lastTo=p=>Object.values(S.taunts).filter(t=>t.to===p).sort((a,b)=>(b.at||0)-(a.at||0))[0];
  $('#score').innerHTML=P.map(p=>{
   const s=sc[p],st=streak(p),lt=lastTo(p);
-  const msg=F('pun')?(s.met?(F('coins')?'Já escapou da punição. Agora é lucro em bobitos.':'Já escapou da punição.'):`Faltam ${s.need} ${s.need===1?'check':'checks'} para escapar da punição.`):(s.met?'Metas da semana batidas!':`Faltam ${s.need} ${s.need===1?'check':'checks'} para bater as metas da semana.`);
+  const msg=F('pun')?(s.met?(F('coins')?'Já escapou da punição. Agora é lucro em bobitos.':'Já escapou da punição.'):`${s.need===1?'Falta':'Faltam'} ${s.need} ${s.days?(s.need===1?'dia bem-sucedido':'dias bem-sucedidos'):(s.need===1?'check':'checks')} para escapar da punição.`):(s.met?'Metas da semana batidas!':`${s.need===1?'Falta':'Faltam'} ${s.need} ${s.days?(s.need===1?'dia bem-sucedido':'dias bem-sucedidos'):(s.need===1?'check':'checks')} para bater as metas da semana.`);
   const next=SB().find(([m,v])=>m>st.n&&v>0);
-  const stTxt=st.risk?`Sequência de ${st.n} ${st.n===1?'dia':'dias'} quebra à meia-noite se não marcar nada hoje!`:st.n?`Sequência de ${st.n} ${st.n===1?'dia':'dias'}${next&&F('coins')?` · +${next[1]} bobitos aos ${next[0]}`:''}`:'Sem sequência ainda. Marque um check hoje.';
+  const stTxt=st.risk?`Sequência de ${st.n} ${st.n===1?'dia':'dias'} quebra à meia-noite se ${dayMode()==='all'?'não completar todos os checks':'não marcar nada'} hoje!`:st.n?`Sequência de ${st.n} ${st.n===1?'dia':'dias'}${next&&F('coins')?` · +${next[1]} bobitos aos ${next[0]}`:''}`:(dayMode()==='all'?'Sem sequência ainda. Complete todos os checks de hoje.':'Sem sequência ainda. Marque um check hoje.');
   return `<div class="card" data-ctx="player" data-p="${p}"><div class="pname"><h3>${esc(nm(p))}</h3>${F('coins')?`<span class="bal">${COIN} <span data-num="bal${p}" data-v="${balance(p)}">${balance(p)}</span></span>`:''}</div>
   <div class="bar" role="img" aria-label="${Math.round(s.pct)}% das metas da semana"><i data-bar="sc${p}${PROJ}" style="width:${Math.min(100,s.pct)}%"></i></div>
   <div class="gl">${HO().map(k=>`<div class="${s.cnt[k]>=s.T[k]?'ok':''}" data-ctx="goal" data-p="${p}" data-i="${k}"><span>${esc(cfg.habits[k])}</span><b>${fN(s.cnt[k])}/${fN(s.T[k])}${esc(tLab(k))}</b></div>`).join('')}</div>
@@ -1296,7 +1310,7 @@ function renderCfg(){
  const ar=projects().filter(p=>p.arch&&canSee(p.id));
  $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>archAsk===p.id?`<div class="arow ask"><span>Excluir <b>${esc(p.name)}</b> de vez? Não dá para desfazer.</span><span class="ab"><button type="button" data-act="archdelok" data-id="${esc(p.id)}" class="dng">Excluir</button><button type="button" data-act="archdelno">Cancelar</button></span></div>`:`<div class="arow"><span>${esc(p.name)}</span><span class="ab"><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button><button type="button" data-act="archdel" data-id="${esc(p.id)}" class="dng">Excluir</button></span></div>`).join(''):'';
  const ws=$('#whoSel');ws.options[1].text='Só '+nm(0);ws.options[2].text='Só '+nm(1);setv('whoSel',cfg.who===0||cfg.who===1?String(cfg.who):'both');
- setv('wsSel',WS0());setv('jkSel',jokerMax());setv('bCheck',coinCheck());setv('bWeek',coinWeek());
+ setv('wsSel',WS0());setv('jkSel',jokerMax());setv('pmSel',punMin());setv('dokSel',dayMode());setv('pbSel',cfg.punBy==='days'?'days':'goals');{const m=punMin(),dd=cfg.punBy==='days';$('#pmNote').textContent=(dd?(m>=100?'Todos os dias com hábitos precisam ser bem-sucedidos.':`Pelo menos ${m}% dos dias com hábitos precisam ser bem-sucedidos.`):(m>=100?'Todas as metas da semana precisam ser batidas.':`Pelo menos ${m}% dos checks das metas da semana, somados.`))+' Abaixo disso, a punição é ativada e o bônus semanal de bobitos não vem.'}setv('bCheck',coinCheck());setv('bWeek',coinWeek());
  SB().forEach(([,v],i)=>setv('bS'+i,v));
  $('#wsNote').textContent=`Cada semana vai de ${DNL[WS0()]} a ${DNL[(WS0()+6)%7]}. O tribunal fecha a semana à meia-noite do fim de ${DNL[(WS0()+6)%7]}. Mudar o dia reorganiza as semanas antigas, e punições já definidas em semanas antigas podem sair do tribunal.`;
  const B=SB();
@@ -1436,6 +1450,9 @@ document.addEventListener('change',e=>{
  if(k==='pjname'){const L=projects().map(p=>p.id===PROJ?{...p,name:t.value.trim()||p.name}:p);saveMeta(L);return}
  if(k==='weekStart'){const v=+t.value;cfgSave({weekStart:v});wkOff=0;selDay=ds(new Date());toast(`A semana agora começa ${v===0||v===6?'no':'na'} ${DNL[v]}.`);return}
  if(k==='jokers'){cfgSave({jokers:+t.value});return}
+ if(k==='punMin'){cfgSave({punMin:+t.value});return}
+ if(k==='punBy'){cfgSave({punBy:t.value==='days'?'days':'goals'});return}
+ if(k==='dayOk'){cfgSave({dayOk:t.value==='all'?'all':'one'});return}
  if(k==='coin'){const v=Math.max(0,Math.round(+t.value)||0);cfgSave(t.dataset.k==='check'?{coinCheck:v}:{coinWeek:v});return}
  if(k==='sb'){const B=SB().map(x=>x[1]);B[i]=Math.max(0,Math.round(+t.value)||0);cfgSave({sb:B});return}
  if(k==='name'){const n=[...cfg.names];n[i]=t.value.trim()||nm(i);cfgSave({names:n})}
@@ -1718,10 +1735,10 @@ function endHTML(st,en,N){
  const P=PL(),days=[];for(let d=pd(st);ds(d)<=en;d=addD(d,1))days.push(ds(d));
  const weeks=closedWeeks().filter(w=>w>=ds(wkStart(pd(st)))&&w<=en);
  const card=p=>{let act=0,run=0,best=0,checks=0;
-  for(const d of days){const c=chk(p,d),r=dayPts(p,d);const ok=r.pause||r.joker||r.pts>0;if(ok){act++;run++;best=Math.max(best,run)}else run=0;if(c&&!c.joker)checks+=cfg.habits.filter((_,i)=>hv(c,i)>0).length}
+  for(const d of days){const c=chk(p,d);const ok=dayGood(p,d);if(ok){act++;run++;best=Math.max(best,run)}else run=0;if(c&&!c.joker)checks+=cfg.habits.filter((_,i)=>hv(c,i)>0).length}
   const met=weeks.filter(w=>weekScore(p,pd(w)).met).length,pct=Math.round(act/N*100);
   return `<div class="card"><h3>${esc(nm(p))}</h3><div class="ms"><b>${pct}%</b><span>dos dias com check (${act} de ${N})</span><b>${checks}</b><span>checks no desafio</span>${weeks.length?`<b>${met}/${weeks.length}</b><span>semanas com metas batidas</span>`:''}<b>${best}</b><span>${best===1?'dia':'dias'} na melhor sequência</span>${F('coins')?`<b>${checks*coinCheck()}</b><span>bobitos pelos checks</span>`:''}</div></div>`};
- const pc=P.map(p=>{let a=0;for(const d of days){const r=dayPts(p,d);if(r.pause||r.joker||r.pts>0)a++}return a});
+ const pc=P.map(p=>{let a=0;for(const d of days)if(dayGood(p,d))a++;return a});
  const champ=P.length>1&&pc[0]!==pc[1]?nm(P[pc[0]>pc[1]?0:1]):null;
  return `<h2>Desafio encerrado!</h2><p class="mut" style="margin:0">${esc(projName())} · ${fmt(pd(st))} a ${fmt(pd(en))} · ${N} dias${champ?` · ${esc(champ)} teve mais dias com check`:''}</p><div class="endg">${P.map(card).join('')}</div><div class="enda"><button type="button" data-act="endext">Estender mais 7 dias</button><button type="button" data-act="endfree">Continuar sem prazo</button><button type="button" data-act="endarch">Arquivar projeto</button></div>`;
 }
