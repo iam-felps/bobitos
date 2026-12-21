@@ -1241,7 +1241,7 @@ function render(){
  const card=w=>{
   const d0=pd(w),s=[0,1].map(p=>weekScore(p,d0)),W=S.weeks[w]?.pun||{};
   const losers=P.filter(p=>!s[p].met);
-  const verd=!losers.length?(P.length>1?'Os dois cumpriram. Sem punição.':`${nm(P[0])} cumpriu. Sem punição.`):losers.length===2?'Os dois falharam. Os dois são punidos, e cada um escolhe a punição do outro (ou o outro arrisca a roleta).':`${nm(losers[0])} não cumpriu. ${nm(1-losers[0])} escolhe a punição, ou ${nm(losers[0])} arrisca a roleta.`;
+  const verd=!losers.length?(P.length>1?'Os dois cumpriram. Sem punição.':`${nm(P[0])} cumpriu. Sem punição.`):losers.length===2?'Os dois falharam. Os dois são punidos, e cada um escolhe a punição do outro, ou cada um arrisca a própria roleta.':`${nm(losers[0])} não cumpriu. ${nm(1-losers[0])} escolhe a punição, ou ${nm(losers[0])} arrisca na roleta.`;
   return `<div class="card wk"><h3>Semana de ${fmt(d0)} a ${fmt(addD(d0,6))}</h3>
   <div class="sc">${P.map(p=>`<span><b>${esc(nm(p))}</b>: ${HO().map(k=>`${esc(cfg.habits[k])} ${fN(s[p].cnt[k])}/${fN(s[p].T[k])}${esc(tLab(k))}`).join(' · ')} <span class="tag ${s[p].met?'ok':'no'}">${s[p].met?'cumpriu':'punido'}</span></span>`).join('')}</div>
   <div style="font-weight:700">${esc(verd)}</div>
@@ -1250,9 +1250,9 @@ function render(){
    <label for="dt${w}${p}">Detalhes escolhidos por ${esc(nm(o))} (o toque, as músicas, a foto…)</label>
    <textarea id="dt${w}${p}" rows="3" data-ch="pun" data-w="${w}" data-p="${p}" data-k="details" maxlength="1500" placeholder="${esc(nm(o))} decide aqui">${esc(P.details)}</textarea>
    <label class="done"><input type="checkbox" data-ch="pun" data-w="${w}" data-p="${p}" data-k="done" ${P.done?'checked':''}> Punição cumprida</label>`
-   :`<p style="margin:0">${esc(nm(o))} escolhe a punição, ou ${esc(nm(p))} arrisca na roleta.</p>
-   <div class="pick2"><button class="spin" data-act="spin" data-w="${w}" data-p="${p}">Girar a roleta da desgraça</button>
-   <details class="choose" data-k="${w}_${p}" ${openCh.has(w+'_'+p)?'open':''}><summary>Escolher a punição</summary><div class="plist">${puns().map((t,j)=>`<button data-act="choose" data-w="${w}" data-p="${p}" data-i="${j}">${esc(t)}</button>`).join('')}</div></details></div>`}</div>`}).join('')}</div>`:''}</div>`};
+   :`<p style="margin:0">${soloPun(p)?`Escolha a punição ou arrisque na roleta.`:me===p?`${esc(nm(o))} escolhe a sua punição, ou você arrisca na roleta.`:me===o?`Escolha a punição de ${esc(nm(p))}, ou espere ${p===1?'ela':'ele'} arriscar na roleta.`:`${esc(nm(o))} escolhe a punição, ou ${esc(nm(p))} arrisca na roleta. Escolha "Eu sou" no topo.`}</p>
+   <div class="pick2">${canSpin(p)?`<button class="spin" data-act="spin" data-w="${w}" data-p="${p}">Girar a roleta da desgraça</button>`:`<p class="note" style="margin:0">Só ${esc(nm(p))} pode girar a roleta.</p>`}
+   ${canChoose(p)?`<details class="choose" data-k="${w}_${p}" ${openCh.has(w+'_'+p)?'open':''}><summary>Escolher a punição${soloPun(p)?'':` de ${esc(nm(p))}`}</summary><div class="plist">${puns().map((t,j)=>`<button data-act="choose" data-w="${w}" data-p="${p}" data-i="${j}">${esc(t)}</button>`).join('')}</div></details>`:`<p class="note" style="margin:0">Só ${esc(nm(o))} pode escolher a sua punição.</p>`}</div>`}</div>`}).join('')}</div>`:''}</div>`};
  setHTML($('#court'),!cw.length?`<div class="card">${emptyFrog('Nenhuma semana fechada ainda. A primeira sentença sai no fim da semana.',2)}</div>`:act.length?act.map(card).join(''):`<div class="card">${emptyFrog('Nenhuma punição pendente. Todo mundo em dia.',4)}</div>`);
  $('#histD').hidden=!old.length;
  $('#histN').textContent=old.length===1?'1 semana':old.length+' semanas';
@@ -1343,6 +1343,8 @@ function undoSpend(id){
  del('spends',id);
 }
 const sendTaunt=t=>{t=String(t).trim().slice(0,140);if(!t||me===null)return;const id=uid();put('taunts',id,{id,from:me,to:1-me,text:t,at:Date.now()})};
+/* só o punido gira a roleta; só o parceiro escolhe (em projeto individual, a própria pessoa faz os dois) */
+const soloPun=p=>!inP(1-(+p)),canSpin=p=>soloPun(p)||me===+p,canChoose=p=>soloPun(p)||me===1-(+p);
 const savePun=(w,p,fn)=>{const doc=S.weeks[w]||{id:w,pun:{}},P={...(doc.pun?.[p]||{})};fn(P);put('weeks',w,{...doc,id:w,pun:{...(doc.pun||{}),[p]:P}})};
 
 /* projetos: criar e excluir */
@@ -1365,13 +1367,14 @@ function drawWheel(){
   +`<circle r="${R}" fill="none" stroke="#1a1a1a" stroke-width="3"/>`;
 }
 function openWheel(w,p){
+ if(!canSpin(p))return;
  wTarget={w,p};drawWheel();
  const g=$('#wRot');g.style.transition='none';g.style.transform='rotate(0deg)';
  $('#wRes').textContent=`Vez de ${nm(+p)}.`;$('#wGo').disabled=false;
  $('#wheelBox').hidden=false;$('#wGo').focus();
 }
 $('#wGo').addEventListener('click',()=>{
- if(!wTarget||wSpinning)return;
+ if(!wTarget||wSpinning||!canSpin(wTarget.p))return;
  const L=puns(),n=L.length,idx=Math.floor(Math.random()*n),seg=360/n;
  const jitter=(Math.random()-.5)*seg*.6,rot=360*6+(360-(idx*seg+seg/2))+jitter;
  const {w,p}=wTarget,name=L[idx];
@@ -1427,8 +1430,8 @@ document.addEventListener('click',e=>{
  else if(a==='habdel')delHab(i);
  else if(a==='punadd'){cfgSave({puns:[...puns(),'Nova punição']});focusEl('pe'+(puns().length-1))}
  else if(a==='pundel'){if(puns().length>2)cfgSave({puns:puns().filter((_,j)=>j!==i)})}
- else if(a==='spin')openWheel(b.dataset.w,b.dataset.p);
- else if(a==='choose'){const name=puns()[i];if(name){openCh.delete(b.dataset.w+'_'+b.dataset.p);savePun(b.dataset.w,b.dataset.p,P=>{P.spin=name;P.how='chosen';P.done=false})}}
+ else if(a==='spin'){if(canSpin(b.dataset.p))openWheel(b.dataset.w,b.dataset.p);else toast(`Só ${nm(+b.dataset.p)} pode girar a roleta.`)}
+ else if(a==='choose'){const name=puns()[i];if(!canChoose(b.dataset.p)){toast(`Só ${nm(1-b.dataset.p)} pode escolher essa punição.`);return}if(name){openCh.delete(b.dataset.w+'_'+b.dataset.p);savePun(b.dataset.w,b.dataset.p,P=>{P.spin=name;P.how='chosen';P.done=false})}}
  else if(a==='preset')sendTaunt(PRESETS[i]);
 });
 document.addEventListener('change',e=>{
@@ -1525,8 +1528,8 @@ function menuFor(t){
  }else if(k==='pun'){
   const w=t.dataset.w,p=t.dataset.p,P=S.weeks[w]?.pun?.[p]||{};
   L.push({t:`Punição de ${nm(+p)}`});
-  if(P.spin)L.push({l:P.done?'Reabrir punição':'Marcar como cumprida',f:()=>savePun(w,p,x=>{x.done=!x.done})},{l:'Editar detalhes',f:()=>focusEl('dt'+w+p)},{hr:1},{l:'Girar de novo',d:1,f:()=>openWheel(w,p)},{l:'Trocar a punição (voltar à escolha)',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.how;delete x.details;x.done=false})},{l:'Apagar sorteio',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.details;x.done=false})});
-  else{L.push({l:'Girar a roleta',f:()=>openWheel(w,p)},{hr:1},{t:'Ou escolher:'});puns().forEach(n=>L.push({l:n,f:()=>savePun(w,p,x=>{x.spin=n;x.how='chosen';x.done=false})}))}
+  if(P.spin)L.push({l:P.done?'Reabrir punição':'Marcar como cumprida',f:()=>savePun(w,p,x=>{x.done=!x.done})},{l:'Editar detalhes',f:()=>focusEl('dt'+w+p)},{hr:1},...(canSpin(p)?[{l:'Girar de novo',d:1,f:()=>openWheel(w,p)}]:[]),{l:'Trocar a punição (voltar à escolha)',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.how;delete x.details;x.done=false})},{l:'Apagar sorteio',d:1,f:()=>savePun(w,p,x=>{delete x.spin;delete x.details;x.done=false})});
+  else{if(canSpin(p))L.push({l:'Girar a roleta',f:()=>openWheel(w,p)});if(canChoose(p)){if(canSpin(p))L.push({hr:1});L.push({t:'Escolher:'});puns().forEach(n=>L.push({l:n,f:()=>savePun(w,p,x=>{x.spin=n;x.how='chosen';x.done=false})}))}if(!canSpin(p)&&!canChoose(p))L.push({t:'Escolha "Eu sou" no topo.'})}
  }else if(k==='hist'){
   const w=t.dataset.w,d0=pd(w);
   L.push({t:`Semana de ${fmt(d0)} a ${fmt(addD(d0,6))}`});
