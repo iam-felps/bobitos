@@ -458,7 +458,7 @@ footer{padding:20px 0 40px;font-size:14px}
   <div class="card"><h3>5. Semana</h3>
    <label for="npWs" class="lbl">A semana começa em</label><select id="npWs"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
    <label for="npDur" class="lbl">Duração</label><select id="npDur"><option value="">Sem prazo</option><option value="7">Desafio de 7 dias</option><option value="14">Desafio de 14 dias</option><option value="21">Desafio de 21 dias</option><option value="30">Desafio de 30 dias</option><option value="60">Desafio de 60 dias</option><option value="90">Desafio de 90 dias</option></select>
-   <label for="npJk" class="lbl">Dias coringa por semana</label><select id="npJk"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
+   <label for="npJk" class="lbl">Dias coringa</label><select id="npJk"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option><option value="1/2w">1 a cada 2 semanas</option><option value="1/m">1 por mês</option><option value="2/m">2 por mês</option></select>
   </div>
   <div class="npEnd"><p id="npErr" class="risk" hidden style="font-weight:700;margin:0 0 10px"></p><button type="button" class="npGo" data-np="create">Criar projeto</button></div>
  </div>
@@ -513,8 +513,9 @@ footer{padding:20px 0 40px;font-size:14px}
     <label for="wsSel" class="lbl">A semana começa em</label>
     <select id="wsSel" data-ch="weekStart"><option value="1">Segunda-feira</option><option value="2">Terça-feira</option><option value="3">Quarta-feira</option><option value="4">Quinta-feira</option><option value="5">Sexta-feira</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
     <p class="note" id="wsNote"></p>
-    <label for="jkSel" class="lbl">Dias coringa por semana</label>
-    <select id="jkSel" data-ch="jokers"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option></select>
+    <label for="jkSel" class="lbl">Dias coringa</label>
+    <select id="jkSel" data-ch="jokers"><option value="0">Nenhum</option><option value="1">1 por semana</option><option value="2">2 por semana</option><option value="3">3 por semana</option><option value="1/2w">1 a cada 2 semanas</option><option value="1/m">1 por mês</option><option value="2/m">2 por mês</option></select>
+    <p class="note">Na opção a cada 2 semanas, a contagem começa na semana em que o projeto começou. No mês, vale o mês do calendário.</p>
     <label for="dokSel" class="lbl">Um dia conta como bem-sucedido quando tem</label>
     <select id="dokSel" data-ch="dayOk"><option value="one">Pelo menos 1 check</option><option value="all">Todos os checks do dia</option></select>
     <p class="note">Vale para as sequências, as conquistas de sequência, o resumo do mês e a punição por dias. Coringa e pausa sempre contam.</p>
@@ -931,7 +932,17 @@ function earned(p){
 const spent=p=>Object.values(S.spends).reduce((a,s)=>a+(s.p===p?(+s.price||0):0),0);
 const balance=p=>earned(p)-spent(p);
 const extraJ=(p,w)=>Object.values(S.spends).filter(s=>s.kind==='joker'&&s.p===p&&s.date&&ds(wkStart(pd(s.date)))===w).length;
-const jokerFree=(p,d)=>{const w=wkStart(pd(d));return chk(p,d)?.joker||weekScore(p,w).jokers<jokerMax()+extraJ(p,ds(w))};
+/* período do coringa: semana, a cada 2 semanas ou mês */
+const jkPer=()=>cfg.jokPer==='2w'||cfg.jokPer==='m'?cfg.jokPer:'w';
+const jkCode=()=>{const n=jokerMax();return !n?'0':jkPer()==='w'?String(n):n+'/'+jkPer()};
+function jkRange(d){const x=pd(d);
+ if(jkPer()==='m'){const a=new Date(x.getFullYear(),x.getMonth(),1),b=new Date(x.getFullYear(),x.getMonth()+1,0);return[ds(a),ds(b)]}
+ const w=wkStart(x);if(jkPer()==='w')return[ds(w),ds(addD(w,6))];
+ const an=wkStart(pd(cfg.start||'2026-01-05')),k=Math.floor(Math.round((w-an)/864e5)/14),a=addD(an,k*14);return[ds(a),ds(addD(a,13))]}
+const jkPerName=()=>({w:'da semana',m:'do mês','2w':'da quinzena'})[jkPer()];
+function jokLeft(p,d){const [a,b]=jkRange(d);let used=0;for(const c of Object.values(S.checks))if(c.p===p&&c.joker&&c.date>=a&&c.date<=b)used++;
+ const extra=Object.values(S.spends).filter(s=>s.kind==='joker'&&s.p===p&&s.date&&s.date>=a&&s.date<=b).length;return jokerMax()+extra-used}
+const jokerFree=(p,d)=>chk(p,d)?.joker||jokLeft(p,d)>0;
 const EJ=50;
 
 function achs(p){
@@ -1247,7 +1258,7 @@ function render(){
   if(!sched(i,selDay))return `<div class="hab off" data-ctx="hab" data-i="${i}"><span class="box">–</span>${esc(h)}<small class="mut" style="margin-left:auto">folga hoje</small></div>`;
   if(isQ(i)){const v=c?.joker?'':(hv(c,i)||'');return `<div class="hab q ${dn(selP,c,i)&&!c?.joker?'on':''}" data-ctx="hab" data-i="${i}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(selP,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(wsc.cnt[i])}/${fN(wsc.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="qd" data-i="${i}" ${dis} aria-label="Menos">−</button><input id="q${i}" type="number" min="0" step="any" inputmode="decimal" data-ch="qv" data-i="${i}" value="${v}" placeholder="0" ${dis} aria-label="${esc(h)}"><button type="button" data-act="qu" data-i="${i}" ${dis} aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`}
   const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button></div>`}).join(''));
- $('#jkRow').innerHTML=`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa ativo · tocar para tirar':'Usar dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`
+ $('#jkRow').innerHTML=`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa ativo · tocar para tirar':`Usar dia coringa · ${jokLeft(selP,selDay)===1?'resta 1':'restam '+jokLeft(selP,selDay)} ${jkPerName()}`):jokerMax()?`Coringa ${jkPerName()} já usado`:'Dia coringa desligado'}</button>`
   +(canE?`<button class="hab ej" data-act="ejoker" ${balance(selP)<EJ?'disabled':''}><span class="box">+★</span>${balance(selP)<EJ?`Coringa de emergência: faltam ${EJ-balance(selP)} bobitos`:`Comprar coringa de emergência · ${EJ} bobitos`}</button>`:'');
  const nt=$('#note');
  if(nt!==document.activeElement){nt.value=c?.note||'';nt.dataset.p=selP;nt.dataset.d=selDay}
@@ -1351,7 +1362,7 @@ function renderCfg(){
  const ar=projects().filter(p=>p.arch&&canSee(p.id));
  $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>archAsk===p.id?`<div class="arow ask"><span>Excluir <b>${esc(p.name)}</b> de vez? Não dá para desfazer.</span><span class="ab"><button type="button" data-act="archdelok" data-id="${esc(p.id)}" class="dng">Excluir</button><button type="button" data-act="archdelno">Cancelar</button></span></div>`:`<div class="arow"><span>${esc(p.name)}</span><span class="ab"><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button><button type="button" data-act="archdel" data-id="${esc(p.id)}" class="dng">Excluir</button></span></div>`).join(''):'';
  const ws=$('#whoSel');ws.options[1].text='Só '+nm(0);ws.options[2].text='Só '+nm(1);setv('whoSel',cfg.who===0||cfg.who===1?String(cfg.who):'both');
- setv('wsSel',WS0());setv('jkSel',jokerMax());setv('pmSel',punMin());setv('dokSel',dayMode());setv('pbSel',cfg.punBy==='days'?'days':'goals');{const m=punMin(),dd=cfg.punBy==='days';$('#pmNote').textContent=(dd?(m>=100?'Todos os dias com hábitos precisam ser bem-sucedidos.':`Pelo menos ${m}% dos dias com hábitos precisam ser bem-sucedidos.`):(m>=100?'Todas as metas da semana precisam ser batidas.':`Pelo menos ${m}% dos checks das metas da semana, somados.`))+' Abaixo disso, a punição é ativada e o bônus semanal de bobitos não vem.'}setv('bCheck',coinCheck());setv('bWeek',coinWeek());
+ setv('wsSel',WS0());setv('jkSel',jkCode());setv('pmSel',punMin());setv('dokSel',dayMode());setv('pbSel',cfg.punBy==='days'?'days':'goals');{const m=punMin(),dd=cfg.punBy==='days';$('#pmNote').textContent=(dd?(m>=100?'Todos os dias com hábitos precisam ser bem-sucedidos.':`Pelo menos ${m}% dos dias com hábitos precisam ser bem-sucedidos.`):(m>=100?'Todas as metas da semana precisam ser batidas.':`Pelo menos ${m}% dos checks das metas da semana, somados.`))+' Abaixo disso, a punição é ativada e o bônus semanal de bobitos não vem.'}setv('bCheck',coinCheck());setv('bWeek',coinWeek());
  SB().forEach(([,v],i)=>setv('bS'+i,v));
  $('#wsNote').textContent=`Cada semana vai de ${DNL[WS0()]} a ${DNL[(WS0()+6)%7]}. O tribunal fecha a semana à meia-noite do fim de ${DNL[(WS0()+6)%7]}. Mudar o dia reorganiza as semanas antigas, e punições já definidas em semanas antigas podem sair do tribunal.`;
  const B=SB();
@@ -1494,7 +1505,7 @@ document.addEventListener('change',e=>{
  if(k==='hunit'){const q=HQ();q[i]={...(q[i]||{}),unit:t.value.trim().slice(0,12)};cfgSave({hq:q});return}
  if(k==='pjname'){const L=projects().map(p=>p.id===PROJ?{...p,name:t.value.trim()||p.name}:p);saveMeta(L);return}
  if(k==='weekStart'){const v=+t.value;cfgSave({weekStart:v});wkOff=0;selDay=ds(new Date());toast(`A semana agora começa ${v===0||v===6?'no':'na'} ${DNL[v]}.`);return}
- if(k==='jokers'){cfgSave({jokers:+t.value});return}
+ if(k==='jokers'){const [n,per]=t.value.split('/');cfgSave({jokers:+n,jokPer:per||'w'});return}
  if(k==='punMin'){cfgSave({punMin:+t.value});return}
  if(k==='punBy'){cfgSave({punBy:t.value==='days'?'days':'goals'});return}
  if(k==='dayOk'){cfgSave({dayOk:t.value==='all'?'all':'one'});return}
@@ -2018,7 +2029,7 @@ function setFrog(st){snd(st==='open'?'pop':'close');if(st!=='open')WARD=false;
 const TPL={saude:['Saúde',[['Fiz exercício',4],['Comi dentro do combinado',6]]],estudos:['Estudos',[['Estudei',300,'min'],['Revisei os flashcards',5]]],financas:['Finanças',[['Não fiz compra por impulso',6],['Anotei os gastos do dia',5]]],casa:['Casa',[['Arrumei algo da casa',4],['Cozinhei em casa',4]]],bem:['Bem-estar',[['Dormi 7 horas',5],['Bebi água',14,'L'],['Desliguei as telas antes de dormir',4]]],branco:['Em branco',[['',5]]]};
 const MODES={full:['Jogo completo','Bobitos, tribunal com punições, lojinha de favores, mural e conquistas.',{pun:true,coins:true,shop:true,mural:true,ach:true,streak:true}],coins:['Só bobitos','Ganha bobitos e troca por favores, sem punições.',{pun:false,coins:true,shop:true,mural:true,ach:true,streak:true}],reg:['Só registro','Marcar os hábitos e acompanhar as metas, sem moeda, punições nem loja.',{pun:false,coins:false,shop:false,mural:false,ach:true,streak:true}]};
 let NP=null;
-function openNew(){NP={tpl:'branco',habs:[{n:'',t:[5,5],q:false,u:''}],mode:'full',feat:{...FEAT0,...MODES.full[2]},who:'both',color:PCOL[projects().length%PCOL.length],icon:PICO[projects().length%PICO.length]};$('#npName').value='';$('#npWs').value=String(WS0());$('#npJk').value=String(jokerMax());$('#npErr').hidden=true;$('#npDur').value='';go('novo');renderNP();setTimeout(()=>$('#npName').focus(),60)}
+function openNew(){NP={tpl:'branco',habs:[{n:'',t:[5,5],q:false,u:''}],mode:'full',feat:{...FEAT0,...MODES.full[2]},who:'both',color:PCOL[projects().length%PCOL.length],icon:PICO[projects().length%PICO.length]};$('#npName').value='';$('#npWs').value=String(WS0());$('#npJk').value=jkCode();$('#npErr').hidden=true;$('#npDur').value='';go('novo');renderNP();setTimeout(()=>$('#npName').focus(),60)}
 function renderNP(){
  if(!NP)return;
  $('#npTpl').innerHTML=Object.entries(TPL).map(([k,v])=>`<button type="button" data-np="tpl" data-k="${k}" aria-pressed="${NP.tpl===k}">${v[0]}</button>`).join('');
@@ -2050,10 +2061,10 @@ function createProj(){
  if(!name){err('Dê um nome ao projeto.');$('#npName').focus();return}
  if(!H.length){err('Coloque pelo menos um hábito.');document.querySelector('[data-nph=n]')?.focus();return}
  const id='p'+Date.now().toString(36).slice(-5)+Math.random().toString(36).slice(2,4);
- const ws0=+$('#npWs').value,jk=+$('#npJk').value,feat={...NP.feat},dur=+$('#npDur').value||0,pst=ds(new Date()),pen=dur?ds(addD(new Date(),dur-1)):null;
+ const ws0=+$('#npWs').value,[jkN,jkP]=$('#npJk').value.split('/'),jk=+jkN,feat={...NP.feat},dur=+$('#npDur').value||0,pst=ds(new Date()),pen=dur?ds(addD(new Date(),dur-1)):null;
  saveMeta([...projects(),{id,name,color:NP.color}]);
  setProj(id);
- put('cfg','main',{habits:H.map(h=>h.n.trim()),hq:H.map(h=>h.q?{unit:h.u.trim(),per:h.per==='d'?'d':'w'}:null),dq:[0,1].map(p=>H.map(h=>h.q&&h.per==='d'?h.t[p]:1)),who:NP.who,targets:[0,1].map(p=>H.map(h=>h.q&&h.per==='d'?7:h.t[p])),weekStart:ws0,jokers:jk,feat,start:dur?pst:null,end:pen,favors:feat.shop?structuredClone(DEF.favors):[],puns:[...DEF.puns]});
+ put('cfg','main',{habits:H.map(h=>h.n.trim()),hq:H.map(h=>h.q?{unit:h.u.trim(),per:h.per==='d'?'d':'w'}:null),dq:[0,1].map(p=>H.map(h=>h.q&&h.per==='d'?h.t[p]:1)),who:NP.who,targets:[0,1].map(p=>H.map(h=>h.q&&h.per==='d'?7:h.t[p])),weekStart:ws0,jokers:jk,jokPer:jkP||'w',feat,start:dur?pst:null,end:pen,favors:feat.shop?structuredClone(DEF.favors):[],puns:[...DEF.puns]});
  NP=null;go('');toast(`Projeto "${name}" criado!`);
 }
 
