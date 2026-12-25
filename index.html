@@ -312,7 +312,6 @@ header h1{font-size:clamp(32px,6vw,48px)}
    <p style="margin-top:14px">O recado mais recente aparece no placar de quem recebeu.</p>
    <form id="tauntF"><input id="tauntIn" data-keep maxlength="140" placeholder="Escreva uma provocação" aria-label="Provocação"><button>Enviar</button></form>
    <div class="chips" id="chips"></div>
-   <div id="provasW" hidden><h3 class="pvh">Provas recentes</h3><div class="provas" id="provas"></div></div>
    <div class="wall" id="wall"></div>
    </details>
   </div>
@@ -592,8 +591,6 @@ footer{padding:20px 0 40px;font-size:14px}
    </div>
  </div>
 </section>
-<div id="phBox" hidden role="dialog" aria-modal="true" aria-label="Foto do check"><div class="phc"><img id="phImg" alt=""><p id="phCap"></p><div class="pha"><button type="button" id="phNew">Trocar foto</button><button type="button" id="phDel">Apagar foto</button><button type="button" id="phX">Fechar</button></div></div></div>
-<input type="file" id="camIn" accept="image/*" capture="environment" hidden>
 <footer class="home"><div class="wrap mut">Tudo o que dá para ajustar fica em Configurações, no topo. Cada um escolhe "Eu sou" no topo, e o aparelho lembra.</div></footer>
 
 <style>
@@ -806,20 +803,6 @@ section{padding:28px 0}
 @media (prefers-reduced-motion:no-preference){.ffly{animation:ffly 2.4s ease-in-out infinite}}
 @keyframes ffly{0%,100%{opacity:.15}50%{opacity:1}}
 
-/* foto como prova */
-.hcam{display:flex;gap:6px;align-items:stretch}.hcam>.hab{flex:1;min-width:0}
-.cam{flex:none;width:46px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:12px;overflow:hidden;color:var(--mut);background:var(--card)}
-.cam svg{width:22px;height:22px}.cam.has{border-color:var(--acc)}.cam img{width:100%;height:100%;object-fit:cover;display:block}
-.hab.q .cam{margin-left:6px;width:40px;min-height:38px}
-#phBox{position:fixed;inset:0;z-index:80;background:rgb(0 0 0 / .72);display:grid;place-items:center;padding:16px}
-#phBox[hidden]{display:none}
-.phc{background:var(--card);border-radius:20px;padding:12px;max-width:min(520px,100%);width:100%;display:grid;gap:10px;box-shadow:0 20px 50px rgb(0 0 0 / .4)}
-.phc img{width:100%;max-height:68vh;object-fit:contain;border-radius:12px;background:#000}
-.phc p{margin:0;font-weight:600}.pha{display:flex;gap:8px;flex-wrap:wrap}.pha button{flex:1}
-.pvh{font-size:18px;margin:14px 0 8px}
-.provas{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.pv{flex:none;width:108px;padding:0;border-radius:14px;overflow:hidden;display:grid;scroll-snap-align:start;background:var(--card);text-align:left}
-.pv img{width:108px;height:108px;object-fit:cover;display:block}.pv small{padding:5px 7px;font-size:11.5px;line-height:1.2;color:var(--mut)}
 /* carimbo */
 .cell .stp{display:inline-grid;place-items:center;width:32px;height:32px;color:currentColor;opacity:.9;rotate:var(--r)}
 .cell .stp svg{width:100%;height:100%}
@@ -827,14 +810,16 @@ section{padding:28px 0}
 @keyframes stampIn{0%{transform:scale(1.8);opacity:0}60%{transform:scale(.92);opacity:.9}100%{transform:scale(1)}}
 /* lago no topo */
 header.home{position:relative;overflow:hidden}
-.lake{position:absolute;left:0;right:0;bottom:0;height:74px;pointer-events:none;opacity:.98}
-.lake svg{width:100%;height:100%;display:block}
-header.home:has(.lake:not([hidden])){padding-bottom:78px}
+.lake{position:absolute;inset:0;pointer-events:none;z-index:0}
+header.home>.wrap{position:relative;z-index:1}
+body.lk header.home{padding-bottom:12px}
+body.lk .top #sync{padding-right:132px;min-height:40px}
+.lake .lkw{position:absolute;left:0;right:0;bottom:0;width:100%;height:14px}
+.lake .lkf{position:absolute;right:max(8px,calc((100% - 1240px)/2 + 12px));bottom:2px;width:136px;height:56px}
 /* ordem das seções */
 .sord{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
 .sord li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--soft);font-weight:600;user-select:none}
 .sord li.drag{background:var(--tint);box-shadow:0 6px 18px rgb(0 0 0 / .18)}
-.provas{touch-action:auto}
 </style>
 <script>
 {
@@ -854,7 +839,7 @@ const FEAT0={grid:true,notes:true,score:true,pun:true,coins:true,shop:true,mural
 const F=k=>{const f=cfg?.feat;return f&&k in f?!!f[k]:FEAT0[k]};
 const coinCheck=()=>num(cfg.coinCheck,1),coinWeek=()=>num(cfg.coinWeek,5),jokerMax=()=>num(cfg.jokers,1);
 let cfg=structuredClone(DEF);
-const S={checks:{},weeks:{},spends:{},taunts:{},photos:{}};
+const S={checks:{},weeks:{},spends:{},taunts:{}};
 let me=null,loaded=false;
 try{const v=localStorage.getItem('bobitos-me');if(v==='0'||v==='1')me=+v}catch(e){}
 let selP=me??0,wkOff=0;
@@ -1172,50 +1157,18 @@ function celebrate(){
 }
 function todTint(){const h=new Date().getHours(),T=h>=5&&h<11?['#fff6e3','#1b2620']:h>=11&&h<17?['#eef7ea','#15241d']:h>=17&&h<20?['#fdeee4','#22201f']:['#eceffb','#121a26'];document.documentElement.style.setProperty('--tod',`light-dark(${T[0]},${T[1]})`)}
 todTint();setInterval(todTint,10*60*1000);
-/* ---------- fotos dos checks ---------- */
-const phId=(p,d,i)=>`${d}_${p}_${i}`,photoOf=(p,d,i)=>S.photos[phId(p,d,i)];
-function camBtn(pj,p,d,i,own){const ph=photoOf(p,d,i);if(!ph&&!own)return '';const h=esc(cfg.habits[i]||'');
- return `<button type="button" class="cam${ph?' has':''}" data-act="cam" data-pj="${esc(pj||'')}" data-p="${p}" data-d="${d}" data-i="${i}" aria-label="${ph?'Ver a foto de '+h:'Adicionar foto a '+h}" title="${ph?'Ver foto':'Foto como prova'}">${ph?`<img src="${ph.img}" alt="">`:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'}</button>`}
-async function shrinkImg(file){
- const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();let max=480,q=.62,out='';
- for(let k=0;k<5;k++){const sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(img.naturalWidth*sc));cv.height=Math.max(1,Math.round(img.naturalHeight*sc));cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);out=cv.toDataURL('image/jpeg',q);if(out.length<60000)break;max*=.8;q=Math.max(.35,q-.08)}
- return out}finally{URL.revokeObjectURL(url)}}
-let CAMT=null,PHT=null;
-function camPick(t){if(me===null||t.p!==me){toast('Só dá para pôr foto nos próprios checks.');return}CAMT=t;const inp=$('#camIn');inp.value='';inp.click()}
-$('#camIn').addEventListener('change',async e=>{const f=e.target.files?.[0],t=CAMT;CAMT=null;if(!f||!t)return;
- let img;try{img=await shrinkImg(f)}catch(x){toast('Não consegui abrir essa imagem.');return}
- ctxRun(t.pj,()=>{const id=phId(t.p,t.d,t.i);
-  const lim=ds(addD(new Date(),-10));for(const x of Object.values(S.photos))if(x.p===me&&x.d<lim)del('photos',x.id); // fotos antigas saem sozinhas
-  put('photos',id,{id,p:t.p,d:t.d,i:t.i,img,at:Date.now()});
-  const c=chk(t.p,t.d);if(!isQ(t.i)&&!hv(c,t.i)&&!c?.joker)editCheck(t.p,t.d,n=>{n.h[t.i]=true;n.joker=false});
- });snd('pop');toast('Foto salva como prova.');closePhoto();render();
-});
-function openPhoto(t){const ph=ctxRun(t.pj,()=>photoOf(t.p,t.d,t.i));if(!ph){camPick(t);return}PHT=t;
- const hn=ctxRun(t.pj,()=>cfg.habits[t.i]||'');$('#phImg').src=ph.img;$('#phImg').alt=`Foto de ${nm(t.p)}: ${hn}`;$('#phCap').textContent=`${nm(t.p)} · ${hn} · ${fmt(pd(t.d))}`;
- const own=me===t.p;$('#phNew').hidden=!own;$('#phDel').hidden=!own;$('#phBox').hidden=false;snd('pop');$('#phX').focus()}
-function closePhoto(){$('#phBox').hidden=true;PHT=null}
-$('#phX').addEventListener('click',closePhoto);
-$('#phBox').addEventListener('click',e=>{if(e.target.id==='phBox')closePhoto()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#phBox').hidden)closePhoto()});
-$('#phNew').addEventListener('click',()=>{if(PHT)camPick(PHT)});
-$('#phDel').addEventListener('click',()=>{if(!PHT||PHT.p!==me)return;const t=PHT;ctxRun(t.pj,()=>del('photos',phId(t.p,t.d,t.i)));snd('close');toast('Foto apagada.');closePhoto();render()});
 /* carimbo do dia completo */
 function stamp(k){const r=[-14,9,-6,13,-10,5,-3,11][k%8];return `<span class="stp" style="--r:${r}deg" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="3 2"/><circle cx="20" cy="20" r="13.5" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="14.5" cy="15" r="3.6" fill="currentColor"/><circle cx="25.5" cy="15" r="3.6" fill="currentColor"/><circle cx="14.5" cy="15" r="1.4" fill="var(--acc)"/><circle cx="25.5" cy="15" r="1.4" fill="var(--acc)"/><path d="M12.5 22q7.5 7 15 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="sr">completo</span>`}
-/* lago no topo */
+/* lago dentro da faixa verde do cabeçalho */
 function renderLake(){
- const el=$('#lakeBan');if(!PREF.lake){el.hidden=true;el.innerHTML='';return}el.hidden=false;
- const a=frogStats(),o=a.who?0:1,b=frogStats(o),lv=a.lv,key=[a.lv,b.lv,a.who,document.documentElement.dataset.theme||''].join();if(el.dataset.k===key)return;el.dataset.k=key;
- const dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
- const sky=dark?['#0b1424','#14223a']:[['#a9acb3','#cdd0d4'],['#b7c6d3','#dfe7ec'],['#bfe4f6','#e9f7fd'],['#a9dcff','#e3f5ff'],['#94d4ff','#dff3ff']][lv],water=dark?'#1d3b4a':['#79806f','#77968f','#69afbb','#58bad6','#48c0e3'][lv];
- let g=`<defs><linearGradient id="lkS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect width="400" height="74" fill="url(#lkS)"/>`;
- g+=dark?`<circle cx="340" cy="18" r="8" fill="#f4efd0"/><circle cx="344" cy="15" r="7" fill="#14223a"/>`+[[40,14],[90,26],[150,10],[260,22],[300,8],[380,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".9" fill="#fff" opacity=".8"/>`).join(''):lv<=1?`<g fill="#8d9099" opacity=".8"><ellipse cx="70" cy="16" rx="26" ry="8"/><ellipse cx="92" cy="12" rx="18" ry="8"/><ellipse cx="300" cy="18" rx="22" ry="7"/></g>`:`<circle cx="340" cy="18" r="${7+lv}" fill="#ffd54a"/><g fill="#fff" opacity=".85"><ellipse cx="70" cy="16" rx="22" ry="6"/><ellipse cx="86" cy="13" rx="13" ry="6"/><ellipse cx="250" cy="12" rx="16" ry="5"/></g>`;
- g+=`<path d="M0 46Q60 30 120 44T240 40T400 42V74H0Z" fill="${dark?'#16302a':'#8cc48a'}" opacity=".8"/><rect y="50" width="400" height="24" fill="${water}"/><path d="M0 50q10-3 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0v2H0z" fill="#fff" opacity=".25"/>`;
- g+=`<g stroke="${dark?'#2f5b3c':'#3f8f45'}" stroke-width="2" stroke-linecap="round"><path d="M14 66V40M20 66V34M26 66V44M374 66V38M380 66V32M386 66V42"/></g><g fill="${dark?'#5b4a32':'#8a6a3e'}"><ellipse cx="20" cy="33" rx="2.4" ry="5"/><ellipse cx="380" cy="31" rx="2.4" ry="5"/></g>`;
- if(dark)g+=[[60,40],[130,30],[230,36],[330,44],[360,30]].map(([x,y],k)=>`<circle class="ffly" cx="${x}" cy="${y}" r="1.5" fill="#fff59a" style="animation-delay:${(k*.41).toFixed(2)}s"/>`).join('');
- g+=`<ellipse cx="178" cy="66" rx="24" ry="5" fill="#2f7d3a"/><ellipse cx="222" cy="66" rx="24" ry="5" fill="#2f7d3a"/>`;
- const fa=fem(a.who),wa=wearOf(a.who),wb=wearOf(o);
- g+=`<g transform="translate(160 31) scale(.36)">${frogBody(a.lv,fa,wa)}</g><g transform="translate(204 31) scale(.36)">${frogBody(b.lv,fem(o),wb)}</g>`;
- el.innerHTML=`<svg viewBox="0 0 400 74" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${g}</svg>`;
+ const el=$('#lakeBan');document.body.classList.toggle('lk',!!PREF.lake);if(!PREF.lake){el.hidden=true;el.innerHTML='';el.dataset.k='';return}el.hidden=false;
+ const a=frogStats(),o=a.who?0:1,b=frogStats(o),lv=a.lv,dark=document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+ const wa=wearOf(a.who),wb=wearOf(o),key=JSON.stringify([a.lv,b.lv,a.who,dark,wa,wb]);if(el.dataset.k===key)return;el.dataset.k=key;
+ const water=dark?'#1d3b4a':['#79806f','#77968f','#69afbb','#58bad6','#48c0e3'][lv],pad=dark?'#2a6a36':'#2f7d3a';
+ const wave='M0 6q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0V20H0Z';
+ const sky=dark?`<circle cx="14" cy="10" r="5" fill="#f4efd0"/><circle cx="17" cy="8" r="4.4" fill="color-mix(in srgb,var(--sage) 70%,#000)"/>`+[[40,8],[96,14],[120,4]].map(([x,y],k)=>`<circle class="ffly" cx="${x}" cy="${y}" r="1.3" fill="#fff59a" style="animation-delay:${(k*.5).toFixed(1)}s"/>`).join(''):lv<=1?`<g fill="#ffffff" opacity=".55"><ellipse cx="18" cy="9" rx="11" ry="4"/><ellipse cx="26" cy="7" rx="7" ry="4"/></g>`+(lv===0?`<g stroke="#5f708a" stroke-width="1" stroke-linecap="round" opacity=".7"><path d="M12 15l-1 3M18 15l-1 3M24 15l-1 3"/></g>`:''):`<circle cx="16" cy="9" r="${4+lv*.8}" fill="#ffd54a"/>`;
+ el.innerHTML=`<svg class="lkw" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="${wave}" fill="${water}"/><path d="M0 6q10-5 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0 20 0" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/></svg>`+
+  `<svg class="lkf" viewBox="0 0 150 62">${sky}<g stroke="${pad}" stroke-width="2" stroke-linecap="round"><path d="M141 60V34M146 60V28"/></g><ellipse cx="146" cy="27" rx="2" ry="4.4" fill="#8a6a3e"/><ellipse cx="58" cy="58" rx="22" ry="4.5" fill="${pad}"/><ellipse cx="104" cy="58" rx="22" ry="4.5" fill="${pad}"/><g transform="translate(36 13) scale(.44)">${frogBody(a.lv,fem(a.who),wa)}</g><g transform="translate(82 13) scale(.44)">${frogBody(b.lv,fem(o),wb)}</g></svg>`;
 }
 /* ordem das seções da página do projeto */
 const SECS=[['secChecks','Checks do dia e semana'],['secScore','Placar da semana'],['secHist','Linha do tempo e resumo do mês'],['secCourt','Tribunal'],['secAch','Conquistas'],['secSocial','Mural e lojinha']];
@@ -1299,8 +1252,8 @@ function render(){
  const pzd=pauseOf(selP,selDay);$('#pzMsg').hidden=!pzd;if(pzd)$('#pzMsg').textContent=`Pausa${pzd.p==='both'?' dos dois':' de '+nm(pzd.p)} de ${fmt(pd(pzd.from))} a ${fmt(pd(pzd.to))}${pzd.why?' · '+pzd.why:''}. Esses dias não contam como falha nem quebram a sequência.`;
  setHTML($('#habs'),HO().map(i=>{const h=cfg.habits[i],dis=c?.joker||ro?'disabled':'';
   if(!sched(i,selDay))return `<div class="hab off" data-ctx="hab" data-i="${i}"><span class="box">–</span>${esc(h)}<small class="mut" style="margin-left:auto">folga hoje</small></div>`;
-  if(isQ(i)){const v=c?.joker?'':(hv(c,i)||'');return `<div class="hab q ${dn(selP,c,i)&&!c?.joker?'on':''}" data-ctx="hab" data-i="${i}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(selP,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(wsc.cnt[i])}/${fN(wsc.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="qd" data-i="${i}" ${dis} aria-label="Menos">−</button><input id="q${i}" type="number" min="0" step="any" inputmode="decimal" data-ch="qv" data-i="${i}" value="${v}" placeholder="0" ${dis} aria-label="${esc(h)}"><button type="button" data-act="qu" data-i="${i}" ${dis} aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span>${camBtn('',selP,selDay,i,!ro&&!c?.joker)}</div>`}
-  const on=!!c?.h?.[i]&&!c?.joker;return `<div class="hcam"><button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button>${camBtn('',selP,selDay,i,!ro&&!c?.joker)}</div>`}).join(''));
+  if(isQ(i)){const v=c?.joker?'':(hv(c,i)||'');return `<div class="hab q ${dn(selP,c,i)&&!c?.joker?'on':''}" data-ctx="hab" data-i="${i}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(selP,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(wsc.cnt[i])}/${fN(wsc.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="qd" data-i="${i}" ${dis} aria-label="Menos">−</button><input id="q${i}" type="number" min="0" step="any" inputmode="decimal" data-ch="qv" data-i="${i}" value="${v}" placeholder="0" ${dis} aria-label="${esc(h)}"><button type="button" data-act="qu" data-i="${i}" ${dis} aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`}
+  const on=!!c?.h?.[i]&&!c?.joker;return `<button class="hab" data-act="hab" data-i="${i}" data-ctx="hab" aria-pressed="${on}" ${dis}><span class="box">${on?'✓':''}</span>${esc(h)}</button></div>`}).join(''));
  $('#jkRow').innerHTML=`<button class="hab joker" data-act="joker" data-ctx="cell" data-p="${selP}" data-d="${selDay}" aria-pressed="${!!c?.joker}" ${jf&&!ro?'':'disabled'}><span class="box">${c?.joker?'★':''}</span>${jf?(c?.joker?'Dia coringa ativo · tocar para tirar':'Usar dia coringa'):jokerMax()?'Coringas da semana já usados':'Dia coringa desligado'}</button>`
   +(canE?`<button class="hab ej" data-act="ejoker" ${balance(selP)<EJ?'disabled':''}><span class="box">+★</span>${balance(selP)<EJ?`Coringa de emergência: faltam ${EJ-balance(selP)} bobitos`:`Comprar coringa de emergência · ${EJ} bobitos`}</button>`:'');
  const nt=$('#note');
@@ -1362,7 +1315,6 @@ function render(){
  {const all=Object.values(S.taunts).sort((a,b)=>(b.at||0)-(a.at||0)),last=all[0];
   $('#muralSum').textContent=!all.length?'Nenhuma provocação ainda':`${nm(last.from)}: ${last.text}`;}
  const tl=Object.values(S.taunts).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,40);
- {const L=Object.values(S.photos).filter(x=>x.img).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,12);$('#provasW').hidden=!L.length;$('#provas').innerHTML=L.map(x=>`<button type="button" class="pv" data-act="cam" data-pj="${esc(PROJ)}" data-p="${x.p}" data-d="${x.d}" data-i="${x.i}"><img src="${x.img}" alt="Foto de ${esc(nm(x.p))}: ${esc(cfg.habits[x.i]||'')}"><small>${esc(nm(x.p))} · ${esc(cfg.habits[x.i]||'')} · ${fmt(pd(x.d))}</small></button>`).join('')}
  $('#wall').innerHTML=tl.length?tl.map(t=>`<div class="tt ${t.from===me?'mine':''}" data-ctx="taunt" data-id="${esc(t.id)}"><small>${esc(nm(t.from))} para ${esc(nm(t.to))} · ${esc(fmtT(t.at||0))}</small>${esc(t.text)}</div>`).join(''):emptyFrog('Nenhuma provocação ainda. Comece a guerra.',2);
 
  /* loja */
@@ -1526,7 +1478,6 @@ document.addEventListener('click',e=>{
  else if(a==='habdel')delHab(i);
  else if(a==='punadd'){cfgSave({puns:[...puns(),'Nova punição']});focusEl('pe'+(puns().length-1))}
  else if(a==='pundel'){if(puns().length>2)cfgSave({puns:puns().filter((_,j)=>j!==i)})}
- else if(a==='cam'){const t={pj:b.dataset.pj||PROJ,p:+b.dataset.p,d:b.dataset.d,i:+b.dataset.i};if(b.classList.contains('has')||b.classList.contains('pv'))openPhoto(t);else camPick(t)}
  else if(a==='secReset'){PREF.secOrd=null;savePrefs();$('#secOrdL').innerHTML='';applySecOrder();toast('Ordem padrão restaurada.')}
  else if(a==='spin'){if(canSpin(b.dataset.p))openWheel(b.dataset.w,b.dataset.p);else toast(`Só ${nm(+b.dataset.p)} pode girar a roleta.`)}
  else if(a==='choose'){const name=puns()[i];if(!canChoose(b.dataset.p)){toast(`Só ${nm(1-b.dataset.p)} pode escolher essa punição.`);return}if(name){openCh.delete(b.dataset.w+'_'+b.dataset.p);savePun(b.dataset.w,b.dataset.p,P=>{P.spin=name;P.how='chosen';P.done=false})}}
@@ -1738,8 +1689,8 @@ function renderToday(){
    if(!pz)HS.forEach(i=>{tot++;if(c?.joker||dn(me,c,i))done++});
    const habs=pz?`<div class="pzm">Em pausa${pz.why?': '+esc(pz.why):''} até ${fmt(pd(pz.to))}.</div>`:!HS.length?emptyFrog('Nenhum hábito hoje. Folga!',1,true):HS.map(i=>{const h=cfg.habits[i];
     if(c?.joker)return `<div class="hab" aria-disabled="true"><span class="box">★</span>${esc(h)}</div>`;
-    if(isQ(i))return `<div class="hab q ${dn(me,c,i)?'on':''}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(me,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(ws.cnt[i])}/${fN(ws.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="tqd" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Menos">−</button><input type="number" min="0" step="any" inputmode="decimal" data-ch="tq" data-pj="${esc(p.id)}" data-i="${i}" value="${hv(c,i)||''}" placeholder="0" aria-label="${esc(h)}"><button type="button" data-act="tqu" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span>${camBtn(p.id,me,td,i,true)}</div>`;
-    const on=hv(c,i)>0;return `<div class="hcam"><button class="hab" data-act="th" data-pj="${esc(p.id)}" data-i="${i}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span>${esc(h)}<span class="mut" style="margin-left:auto;font-size:13px;font-weight:500">${fN(ws.cnt[i])}/${fN(ws.T[i])}x</span></button>${camBtn(p.id,me,td,i,true)}</div>`}).join('');
+    if(isQ(i))return `<div class="hab q ${dn(me,c,i)?'on':''}"><span class="qn"><b>${esc(h)}</b><small>${isQD(i)?`Meta: ${fN(dqv(me,i))} ${esc(unit(i))}/dia · `:''}Semana: ${fN(ws.cnt[i])}/${fN(ws.T[i])}${esc(tLab(i))}</small></span><span class="qin"><button type="button" data-act="tqd" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Menos">−</button><input type="number" min="0" step="any" inputmode="decimal" data-ch="tq" data-pj="${esc(p.id)}" data-i="${i}" value="${hv(c,i)||''}" placeholder="0" aria-label="${esc(h)}"><button type="button" data-act="tqu" data-pj="${esc(p.id)}" data-i="${i}" aria-label="Mais">+</button><span class="mut">${esc(unit(i))}</span></span></div>`;
+    const on=hv(c,i)>0;return `<button class="hab" data-act="th" data-pj="${esc(p.id)}" data-i="${i}" aria-pressed="${on}"><span class="box">${on?'✓':''}</span>${esc(h)}<span class="mut" style="margin-left:auto;font-size:13px;font-weight:500">${fN(ws.cnt[i])}/${fN(ws.T[i])}x</span></button>`}).join('');
    const oc=inP(o)?chk(o,td):null,odone=inP(o)?HO().filter(i=>sched(i,td)&&(oc?.joker||dn(o,oc,i))).length:null,oL=HO().filter(i=>sched(i,td)).length;
    return `<div class="card tdc" style="--pc:${esc(pCol(p.id))}"><h3>${esc(p.name)}</h3><div class="mut" style="font-size:14px">${ws.met?'Metas da semana batidas!':`Faltam ${ws.need} para as metas da semana`}${c?.joker?' · dia coringa':''}</div><div class="habs">${habs}</div>${odone!==null?`<div class="tdo mut">${esc(nm(o))} hoje: ${pauseOf(o,td)?'em pausa':odone+'/'+oL}</div>`:''}<button type="button" data-act="proj" data-id="${esc(p.id)}" style="margin-top:12px;width:100%">Abrir ${esc(p.name)}</button></div>`;
   });
