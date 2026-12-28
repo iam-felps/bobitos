@@ -228,7 +228,10 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .wk h3{font-size:24px}
 .wk .sc{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 10px;font-weight:500}
 .tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;border:2px solid var(--edge)}
-.tag.ok{background:var(--acc);color:var(--accTxt)}.tag.no{background:var(--coral);color:#fff}
+.tag.ok{background:var(--acc);color:var(--accTxt)}
+.sc .miss{color:var(--coral);font-weight:700;text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:3px}
+.pun .why{background:color-mix(in srgb,var(--coral) 12%,transparent);border-left:4px solid var(--coral);border-radius:10px;padding:8px 10px;margin:6px 0 10px;font-size:14px;display:grid;gap:3px}
+.pun .why b{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--coral)}.tag.no{background:var(--coral);color:#fff}
 .puns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:12px}
 .pun{border:2px dashed var(--coral);border-radius:14px;padding:14px;display:grid;gap:8px}
 .pun h4{margin:0;font-size:17px;color:var(--coral)}
@@ -1294,9 +1297,9 @@ function render(){
   const losers=P.filter(p=>!s[p].met);
   const verd=!losers.length?(P.length>1?'Os dois cumpriram. Sem punição.':`${nm(P[0])} cumpriu. Sem punição.`):losers.length===2?'Os dois falharam. Os dois são punidos, e cada um escolhe a punição do outro, ou cada um arrisca a própria roleta.':`${nm(losers[0])} não cumpriu. ${nm(1-losers[0])} escolhe a punição, ou ${nm(losers[0])} arrisca na roleta.`;
   return `<div class="card wk"><h3>Semana de ${fmt(d0)} a ${fmt(addD(d0,6))}</h3>
-  <div class="sc">${P.map(p=>`<span><b>${esc(nm(p))}</b>: ${HO().map(k=>`${esc(cfg.habits[k])} ${fN(s[p].cnt[k])}/${fN(s[p].T[k])}${esc(tLab(k))}`).join(' · ')} <span class="tag ${s[p].met?'ok':'no'}">${s[p].met?'cumpriu':'punido'}</span></span>`).join('')}</div>
+  <div class="sc">${P.map(p=>`<span><b>${esc(nm(p))}</b>: ${HO().map(k=>`<span class="${s[p].cnt[k]<s[p].T[k]?'miss':''}">${esc(cfg.habits[k])} ${fN(s[p].cnt[k])}/${fN(s[p].T[k])}${esc(tLab(k))}</span>`).join(' · ')} <span class="tag ${s[p].met?'ok':'no'}">${s[p].met?'cumpriu':'punido'}</span></span>`).join('')}</div>
   <div style="font-weight:700">${esc(verd)}</div>
-  ${losers.length?`<div class="puns">${losers.map(p=>{const P=W[p]||{},o=1-p;return `<div class="pun" data-ctx="pun" data-w="${w}" data-p="${p}"><h4>Punição de ${esc(nm(p))}</h4>
+  ${losers.length?`<div class="puns">${losers.map(p=>{const P=W[p]||{},o=1-p;return `<div class="pun" data-ctx="pun" data-w="${w}" data-p="${p}"><h4>Punição de ${esc(nm(p))}</h4><div class="why"><b>Motivo</b>${punWhy(p,w).map(t=>`<div>${esc(t)}</div>`).join('')}</div>
    ${P.spin?`<div class="mut" style="font-size:14px">${P.how==='chosen'?'Escolhida por '+esc(nm(o)):'Sorteada na roleta'}</div><div class="drawn">${esc(P.spin)}</div>
    <label for="dt${w}${p}">Detalhes escolhidos por ${esc(nm(o))} (o toque, as músicas, a foto…)</label>
    <textarea id="dt${w}${p}" rows="3" data-ch="pun" data-w="${w}" data-p="${p}" data-k="details" maxlength="1500" placeholder="${esc(nm(o))} decide aqui">${esc(P.details)}</textarea>
@@ -1397,6 +1400,21 @@ function undoSpend(id){
 const sendTaunt=t=>{t=String(t).trim().slice(0,140);if(!t||me===null)return;const id=uid();put('taunts',id,{id,from:me,to:1-me,text:t,at:Date.now()})};
 /* só o punido gira a roleta; só o parceiro escolhe (em projeto individual, a própria pessoa faz os dois) */
 const soloPun=p=>!inP(1-(+p)),canSpin=p=>soloPun(p)||me===+p,canChoose=p=>soloPun(p)||me===1-(+p);
+/* por que a pessoa foi punida naquela semana */
+function punWhy(p,w){
+ const d0=pd(w),sc=weekScore(p,d0),mn=sc.min??punMin(),L=[];
+ if(sc.days){
+  const bad=[];for(let i=0;i<7;i++){const dd=addD(d0,i),day=ds(dd);if(pauseOf(p,day))continue;const r=dayPts(p,day);if(!r.L||dayGood(p,day))continue;
+   const c=chk(p,day),miss=cfg.habits.map((h,k)=>k).filter(k=>sched(k,day)&&!(hv(c,k)>0)).map(k=>cfg.habits[k]);bad.push(`${DN[dd.getDay()]} ${fmt(dd)}${miss.length&&miss.length<r.L?' (faltou '+miss.join(', ')+')':' (nada marcado)'}`)}
+  L.push(`Dias bem-sucedidos: ${sc.ok} de ${sc.tot} (${Math.round(sc.pct)}%). O mínimo era ${mn}%.`);
+  if(bad.length)L.push('Dias que falharam: '+bad.join('; ')+'.');
+ }else{
+  const miss=HO().filter(k=>sc.cnt[k]<sc.T[k]).map(k=>`${cfg.habits[k]}: ${fN(sc.cnt[k])} de ${fN(sc.T[k])}${tLab(k)} (faltou ${fN(sc.T[k]-sc.cnt[k])})`);
+  if(mn<100){const got=sc.T.reduce((a,t,k)=>a+Math.min(sc.cnt[k],t),0),tot=sc.T.reduce((a,b)=>a+b,0);L.push(`Cumpriu ${fN(got)} de ${fN(tot)} das metas somadas (${Math.round(sc.pct)}%). O mínimo era ${mn}%.`)}
+  if(miss.length)L.push((miss.length===1?'Meta que falhou: ':'Metas que falharam: ')+miss.join('; ')+'.');
+ }
+ return L;
+}
 const savePun=(w,p,fn)=>{const doc=S.weeks[w]||{id:w,pun:{}},P={...(doc.pun?.[p]||{})};fn(P);put('weeks',w,{...doc,id:w,pun:{...(doc.pun||{}),[p]:P}})};
 
 /* projetos: criar e excluir */
