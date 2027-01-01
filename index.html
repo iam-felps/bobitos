@@ -165,6 +165,7 @@ header h1{font-size:clamp(32px,6vw,48px)}
   <p class="note" id="tdSub" style="margin-top:-8px"></p></div>
   <div class="ring" id="tdRing" role="img" aria-label="Progresso de hoje"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="rbg"/><circle cx="32" cy="32" r="26" class="rfg" id="tdRingFg"/></svg><b><span data-num="tdpct">0</span>%</b></div></div>
   <div class="tdg" id="tdList"></div>
+  <div class="card trc" id="trainC" hidden></div>
  </div>
 </section>
 <section class="home" id="secEnd" hidden>
@@ -230,6 +231,9 @@ header h1{font-size:clamp(32px,6vw,48px)}
 .wk .sc{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 10px;font-weight:500}
 .tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:13px;font-weight:700;border:2px solid var(--edge)}
 .tag.ok{background:var(--acc);color:var(--accTxt)}
+.trc{margin-top:16px}.trh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.trh h3{margin:0}
+.trr{display:grid;gap:5px;padding:8px 0}.trr+.trr{border-top:1px solid var(--edge2)}
+.trn{display:flex;justify-content:space-between;align-items:baseline}.trv{font:600 24px Fredoka,Rubik,sans-serif}.trp{font-size:13.5px}
 .hab small.sec{margin-left:6px;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mut)}
 .sc .miss{color:var(--coral);font-weight:700;text-decoration:underline wavy;text-decoration-thickness:1px;text-underline-offset:3px}
 .pun .why{background:color-mix(in srgb,var(--coral) 12%,transparent);border-left:4px solid var(--coral);border-radius:10px;padding:8px 10px;margin:6px 0 10px;font-size:14px;display:grid;gap:3px}
@@ -542,6 +546,8 @@ footer{padding:20px 0 40px;font-size:14px}
     <h3>Jogadores</h3><p class="note">Vale para os dois, em todos os projetos.</p>
     <label for="n0" class="lbl">Jogador 1</label><input id="n0" data-ch="name" data-i="0" maxlength="30">
     <label for="n1" class="lbl">Jogador 2</label><input id="n1" data-ch="name" data-i="1" maxlength="30">
+    <label for="trGoal" class="lbl">Meta de treinos no ano</label><input id="trGoal" type="number" min="1" max="366" inputmode="numeric" data-ch="trainGoal">
+    <p class="note">Conta os dias com algum hábito de treino marcado (nomes com "treino", "exercício" ou "academia"), em todos os projetos. Pausa e coringa não contam. Vale para os dois.</p>
     <h3 style="margin-top:18px">Hábitos e metas da semana</h3><p class="note">Neste projeto.</p>
     <p class="note">Quantas vezes por semana cada um precisa cumprir cada hábito. Hábito <b>primário</b> conta para a punição; hábito <b>secundário</b> é só registro e nunca gera punição.</p>
     <div id="habEdit"></div>
@@ -1006,6 +1012,7 @@ function rebuild(){
  cfg=base?{...D,...base}:structuredClone(D);
  cfg.names=RAW.cfg?.names||DEF.names;
  cfg.frogWear=RAW.cfg?.frogWear||[[],[]];
+ cfg.trainGoal=RAW.cfg?.trainGoal;
  for(const c of COLS){const o={},src=RAW[K(c)]||{};for(const k in src){const v=src[k];if(v&&!v._del)o[k]=v}S[c]=o}
 }
 function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(RAW))}catch(e){}}
@@ -1192,6 +1199,21 @@ function applySecOrder(){const ft=document.querySelector('footer.home');if(!ft)r
  document.addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;const L=$('#secOrdL');for(const x of L.children){if(x===dr.li)continue;const r=x.getBoundingClientRect();if(e.clientY>r.top&&e.clientY<r.bottom){if(e.clientY<r.top+r.height/2)L.insertBefore(dr.li,x);else L.insertBefore(dr.li,x.nextSibling);break}}});
  const end=e=>{if(!dr)return;dr.li.classList.remove('drag');dr=null;PREF.secOrd=[...$('#secOrdL').children].map(x=>x.dataset.sec);snd('pop');savePrefs();applySecOrder()};
  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
+/* contador anual de treinos */
+const trainGoal=()=>{const v=+cfg.trainGoal;return v>=1&&v<=366?v:208};
+const isTrainName=n=>/trein|exercic|academia/.test(String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase());
+function trainDays(p,y){const D=new Set();for(const pj of projects())ctxRun(pj.id,()=>{if(!inP(p))return;const K=cfg.habits.map((h,k)=>isTrainName(h)?k:-1).filter(k=>k>=0);if(!K.length)return;
+ for(const c of Object.values(S.checks))if(c.p===p&&c.date&&c.date.startsWith(y+'-')&&!c.joker&&!pauseOf(p,c.date)&&K.some(k=>hv(c,k)>0))D.add(c.date)});return D.size}
+const hasTrain=()=>projects().some(pj=>ctxRun(pj.id,()=>cfg.habits.some(isTrainName)));
+function renderTrain(){
+ const el=$('#trainC');if(!el)return;if(!hasTrain()){el.hidden=true;return}el.hidden=false;
+ const t=new Date(),Y=t.getFullYear(),G=trainGoal(),y0=new Date(Y,0,1),y1=new Date(Y+1,0,1),tot=Math.round((y1-y0)/864e5),el0=Math.floor((new Date(Y,t.getMonth(),t.getDate())-y0)/864e5)+1,left=tot-el0;
+ const who=me===null?[0,1]:[me,1-me];
+ el.innerHTML=`<div class="trh"><h3>Treinos em ${Y}</h3><span class="mut">meta até 1/1/${Y+1}: <b>${G}</b></span></div>`+who.map(p=>{
+  const n=trainDays(p,Y),exp=Math.round(G*el0/tot),dif=n-exp,rem=Math.max(0,G-n),pw=left>0?rem/(left/7):0,pc=Math.min(100,n/G*100);
+  const pace=n>=G?'Meta batida! 🎉':dif>0?`Adiantado ${dif} ${dif===1?'treino':'treinos'} em relação ao ritmo`:dif<0?`Atrasado ${-dif} ${dif===-1?'treino':'treinos'} em relação ao ritmo`:'Bem no ritmo da meta';
+  return `<div class="trr"><div class="trn"><b>${esc(nm(p))}</b><span><b class="trv" data-num="tr${p}" data-v="${n}">${n}</b> / ${G}</span></div><div class="bar"><i data-bar="tr${p}" style="width:${pc}%"></i></div><div class="mut trp">${pace}${n<G?` · faltam ${rem} (${pw.toFixed(1).replace('.',',')} por semana)`:''}</div></div>`}).join('');
+}
 let toastT;function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
 function setHTML(el,html){
  const a=document.activeElement;
@@ -1351,6 +1373,7 @@ function render(){
  renderFrog();
  setHTML($('#punEdit'),puns().map((t,i)=>`<div class="hrow" data-ctx="punitem" data-i="${i}"><input id="pe${i}" value="${esc(t)}" data-ch="punname" data-i="${i}" aria-label="Punição ${i+1}" maxlength="140"><button type="button" data-act="pundel" data-i="${i}" aria-label="Remover punição" ${puns().length<3?'disabled':''}>×</button></div>`).join(''));
  checkNew();
+ renderTrain();
  animNums();
  renderLake();applySecOrder();
 }
@@ -1370,13 +1393,13 @@ function renderCfg(){
  const ar=projects().filter(p=>p.arch&&canSee(p.id));
  $('#pjArchList').innerHTML=ar.length?'<span class="lbl">Projetos arquivados</span>'+ar.map(p=>archAsk===p.id?`<div class="arow ask"><span>Excluir <b>${esc(p.name)}</b> de vez? Não dá para desfazer.</span><span class="ab"><button type="button" data-act="archdelok" data-id="${esc(p.id)}" class="dng">Excluir</button><button type="button" data-act="archdelno">Cancelar</button></span></div>`:`<div class="arow"><span>${esc(p.name)}</span><span class="ab"><button type="button" data-act="unarch" data-id="${esc(p.id)}">Restaurar</button><button type="button" data-act="archdel" data-id="${esc(p.id)}" class="dng">Excluir</button></span></div>`).join(''):'';
  const ws=$('#whoSel');ws.options[1].text='Só '+nm(0);ws.options[2].text='Só '+nm(1);setv('whoSel',cfg.who===0||cfg.who===1?String(cfg.who):'both');
- setv('wsSel',WS0());setv('jkSel',jkCode());setv('pmSel',punMin());setv('dokSel',dayMode());setv('pbSel',cfg.punBy==='days'?'days':'goals');{const m=punMin(),dd=cfg.punBy==='days';$('#pmNote').textContent=(dd?(m>=100?'Todos os dias com hábitos precisam ser bem-sucedidos.':`Pelo menos ${m}% dos dias com hábitos precisam ser bem-sucedidos.`):(m>=100?'Todas as metas da semana precisam ser batidas.':`Pelo menos ${m}% dos checks das metas da semana, somados.`))+' Abaixo disso, a punição é ativada e o bônus semanal de bobitos não vem.'}setv('bCheck',coinCheck());setv('bWeek',coinWeek());
+ setv('trGoal',trainGoal());setv('wsSel',WS0());setv('jkSel',jkCode());setv('pmSel',punMin());setv('dokSel',dayMode());setv('pbSel',cfg.punBy==='days'?'days':'goals');{const m=punMin(),dd=cfg.punBy==='days';$('#pmNote').textContent=(dd?(m>=100?'Todos os dias com hábitos precisam ser bem-sucedidos.':`Pelo menos ${m}% dos dias com hábitos precisam ser bem-sucedidos.`):(m>=100?'Todas as metas da semana precisam ser batidas.':`Pelo menos ${m}% dos checks das metas da semana, somados.`))+' Abaixo disso, a punição é ativada e o bônus semanal de bobitos não vem.'}setv('bCheck',coinCheck());setv('bWeek',coinWeek());
  SB().forEach(([,v],i)=>setv('bS'+i,v));
  $('#wsNote').textContent=`Cada semana vai de ${DNL[WS0()]} a ${DNL[(WS0()+6)%7]}. O tribunal fecha a semana à meia-noite do fim de ${DNL[(WS0()+6)%7]}. Mudar o dia reorganiza as semanas antigas, e punições já definidas em semanas antigas podem sair do tribunal.`;
  const B=SB();
  $('#rulesList').innerHTML=[`Cada hábito marcado rende <b>${coinCheck()} ${coinCheck()===1?'bobito':'bobitos'}</b>.`,`Bater todas as metas da semana rende <b>+${coinWeek()}</b>.`,`Sequências de dias com pelo menos um check: <b>+${B[0][1]}</b> aos 7 dias, <b>+${B[1][1]}</b> aos 14 e <b>+${B[2][1]}</b> aos 30.`,`O dia coringa conta como feito em todos os hábitos e mantém a sequência, mas não rende bobitos.`,`Comprar um favor desconta o preço na hora. Desfazer a compra devolve.`].map(t=>`<li>${t}</li>`).join('');
 }
-const GK=['names','frogWear'];
+const GK=['names','frogWear','trainGoal'];
 function cfgSave(next){
  const gk=GK.filter(k=>k in next);
  if(gk.length&&PROJ!=='saude'){const g={...(RAW.cfg||{}),u:Date.now()};for(const k of gk)g[k]=next[k];putKey('cfg','',g);next={...next};for(const k of gk)delete next[k];if(!Object.keys(next).length)return}
@@ -1535,6 +1558,7 @@ document.addEventListener('change',e=>{
  if(k==='dayOk'){cfgSave({dayOk:t.value==='all'?'all':'one'});return}
  if(k==='coin'){const v=Math.max(0,Math.round(+t.value)||0);cfgSave(t.dataset.k==='check'?{coinCheck:v}:{coinWeek:v});return}
  if(k==='sb'){const B=SB().map(x=>x[1]);B[i]=Math.max(0,Math.round(+t.value)||0);cfgSave({sb:B});return}
+ if(k==='trainGoal'){const v=Math.round(+t.value);if(v>=1&&v<=366)cfgSave({trainGoal:v});return}
  if(k==='name'){const n=[...cfg.names];n[i]=t.value.trim()||nm(i);cfgSave({names:n})}
  else if(k==='target')setTgt(+t.dataset.p,i,t.value);
  else if(k==='habit'){const h=[...cfg.habits];h[i]=t.value.trim()||'Hábito';cfgSave({habits:h})}
